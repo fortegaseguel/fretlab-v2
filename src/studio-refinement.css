@@ -99,3 +99,14 @@
 :root .region-cell small{font-size:clamp(6px,.6vw,9px)}
 :root .mix-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr))}
 @media(max-width:700px){:root .topbar nav{display:none}:root .bottomnav{gap:3px;padding:6px}:root .bottomnav button{min-width:0;padding:7px 3px;font-size:10px;overflow-wrap:anywhere}:root .studio-wide>main{padding-bottom:90px}:root .controls label{width:100%;justify-content:space-between}:root .guided-title h1{font-size:24px}:root .labnav button{min-width:0;flex:1 1 125px}}
+
+/* Separate action groups vertically, not just buttons within a row. */
+:root .workbench-center>.controls,:root .guided-narrator .controls,:root .guide-actions>.controls{margin-block:12px;row-gap:10px}
+:root .guide-actions{display:grid;gap:10px;margin:12px 0}
+:root .guide-actions>.controls{margin:0;align-items:stretch}
+:root .guide-actions button,:root .guide-actions select{max-width:100%;min-width:0}
+:root .guide-actions select{width:100%}
+:root .guided-narrator h3{margin-top:20px}
+:root .instrument-workspace>.transportbar{margin-top:12px}
+:root .workbench-center>.region-settings,:root .workbench-center>.progression-lab{margin-block:12px}
+:root .guided-example{padding-block:10px;margin-bottom:12px}
