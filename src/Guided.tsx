@@ -12,7 +12,7 @@ simple("Motivo y respuesta",[[55,59],[57,60],[60,69],[59,67],[57,65],[55,64],[57
 {...simple("Guías del dominante",[[59,65],[60,64]],"Si sube a Do; Fa baja a Mi."),chords:[{start:0,end:480,root:7,quality:"7",origin:"pedagogical"},{start:480,end:960,root:0,quality:"major",origin:"pedagogical"}]} as Example,
 simple("Contraste de apoyo y tensión",[[55,60],[57,65],[59,65],[60,64]],"Compara la cuarta con la resolución en tercera."),
 simple("Melodía y voces internas",[[48,55,64],[60],[50,57,65],[62],[48,55,64]],"La voz superior debe permanecer audible."),
-tuneExample(tunes[0])];
+tuneExample(tunes.find(t=>t.title.startsWith("Amazing Grace"))!)];
 const triadDemos=[
 simple("Cuatro cualidades",[[48,52,55],[48,51,55],[48,51,54],[48,52,56]],"Cambia la tercera y la quinta y reconoce el color."),
 simple("Inversiones",[[48,52,55],[52,55,60],[55,60,64]],"El bajo determina la inversión."),
@@ -22,7 +22,7 @@ simple("Motivo en bloques",[[48,52,55],[52,55,60],[53,57,60],[48,52,55]],"Escuch
 simple("Conducción próxima",[[48,52,55],[48,53,57],[47,50,55],[48,52,55]],"Mantén notas comunes."),
 simple("Cadencia",[[50,53,57],[47,50,55],[48,52,55]],"Sigue el bajo hacia la tónica."),
 simple("Melodía sobre tríada",[[48,55,64],[60],[50,57,65],[62],[48,55,64]],"Separa ataques armónicos y melódicos."),
-tuneExample(tunes[1])];
+tuneExample(tunes.find(t=>t.title.startsWith("Himno a la alegría"))!)];
 export function Guided({onSave,onJam,onLab}:{onSave:(m:Material)=>void;onJam:(m:Material)=>void;onLab:()=>void}){
 const [chapter,setChapter]=useState("thirds"),[unit,setUnit]=useState(0),[phase,setPhase]=useState(0),[variation,setVariation]=useState("original"),[seed,setSeed]=useState(0),[variantKey,setVariantKey]=useState("A"),[exampleIndex,setExampleIndex]=useState(0),[tune,setTune]=useState(0),[min,setMin]=useState(0),[max,setMax]=useState(12),[delta,setDelta]=useState(0),[skip,setSkip]=useState(false),[auto,setAuto]=useState(false),[played,setPlayed]=useState(false),[query,setQuery]=useState(""),[done,setDone]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem("fretlab.guided.done")||"[]")}catch{return []}});
 const advanced=advancedCatalog[chapter];const advancedUnit=advanced?.[unit];const guides=chapter==="thirds"?thirds:chapter==="triads"?triads:null;
