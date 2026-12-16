@@ -5,7 +5,7 @@ const qualities:Record<string,number[]>={Mayor:[0,4,7],Menor:[0,3,7],Disminuido:
 const intervals=["1","♭2","2","♭3","3","4","♯4","5","♭6","6","♭7","7"];
 const tuning=[64,59,55,50,45,40];
 export function Playground({onStudy,onSave,onJam}:{onStudy:()=>void;onSave:(m:Material)=>void;onJam:(m:Material)=>void}){
- const[root,setRoot]=useState(0),[a,setA]=useState("Mayor"),[b,setB]=useState("Menor"),[tool,setTool]=useState("scales"),[layer,setLayer]=useState("A"),[quality,setQuality]=useState("Mayor"),[label,setLabel]=useState("notes"),[action,setAction]=useState("note"),[min,setMin]=usePreference("playground.min",0,fretValid),[max,setMax]=usePreference("playground.max",12,fretValid),[picked,setPicked]=useState<number[]>([]),[shape,setShape]=useState<{string:number;fret:number}[]>([]),[progression,setProgression]=useState<number[]>([]),[message,setMessage]=useState("");
+ const[root,setRoot]=useState(0),[a,setA]=useState("Mayor"),[b,setB]=useState("Menor"),[tool,setTool]=useState("scales"),[layer,setLayer]=useState("A"),[quality,setQuality]=useState("Mayor"),[label,setLabel]=useState("notes"),[action,setAction]=useState("note"),[min,setMin]=usePreference<number>("playground.min",0,fretValid),[max,setMax]=usePreference<number>("playground.max",12,fretValid),[picked,setPicked]=useState<number[]>([]),[shape,setShape]=useState<{string:number;fret:number}[]>([]),[progression,setProgression]=useState<number[]>([]),[message,setMessage]=useState("");
  const [material,setMaterial]=useState<Material|null>(null);const audio=useRef<AudioContext|null>(null);
  useEffect(()=>()=>{void audio.current?.close()},[]);
  const rel=(n:number)=>(n-root+120)%12;
