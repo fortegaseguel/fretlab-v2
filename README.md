@@ -1,4 +1,4 @@
-# FretLab V2 — 0.6
+# FretLab V2 — 0.7
 
 Laboratorio de interpretación, armonía y desarrollo musical.
 
@@ -39,3 +39,7 @@ Tema oscuro por defecto y selector claro/oscuro persistente. Región gráfica co
 ## Profundización de estudios
 
 Región lateral plegable, interfaz compacta y variantes de los cuatro estudios: combinación de intervalos por ataque, dirección de armonización, calidad e inversión de tríadas, conducción por distancia mínima, aislamiento de voces y motivos pentatónicos. Todas las variantes se convierten en el modelo compartido antes de resolver digitación. El aislamiento de armonía en un ataque sin armonización conserva la melodía. El optimizador de conducción minimiza distancia de alturas antes de optimizar digitación; todavía no resuelve ambas simultáneamente.
+
+## Generación regional y entrenamiento auditivo
+
+El generador usa un conjunto de intervalos diatónicos, longitud, tonalidad, contorno y restricciones de región/cuerdas; comprueba cobertura y realizabilidad antes de entregar el score. Las políticas de salto son automática, obligatoria para dobles notas o contigua. Se agrega referencia A reproducible y preguntas auditivas para las cuatro lecciones. La síntesis sigue siendo básica y la evaluación auditiva no detecta la ejecución física. Las pruebas y la interfaz requieren validación local.
