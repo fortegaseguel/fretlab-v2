@@ -12,6 +12,10 @@ export function originalExample(level:typeof originalLevels[number],ex:OriginalE
 type Tune={title:string;meter:number;notes:number[];durations:number[];chords:Chord[];root:number;pickup?:number};
 const C={offset:0,kind:""},F={offset:5,kind:""},G={offset:7,kind:"7"};
 export const tunes:Tune[]=[
+{title:"Greensleeves · tradicional (fragmento)",meter:3,notes:[57,60,62,64,65,64,62,59,55,57,59,60,57,57],durations:[1,2,1,2,1,2,1,2,1,2,1,2,1,3],chords:[{offset:0,kind:"m"},{offset:3,kind:""},{offset:10,kind:""},{offset:7,kind:"7"},{offset:0,kind:"m"},{offset:7,kind:"7"},{offset:0,kind:"m"}],root:9,pickup:1},
+{title:"When the Saints Go Marching In · tradicional (tema)",meter:4,notes:[60,64,65,67,60,64,65,67,60,64,65,67,64,60,64,62,64,64,62,60,60,64,67,67,65,64,65,67,64,60,62,60],durations:[1,1,1,5,1,1,1,5,1,1,1,3,2,1,1,4,1,1,1,5,1,1,1,1,1,1,1,3,1,1,1,4],chords:[C,C,C,C,C,G,G,C,C,F,C,G,C],root:0},
+{title:"Auld Lang Syne · tradicional (fragmento)",meter:4,notes:[55,60,60,60,64,62,60,62,64,60,60,64,67,69,69,67,64,64,60,62,60],durations:[1,1.5,.5,1,1,1.5,.5,1,1,1.5,.5,1,1,3,1,1.5,.5,1,1,1,3],chords:[C,C,G,C,F,C,G,C],root:0,pickup:1},
+
 {title:"Amazing Grace · New Britain (fragmento tradicional)",meter:3,notes:[55,60,64,60,64,62,60,57,55,55,60,64,60,64,62,67],durations:[1,2,0.5,0.5,2,1,2,1,2,1,2,0.5,0.5,2,1,3],chords:[C,C,F,C,C,G,C,C],root:0,pickup:1},
 {title:"Himno a la alegría · Beethoven (tema)",meter:4,notes:[64,64,65,67,67,65,64,62,60,60,62,64,64,62,62,64,64,65,67,67,65,64,62,60,60,62,64,62,60,60],durations:[1,1,1,1,1,1,1,1,1,1,1,1,1.5,.5,2,1,1,1,1,1,1,1,1,1,1,1,1,1.5,.5,2],chords:[C,G,C,G,C,G,C,C],root:0},
 {title:"Frère Jacques · tradicional",meter:4,notes:[60,62,64,60,60,62,64,60,64,65,67,64,65,67,67,69,67,65,64,60,67,69,67,65,64,60,60,55,60,60,55,60],durations:[1,1,1,1,1,1,1,1,1,1,2,1,1,2,.5,.5,.5,.5,1,1,.5,.5,.5,.5,1,1,1,1,2,1,1,2],chords:[C,C,C,C,F,F,G,C],root:0},
