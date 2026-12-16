@@ -1,4 +1,4 @@
-import {voicings,fingerPhrase,handSpan,harmony,type FingeringOptions} from "./music";
+import {voicings,fingerPhrase,handSpan,type FingeringOptions} from "./music";
 import {formulas,type HarmonySpan} from "./harmonic-map";
 import {randomSource} from "./generator";
 import type {Interval} from "./lesson-variants";
@@ -15,14 +15,13 @@ export function contextualIntervals(o:{map:HarmonySpan[];root:number;length:numb
  if(!degrees.length||o.length<degrees.length)throw new Error("La frase debe tener al menos un ataque por intervalo seleccionado.");
  const layers=Array.from({length:o.length},(_,i)=>{
  const chord=o.map.find(h=>h.start<=i*o.step&&h.end>i*o.step)!;const tones=formulas[chord.quality].map(n=>pc(chord.root+n));
- const collection=[...new Set([...scale.map(n=>pc(n+o.root)),...tones])].sort((a,b)=>a-b);
  const pool:{notes:number[];degree:Interval;cost:number}[]=[];
  // Diatonic interval names use the seven-note tonal collection; chord tones outside it may serve as target notes only.
  for(let n=40;n<=88;n++){if(!scale.includes(pc(n-o.root)))continue;for(const d of degrees){
  const idx=scale.indexOf(pc(n-o.root)),base=n-pc(n-o.root);const shift=o.direction==="above"?d-1:1-d;const k=idx+shift;const h=base+Math.floor(k/7)*12+scale[(k%7+7)%7];
  const notes=d===1?[n]:[n,h];const v=voicings(notes,o.min,o.max,o.policy);if(!v.length)continue;
  const hits=notes.filter(p=>tones.includes(pc(p))).length;const strong=(i*o.step)%1920===0||i===o.length-1;
- if(strong&&hits===0)continue;
+ if(strong&&hits===0)continue; if(i===o.length-1&&!tones.includes(pc(n)))continue;
  pool.push({notes,degree:d,cost:handSpan(v[0])*4+(notes.length-hits)*(strong?7:2)+(i===o.length-1&&!tones.includes(pc(n))?8:0)});
  }}return pool;
  });
