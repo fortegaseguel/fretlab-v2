@@ -27,4 +27,4 @@ npm run build
 
 ## Limitaciones
 
-La asignación de digitaciones es independiente para cada nota y aún no garantiza ejecución simultánea en una guitarra. La síntesis no emula una guitarra real. La importación y la compilación requieren validación local. No hay backend ni sincronización de progreso.
+La digitación optimiza la frase completa, con cuerdas distintas por ataque, trastes 0–12 y extensión máxima de cuatro trastes entre notas pisadas. Es una aproximación ergonómica, no una simulación completa de la mano. La síntesis no emula una guitarra real. La importación y la compilación requieren validación local. No hay backend ni sincronización de progreso.
