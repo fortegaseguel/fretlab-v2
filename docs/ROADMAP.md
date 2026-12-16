@@ -76,3 +76,7 @@ P0-02: búsqueda de región viable y adaptación de registro explícita; conserv
 ## Incremento de catálogo
 
 Por decisión del usuario se elimina el modo TV: priorizar instrumento dentro del viewport normal, sin overlay. Metrónomo con canal independiente y preferencia persistente; validación auditiva pendiente. Cuatro capítulos nuevos, ocho unidades, dieciséis ejemplos de cuatro compases y tres melodías tradicionales adicionales. Rediseño visual moderno diferido por decisión del usuario. Entrega mediante PR y CI antes de integrar main.
+
+## Revisión curricular integrada
+
+No separar fundamentos en un capítulo independiente de Aprender. Orden: intervalos, tríadas, tétradas, conducción, pentatónicas, modos y complejidad creciente. Cada familia comienza con su definición, escucha de escala, armonización, arpegios cuando corresponda, progresiones básicas, fraseo y aplicación. Playground es el único laboratorio libre. Se incorporan atlas declarativo, referencia armónica contextual, persistencia local y anticipación de región sin números. Evaluaciones, Jarvis y modo TV fuera del alcance actual. Pendientes: revisión musical de combinaciones, integración total de controles de Playground, diseño visual, editor y transformación por pasajes, muestras y articulaciones, biblioteca avanzada y aceptación en navegador.
