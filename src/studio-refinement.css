@@ -1,0 +1,34 @@
+/* Canonical chrome; instrument rendering remains in instrument.css. */
+:root{--paper:var(--desk);font-family:system-ui,sans-serif}
+:root body,:root .topbar,:root .bottomnav{background:var(--desk);color:var(--ink)}
+:root .topbar,:root .bottomnav{border-color:var(--line)}
+:root .wordmark{font:650 23px system-ui;letter-spacing:-1px;color:var(--ink)}
+:root .wordmark span,:root .eyebrow{color:var(--accent)}
+:root h1,:root h2,:root h3,:root .studio-heading h1{font-family:system-ui,sans-serif;letter-spacing:-.025em;color:var(--ink)}
+:root h1{font-size:clamp(26px,3vw,40px);font-weight:650}
+:root h2{font-size:19px;font-weight:600}
+:root .topbar nav button,:root .intro,:root .hint,:root .studio-heading>span,:root .region-control>small{color:var(--aux)}
+:root .topbar nav .navactive{border-color:var(--accent);color:var(--ink)}
+:root .shell{grid-template-rows:54px 1fr}
+:root .topbar nav button{padding:15px 12px}
+:root .shell>aside{top:54px;height:calc(100dvh - 54px);background:var(--surface);color:var(--ink);border-right:1px solid var(--line)}
+:root .workbench-side,:root .workbench-center,:root .context,:root .librarycard{background:var(--surface);border-color:var(--line);border-radius:var(--panel-radius)}
+:root .panel-heading,:root .guide,:root .metric-grid>div,:root .chordgrid button{background:var(--control);color:var(--ink);border-color:var(--line)}
+:root .region-settings,:root .instrument-panel,:root .region-control,:root .transportbar,:root section,:root .library-row,:root .measure-tile{border-color:var(--line)}
+:root button,:root select,:root input[type=number]{border-color:var(--control-line);border-radius:var(--control-radius)}
+:root .selected,:root .primary,:root aside button.selected{background:var(--selected);border-color:var(--selected);color:#fff}
+:root .measure-tile.current-chord{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+:root .timeline{accent-color:var(--accent)}
+:root .column-handle:hover,:root .column-handle:focus{background:var(--accent)}
+:root .metric-grid strong,:root .chordgrid strong{font-family:system-ui}
+:root .metric-grid small{color:var(--aux)}
+:root .workbench-side .pilot-nav{display:grid;gap:3px}
+.pilot-nav button{display:flex;align-items:center;gap:6px;text-align:left;padding:7px 8px;font-size:12px}
+.pilot-nav button small{font-size:9px;letter-spacing:0;margin-left:auto}
+.pilot-narrator{border-left:2px solid var(--accent);padding-left:12px;margin:12px 0}
+.pilot-narrator p{font-size:13px;line-height:1.55}
+.pilot-narrator ol{padding-left:19px;font-size:12px;line-height:1.6}
+.pilot-narrator li{margin:6px 0}
+.pilot-note{font-size:11px;color:var(--aux)}
+:root .study-notation{color:#171a1d;color-scheme:light}
+@media(min-width:1101px){:root .workbench-side{top:64px;max-height:calc(100dvh - 85px)}}
