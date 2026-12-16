@@ -6,13 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test": "vitest run"
+    "test": "vitest run",
+    "postinstall": "node scripts/assets.mjs"
   },
   "dependencies": {
     "@coderline/alphatab": "^1.5.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "tonal": "^6.4.0"
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",
