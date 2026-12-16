@@ -4,7 +4,7 @@ export const intervals:Interval[]=[1,3,4,5,6,8];
 export const intervalNames:Record<Interval,string>={1:"Solo melodía",3:"Tercera",4:"Cuarta",5:"Quinta",6:"Sexta",8:"Octava"};
 export function harmonize(notes:number[][],pattern:Interval[],voice:string="both",direction:"above"|"below"="above"){
  if(!pattern.length)throw new Error("Selecciona al menos un intervalo.");
- return notes.map(([n],i)=>{const d=pattern[i%pattern.length];if(d===1||voice==="melody")return [n];const h=direction==="above"?harmony(n,d):harmony(n,9-d as Interval)-12;return voice==="harmony"?[h]:[n,h]});
+ return notes.map(([n],i)=>{const d=pattern[i%pattern.length];if(d===1||voice==="melody")return [n];const h=direction==="above"?harmony(n,d):harmony(n,9-d)-12;return voice==="harmony"?[h]:[n,h]});
 }
 export type TriadQuality="major"|"minor"|"dim"|"aug";
 export const triadIntervals:Record<TriadQuality,number[]>={major:[0,4,7],minor:[0,3,7],dim:[0,3,6],aug:[0,4,8]};
