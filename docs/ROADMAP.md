@@ -68,3 +68,7 @@ G. Persistencia privada y homologación gradual. No ampliar el currículo antes 
 ## Guided learning increment
 
 Primary Aprender now uses Guided, with the prior Study available as a free exercise laboratory. Imported 61 original authored examples across 13 blocks, preserving timed phrases and variant intentions. Added five traditional/public-domain melody fragments for application with pedagogical harmony. Discover, understand, experiment and apply have distinct presentation/material operations; autoplay is opt-in. Remaining acceptance: musical review of all arrangements and source rhythm, stage-specific theory beyond recovered guides, browser autoplay and build, complete ergonomically constrained arrangements and standards catalog. Do not classify as stable release until CI and instrumental review pass.
+
+## Incremento de práctica y sonido
+
+P0-02: búsqueda de región viable y adaptación de registro explícita; conserva restricciones de salto. P1: ejemplos guiados extendidos a cuatro compases mediante repetición. P1-07: síntesis local de cuerda pulsada, tres timbres, mezcla, ocho patrones originales, cuenta previa y modo práctica. Pendiente: sampler grabado, revisión musical, patrones adaptados a todas las métricas, pruebas de navegador y aceptación en TV. CI requerido.
