@@ -5,22 +5,25 @@ export function noteName(n:number){return ["C","C♯","D","D♯","E","F","F♯",
 export function position(n:number){const open=[64,59,55,50,45,40];const candidates=open.map((o,i)=>({string:i+1,fret:n-o})).filter(p=>p.fret>=0&&p.fret<=24);return candidates.sort((a,b)=>a.fret-b.fret)[0];}
 
 export type Position={string:number;fret:number};
-export function candidates(note:number,min=0,max=12):Position[]{return [64,59,55,50,45,40].map((o,i)=>({string:i+1,fret:note-o})).filter(p=>p.fret>=min&&p.fret<=max)}
-export function voicings(notes:number[],min=0,max=12):Position[][]{
+export type FingeringOptions={maxSpan?:number;anchor?:number;allowOpen?:boolean};
+export function candidates(note:number,min=0,max=12,tuning=[64,59,55,50,45,40]):Position[]{return tuning.map((o,i)=>({string:i+1,fret:note-o})).filter(p=>p.fret>=min&&p.fret<=max)}
+export function handSpan(v:Position[]){const f=v.filter(p=>p.fret>0).map(p=>p.fret);return f.length?Math.max(...f)-Math.min(...f):0}
+export function voicings(notes:number[],min=0,max=12,options:FingeringOptions={}):Position[][]{
  let result:Position[][]=[[]];
- for(const note of notes)result=result.flatMap(v=>candidates(note,min,max).filter(p=>!v.some(q=>q.string===p.string)).map(p=>[...v,p]));
- return result.filter(v=>{const frets=v.map(p=>p.fret).filter(f=>f>0);return frets.length<2||Math.max(...frets)-Math.min(...frets)<=4});
+ for(const note of notes)result=result.flatMap(v=>candidates(note,min,max).filter(p=>(options.allowOpen!==false||p.fret>0)&&!v.some(q=>q.string===p.string)).map(p=>[...v,p]));
+ return result.filter(v=>handSpan(v)<=(options.maxSpan??3)).sort((a,b)=>localCost(a,options)-localCost(b,options));
 }
-const center=(v:Position[])=>{const f=v.filter(p=>p.fret>0);return f.length?f.reduce((s,p)=>s+p.fret,0)/f.length:0};
-const localCost=(v:Position[])=>Math.abs(center(v)-5)*.35+(v.length===2?Math.abs(v[0].string-v[1].string)*.6:0);
-const movement=(a:Position[],b:Position[])=>Math.abs(center(a)-center(b))*2+b.reduce((s,p,i)=>s+(a[i]?Math.abs(p.fret-a[i].fret)*.5+Math.abs(p.string-a[i].string)*.8:0),0);
-export function fingerPhrase(notes:number[][],min=0,max=12):Position[][]{
+function center(v:Position[]){const f=v.filter(p=>p.fret>0);return f.length?f.reduce((s,p)=>s+p.fret,0)/f.length:0}
+function localCost(v:Position[],options:FingeringOptions){const span=handSpan(v);const strings=v.map(p=>p.string);const reach=strings.length?Math.max(...strings)-Math.min(...strings):0;return span*3+span*span*2+reach*.12+Math.abs(center(v)-(options.anchor??5))*.16;}
+function anchors(v:Position[],min:number,max:number,options:FingeringOptions){const frets=v.filter(p=>p.fret>0).map(p=>p.fret);const low=Math.max(1,min,frets.length?Math.max(...frets)-3:1);const high=Math.min(Math.max(1,max),frets.length?Math.min(...frets):Math.max(1,max));return Array.from({length:Math.max(0,high-low+1)},(_,i)=>low+i).sort((a,b)=>Math.abs(a-(options.anchor??5))-Math.abs(b-(options.anchor??5)))}
+export function fingerPhrase(notes:number[][],min=0,max=12,options:FingeringOptions={}):Position[][]{
  if(!notes.length)return [];
- const layers=notes.map(n=>voicings(n,min,max));
+ const layers=notes.map(n=>voicings(n,min,max,options).flatMap(v=>anchors(v,min,max,options).map(anchor=>({v,anchor}))));
  if(layers.some(l=>!l.length))return [];
- let costs=layers[0].map(localCost);const parents:number[][]=[[]];
- for(let i=1;i<layers.length;i++){const prev=costs;const links:number[]=[];costs=layers[i].map(v=>{let best=Infinity,k=0;layers[i-1].forEach((a,j)=>{const c=prev[j]+movement(a,v)+localCost(v);if(c<best){best=c;k=j}});links.push(k);return best});parents.push(links)}
+ let costs=layers[0].map(x=>localCost(x.v,options)+Math.abs(x.anchor-(options.anchor??5))*.25);const parents:number[][]=[[]];
+ for(let i=1;i<layers.length;i++){const prev=costs;const links:number[]=[];costs=layers[i].map(b=>{let best=Infinity,k=0;layers[i-1].forEach((a,j)=>{const shift=Math.abs(a.anchor-b.anchor);const finger=b.v.reduce((s,p,k)=>{const q=a.v[k];return s+(q?Math.abs(p.fret-b.anchor-(q.fret-a.anchor))*.24+Math.abs(p.string-q.string)*.18:0)},0);const c=prev[j]+shift*3+finger+localCost(b.v,options);if(c<best){best=c;k=j}});links.push(k);return best});parents.push(links)}
  let k=costs.indexOf(Math.min(...costs));const path:Position[][]=[];
- for(let i=layers.length-1;i>=0;i--){path.unshift(layers[i][k]);k=parents[i][k]}
+ for(let i=layers.length-1;i>=0;i--){path.unshift(layers[i][k].v);k=parents[i][k]}
  return path;
 }
+export function fingeringStats(path:Position[][]){return {maxSpan:Math.max(0,...path.map(handSpan)),averageSpan:path.length?path.reduce((s,v)=>s+handSpan(v),0)/path.length:0,stringSkips:path.filter(v=>v.length===2&&Math.abs(v[0].string-v[1].string)>1).length}}
