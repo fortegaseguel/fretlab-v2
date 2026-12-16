@@ -38,3 +38,64 @@
 .mix-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.mix-grid label{display:flex;flex-direction:column;align-items:stretch!important;gap:3px}.mix-grid input{width:100%;accent-color:var(--accent)}.mix-grid span{font-size:10px;color:var(--aux)}.count-in{padding:8px;color:var(--accent);font-size:20px;text-align:center}.region-adjustment{border-left:2px solid var(--accent);padding-left:8px}.region-adjustment p{font-size:11px}
 
 .instrument-workspace{min-width:0;max-width:100%}.transportbar{flex-wrap:wrap}.guided-example{padding:5px 0;margin-bottom:4px}.guided-phase{margin-bottom:5px}.workbench-center .instrument-panel{margin:4px 0}
+
+/* Responsive studio density: keep scroll local to musical surfaces. */
+:root .studio-wide>main{min-width:0;width:100%;max-width:100%;padding-inline:clamp(10px,1.3vw,22px)}
+.workspace-frame,.workbench,.workbench-center,.workbench-side,.instrument-workspace,.foundation-workshop,.progression-lab,.theory-desk{min-width:0;max-width:100%}
+:root .workbench{gap:0;align-items:start}
+:root .workbench.layout-compact{grid-template-columns:minmax(0,1fr)!important;gap:12px}
+:root .layout-compact .workbench-side,:root .layout-medium .workbench-right{position:static;max-height:none;overflow:visible}
+:root .layout-medium .workbench-right{grid-column:1/-1;margin-top:12px}
+:root .layout-compact .workbench-center{grid-row:1}
+:root .layout-compact .workbench-left{grid-row:2}
+:root .layout-compact .workbench-right{grid-row:3}
+:root .workbench-center,:root .workbench-side{padding:clamp(10px,1vw,16px)}
+:root .column-handle{min-width:0}
+:root .layout-wide .column-handle,:root .layout-medium .column-handle{display:block}
+:root .topbar{gap:12px;padding-inline:16px;min-width:0}
+:root .topbar nav{min-width:0;gap:4px;overflow-x:auto;scrollbar-width:thin}
+:root .topbar nav button{white-space:nowrap;padding-inline:10px}
+:root .wordmark,:root .theme-toggle{flex-shrink:0}
+:root .controls,:root .transportbar,:root .panel-controls,:root .workspace-toolbar,:root .labnav{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px;min-width:0;max-width:100%}
+:root .controls>*, :root .transportbar>*, :root .sectionhead>*{min-width:0;max-width:100%}
+:root .controls button,:root .transportbar button,:root .panel-controls button,:root .workspace-toolbar button,:root .labnav button{padding:7px 11px;min-height:32px;font-size:12px;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+:root .controls label,:root .transportbar label,:root .region-settings label,:root .theory-desk label{flex-wrap:wrap;gap:6px;min-width:0;font-size:12px}
+:root select{min-width:0;max-width:100%;font-size:12px;padding:6px 8px;text-overflow:ellipsis}
+:root .workbench-side select{max-width:100%;width:100%}
+:root .workbench-side .region-settings label{align-items:flex-start;justify-content:flex-start}
+:root .workbench-side input[type=checkbox]{flex:none}
+:root .guided-title{flex-wrap:wrap;align-items:flex-start;gap:10px}
+:root .guided-title>div{min-width:0}
+:root .guided-title h1{overflow-wrap:anywhere;font-size:clamp(23px,2.3vw,32px)}
+:root .guided-phase{grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:8px}
+:root .guided-phase button{min-height:43px;padding:8px 10px;overflow-wrap:anywhere}
+:root .lesson-link{min-height:34px;line-height:1.4;overflow-wrap:anywhere}
+:root .foundation-workshop,:root .progression-lab,:root .theory-desk{border:1px solid var(--line);border-radius:8px;padding:12px;margin:12px 0;background:var(--surface)}
+:root .foundation-workshop h2,:root .progression-lab h2{margin:0;line-height:1.3}
+:root .foundation-workshop p,:root .theory-desk p{font-size:13px;overflow-wrap:anywhere}
+.foundation-degrees,.degree-cards,.scale-notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,92px),1fr));gap:8px;margin:10px 0}
+.foundation-degrees>button,.degree-cards>button,.scale-notes>*,.degree-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:9px;min-width:0;border:1px solid var(--line);border-radius:6px;overflow-wrap:anywhere;line-height:1.35}
+.foundation-degrees small,.degree-cards small,.degree-card small{font-size:10px;letter-spacing:0;color:var(--aux)}
+.foundation-degrees span{font-size:11px}
+.foundation-degrees strong,.degree-cards strong,.degree-card strong{font-size:15px}
+.theory-desk summary{cursor:pointer;font-size:13px;font-weight:600;padding:4px 0;overflow-wrap:anywhere}
+.theory-desk[open] summary{margin-bottom:12px}
+.origin-row{border-top:1px solid var(--line);padding:10px 0;display:grid;gap:5px;font-size:12px}
+.origin-row .scale-notes{grid-template-columns:repeat(auto-fit,minmax(35px,1fr));gap:4px}
+.origin-row .scale-notes button{align-items:center;padding:5px;font-size:11px}
+.string-selector{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:8px 0}
+.string-selector button{padding:6px 0;min-width:0}
+.atlas-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-block:16px}
+.atlas-card{border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0;background:var(--surface)}
+.atlas-card h2,.atlas-card p{margin:0;overflow-wrap:anywhere}
+.atlas-card small{color:var(--aux);letter-spacing:1px}
+.atlas-deps{display:flex;flex-wrap:wrap;gap:5px}
+.atlas-deps span{background:var(--control);border-radius:4px;padding:4px 6px;font-size:11px}
+.atlas-card .primary{margin-top:auto}
+:root .measure-strip,:root .fretboard-scroll,:root .engraved-tablature,:root .study-notation{max-width:100%;min-width:0;overflow-x:auto}
+:root .panel-heading{gap:8px;flex-wrap:wrap}
+:root .panel-heading>div{flex-wrap:wrap}
+:root .region-map{min-width:0}
+:root .region-cell small{font-size:clamp(6px,.6vw,9px)}
+:root .mix-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr))}
+@media(max-width:700px){:root .topbar nav{display:none}:root .bottomnav{gap:3px;padding:6px}:root .bottomnav button{min-width:0;padding:7px 3px;font-size:10px;overflow-wrap:anywhere}:root .studio-wide>main{padding-bottom:90px}:root .controls label{width:100%;justify-content:space-between}:root .guided-title h1{font-size:24px}:root .labnav button{min-width:0;flex:1 1 125px}}
