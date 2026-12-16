@@ -1,4 +1,4 @@
-# FretLab V2 — 0.4
+# FretLab V2 — 0.5
 
 Laboratorio de interpretación, armonía y desarrollo musical.
 
@@ -31,3 +31,7 @@ Prototipo sin validación de compilación ni navegador en este entorno. El impor
 ## Digitación y espacio de trabajo
 
 El motor prioriza extensión compacta y continuidad de posición sobre cuerdas adyacentes. Por defecto admite una diferencia máxima de tres trastes pisados; las cuerdas al aire no cuentan en la extensión. El espacio de estudio y FretJam comparten columnas redimensionables y componentes instrumentales. Las métricas son aproximaciones geométricas, no una asignación anatómica de dedos.
+
+## Workspace 0.5
+
+Tema oscuro por defecto y selector claro/oscuro persistente. Región gráfica con arrastre, extremos independientes y desplazamiento. Paneles de mástil, tablatura y partitura independientes, con enfoque y visibilidad persistente. Playground comparte el Workbench y agrega exploración CAGED mayor con formas transportables. Compilación y comportamiento de puntero pendientes de validación local.
