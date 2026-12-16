@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from "react";
 import {harmony} from "../music";import {intervalNames,triad,type Interval} from "../lesson-variants";
 type Question={notes:number[][];answer:string;choices:string[];explanation:string};
 function question(lesson:string,root:number,allowed:Interval[]):Question{
- const pick=<T,>(a:T[])=>a[Math.floor(Math.random()*a.length)];
+ const pick=<T,>(a:readonly T[])=>a[Math.floor(Math.random()*a.length)];
  if(lesson==="thirds"){const pool=allowed.filter(d=>d!==1);const ds=pool.length>1?pool:[3,4,5,6] as Interval[];const d=pick(ds),n=60+root;return {notes:[[n,harmony(60,d)+root]],answer:intervalNames[d],choices:ds.map(x=>intervalNames[x]),explanation:"Compara la amplitud del intervalo; una tercera contiene 3 o 4 semitonos y una sexta 8 o 9."}}
  if(lesson==="triads"){const qualities=["major","minor","dim","aug"] as const;const q=pick(qualities),names={major:"Mayor",minor:"Menor",dim:"Disminuida",aug:"Aumentada"};return {notes:[triad(48+root,q,0)],answer:names[q],choices:Object.values(names),explanation:"Escucha la tercera y la quinta: ambas determinan la calidad de la tríada."}}
  if(lesson==="voice"){const close=pick([true,false]);return {notes:close?[[48,52,55],[48,53,57],[47,50,55],[48,52,55]].map(v=>v.map(n=>n+root)):[[48,52,55],[53,57,60],[55,59,62],[60,64,67]].map(v=>v.map(n=>n+root)),answer:close?"Movimiento cercano":"Saltos amplios",choices:["Movimiento cercano","Saltos amplios"],explanation:"Sigue una voz individual y escucha cuánto cambia su registro entre acordes."}}
