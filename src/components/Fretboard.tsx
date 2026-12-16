@@ -29,6 +29,7 @@ interface Props {
   active: MusicalEvent[];
   target?: number;
   expected?: MusicalEvent[];
+  upcoming?: MusicalEvent[][];
   intervals?: boolean;
   onNote: (midi: number, string: number, fret: number) => void;
 }
@@ -52,6 +53,7 @@ export const Fretboard = memo(function Fretboard({
   active,
   target,
   expected,
+  upcoming,
   intervals = false,
   onNote,
 }: Props) {
@@ -148,6 +150,7 @@ export const Fretboard = memo(function Fretboard({
                         e.string === string &&
                         e.fret === fret,
                     ),
+                  futureSteps = upcoming?.flatMap((group,index)=>group.some(e=>e.string===string&&e.fret===fret)?[index+1]:[])??[],
                   pending =
                     enabled &&
                     expected?.some(
@@ -180,7 +183,7 @@ export const Fretboard = memo(function Fretboard({
                 return (
                   <button
                     key={fret}
-                    className={`fret-cell ${fret === 0 ? 'open-string' : ''} ${pending ? 'expected-note' : ''} ${visible ? 'in-scale' : ''} ${chosen || (showFingering && visible) ? 'chosen-fingering' : ''} ${pitch === root ? 'tonic' : ''} ${playing ? 'playing' : ''} ${bass ? 'bass-fingering' : ''} ${enabled && target === pitch ? 'target' : ''} ${layer?.className ?? ''}`}
+                    className={`fret-cell ${fret === 0 ? 'open-string' : ''} ${pending ? 'expected-note' : ''} ${futureSteps.length ? 'future-note future-'+futureSteps[0] : ''} ${visible ? 'in-scale' : ''} ${chosen || (showFingering && visible) ? 'chosen-fingering' : ''} ${pitch === root ? 'tonic' : ''} ${playing ? 'playing' : ''} ${bass ? 'bass-fingering' : ''} ${enabled && target === pitch ? 'target' : ''} ${layer?.className ?? ''}`}
                     disabled={!enabled}
                     title={`${names.get(pitch) ?? note(midi)} · cuerda ${row + 1}, traste ${fret}`}
                     aria-label={`${names.get(pitch) ?? note(midi)}, cuerda ${row + 1}, traste ${fret}${shared ? ', posición compartida' : ''}${chosen ? ', digitación elegida' : ''}${bass ? ', bajo' : ''}${visible ? ', grado ' + intervalLabel(pc(pitch - root)) : ''}${visible && layer ? ', ' + layer.label : ''}${enabled && target === pitch ? ', objetivo' : ''}${playing ? ', sonando' : ''}${pending ? ', nota de práctica' : ''}`}
@@ -223,6 +226,7 @@ export const Fretboard = memo(function Fretboard({
                       chosen ||
                       playing ||
                       pending ||
+                      futureSteps.length>0 ||
                       (enabled && target === pitch)
                         ? intervals
                           ? intervalLabel(pc(pitch - root))
@@ -230,6 +234,7 @@ export const Fretboard = memo(function Fretboard({
                         : onlyMarked
                           ? null
                           : '·'}
+                      {futureSteps.length>0 && <small className="future-step" aria-label={'Próximos ataques '+futureSteps.join(', ')}>{futureSteps.join('·')}</small>}
                       {shared && (
                         <small className="note-layer" aria-hidden="true">
                           ∩
