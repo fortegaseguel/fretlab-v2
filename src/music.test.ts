@@ -1,0 +1,1 @@
+import {describe,it,expect} from "vitest";import {harmony,position} from "./music";describe("armonía diatónica",()=>{it("terceras mayores y menores",()=>{expect(harmony(60,3)).toBe(64);expect(harmony(62,3)).toBe(65)});it("sextas cruzan octavas",()=>{expect(harmony(67,6)).toBe(76)});it("posiciones válidas",()=>{expect(position(64)).toEqual({string:1,fret:0})})});
