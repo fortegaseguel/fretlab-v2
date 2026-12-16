@@ -13,7 +13,7 @@ export function voicings(notes:number[],min=0,max=12):Position[][]{
 }
 const center=(v:Position[])=>{const f=v.filter(p=>p.fret>0);return f.length?f.reduce((s,p)=>s+p.fret,0)/f.length:0};
 const localCost=(v:Position[])=>Math.abs(center(v)-5)*.35+(v.length===2?Math.abs(v[0].string-v[1].string)*.6:0);
-const movement=(a:Position[],b:Position[])=>Math.abs(center(a)-center(b))*2+b.reduce((s,p,i)=>s+Math.abs(p.fret-a[i].fret)*.5+Math.abs(p.string-a[i].string)*.8,0);
+const movement=(a:Position[],b:Position[])=>Math.abs(center(a)-center(b))*2+b.reduce((s,p,i)=>s+(a[i]?Math.abs(p.fret-a[i].fret)*.5+Math.abs(p.string-a[i].string)*.8:0),0);
 export function fingerPhrase(notes:number[][],min=0,max=12):Position[][]{
  if(!notes.length)return [];
  const layers=notes.map(n=>voicings(n,min,max));
