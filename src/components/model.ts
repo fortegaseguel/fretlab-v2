@@ -1,0 +1,64 @@
+export const PPQ = 480;
+export type TrackId =
+  'lead' | 'bass' | 'harmony' | 'drums' | 'click' | 'preview';
+export type Articulation =
+  | 'normal'
+  | 'legato'
+  | 'staccato'
+  | 'hammer-on'
+  | 'pull-off'
+  | 'slide-up'
+  | 'slide-down'
+  | 'bend'
+  | 'bend-release'
+  | 'vibrato'
+  | 'palm-mute'
+  | 'ghost'
+  | 'tie';
+export type InstrumentId =
+  'clean' | 'jazz' | 'overdrive' | 'acoustic' | 'bass' | 'piano' | 'drums';
+export interface MusicalEvent {
+  id: string;
+  startTick: number;
+  durationTicks: number;
+  pitch?: number;
+  string?: number;
+  fret?: number;
+  velocity: number;
+  articulation?: Articulation;
+  track: TrackId;
+  chordIndex?: number;
+  countIn?: boolean;
+  fromPitch?: number;
+  bendSemitones?: number;
+  pitchCurve?: { at: number; semitones: number }[];
+  continued?: boolean;
+  attackOffsetTicks?: number;
+}
+export interface TempoPoint {
+  tick: number;
+  bpm: number;
+}
+export interface Score {
+  events: MusicalEvent[];
+  durationTicks: number;
+  tempo: TempoPoint[];
+  beatsPerBar: number;
+  measures?: ScoreMeasure[];
+}
+export interface ScoreMeasure {
+  number: number;
+  start: number;
+  end: number;
+  numerator: number;
+}
+export interface Clock {
+  now(): number;
+}
+export interface AudioSink {
+  schedule(
+    event: MusicalEvent,
+    atSeconds: number,
+    durationSeconds: number,
+  ): () => void;
+}
