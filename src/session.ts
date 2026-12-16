@@ -1,9 +1,9 @@
-import {fingerPhrase} from "./music";
+import {fingerPhrase,type FingeringOptions} from "./music";
 import type {MusicalEvent,Score} from "./components/model";
 export const tuning=[40,45,50,55,59,64];
 export interface Material {id:string;title:string;source:"study"|"playground"|"import";score:Score;tuning:number[];root:number;min:number;max:number}
-export function makeMaterial(title:string,notes:number[][],bpm=90,root=0,min=0,max=12,source:Material["source"]="study",step=480):Material{
- const path=fingerPhrase(notes,min,max);
+export function makeMaterial(title:string,notes:number[][],bpm=90,root=0,min=0,max=12,source:Material["source"]="study",step=480,options:FingeringOptions={}):Material{
+ const path=fingerPhrase(notes,min,max,options);
  if(path.length!==notes.length)throw new Error("No existe una digitación completa en la región seleccionada.");
  const events:MusicalEvent[]=notes.flatMap((ns,i)=>ns.map((pitch,j)=>({id:i+":"+j,track:"lead",pitch,startTick:i*step,durationTicks:step,velocity:90,string:6-path[i][j].string,fret:path[i][j].fret})));
  return {id:crypto.randomUUID(),title,source,score:{events,durationTicks:notes.length*step,tempo:[{tick:0,bpm}],beatsPerBar:4},tuning:[...tuning],root,min,max};
