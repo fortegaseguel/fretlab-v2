@@ -1,7 +1,7 @@
 import type {HarmonySpan} from "./harmonic-map";import {inferHarmony} from "./harmonic-map";import {fingerPhrase,type FingeringOptions} from "./music";
 import type {MusicalEvent,Score} from "./components/model";
 export const tuning=[40,45,50,55,59,64];
-export interface Material {id:string;title:string;source:"study"|"playground"|"import";score:Score;tuning:number[];root:number;min:number;max:number;harmony?:HarmonySpan[];parentId?:string}
+export interface Material {id:string;title:string;source:"study"|"playground"|"import";score:Score;tuning:number[];root:number;min:number;max:number;harmony?:HarmonySpan[];parentId?:string;registerShift?:number}
 export function makeMaterial(title:string,notes:number[][],bpm=90,root=0,min=0,max=12,source:Material["source"]="study",step=480,options:FingeringOptions={}):Material{
  const path=fingerPhrase(notes,min,max,options);
  if(path.length!==notes.length)throw new Error("No existe una digitación completa en la región seleccionada.");
