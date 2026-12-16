@@ -60,3 +60,7 @@ G. Persistencia privada y homologación gradual. No ampliar el currículo antes 
 - Generar frases sobre Imaj7–vim7–iim7–V7, iim7–V7–Imaj7, cadencia mayor y menor. Cobertura de intervalos, región y cuerdas; notas del acorde en comienzos de compás y cierre melódico sobre nota del acorde. No implica validación estilística humana.
 - CI ejecuta pruebas y build; no declarar entrega aceptada hasta consultar resultados y comprobar audio y navegador.
 - Sigue pendiente completar el ciclo de cuatro compases en ejercicios de longitud insuficiente, armonización cromática sobre dominantes, patrones de acompañamiento expresivos, restauración del sampler original, y aceptación de las cuatro familias.
+
+## Corrección de rumbo posterior a 0.9
+
+[Contrato de diseño](DESIGN-CONTRACT.md) prevalece sobre expansión de funcionalidades. Se recuperan tokens originales y las 18 guías de los pilotos. La equivalencia funcional y visual permanece pendiente. No ampliar catálogo ni declarar versión completa antes de validar los pilotos.
