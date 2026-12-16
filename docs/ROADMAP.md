@@ -72,3 +72,7 @@ Primary Aprender now uses Guided, with the prior Study available as a free exerc
 ## Incremento de práctica y sonido
 
 P0-02: búsqueda de región viable y adaptación de registro explícita; conserva restricciones de salto. P1: ejemplos guiados extendidos a cuatro compases mediante repetición. P1-07: síntesis local de cuerda pulsada, tres timbres, mezcla, ocho patrones originales, cuenta previa y modo práctica. Pendiente: sampler grabado, revisión musical, patrones adaptados a todas las métricas, pruebas de navegador y aceptación en TV. CI requerido.
+
+## Incremento de catálogo
+
+Por decisión del usuario se elimina el modo TV: priorizar instrumento dentro del viewport normal, sin overlay. Metrónomo con canal independiente y preferencia persistente; validación auditiva pendiente. Cuatro capítulos nuevos, ocho unidades, dieciséis ejemplos de cuatro compases y tres melodías tradicionales adicionales. Rediseño visual moderno diferido por decisión del usuario. Entrega mediante PR y CI antes de integrar main.
