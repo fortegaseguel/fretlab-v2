@@ -205,7 +205,7 @@
 
 
 /* Open strings share the boundary before fret 1, without consuming a fret. */
-.studio-app .fretboard .fret-cell.open-string {
+.fretboard .fret-cell.open-string {
   width: 32px;
   min-width: 0;
   justify-self: center;
@@ -215,7 +215,7 @@
   z-index: 2;
 }
 
-.studio-app .fretboard .fret-cell.open-string::before {
+.fretboard .fret-cell.open-string::before {
   top: 0;
   left: 50%;
   right: auto;
@@ -235,7 +235,7 @@
 }
 
 
-.studio-app .fretboard .string-switch {
+.fretboard .string-switch {
   position: relative;
   z-index: 3;
   justify-self: start;
@@ -252,7 +252,7 @@
 }
 
 
-.studio-app .fretboard .string-reset {
+.fretboard .string-reset {
   width: 24px;
   min-height: 24px;
   border: 0;
@@ -509,12 +509,12 @@
   background: var(--fundamental);
 }
 
-.studio-app .fret-cell.playing span {
+.fret-cell.playing span {
   color: #202615;
   background: #d2dfaa;
 }
 
-.studio-app .fretboard :is(.fret-number, .string-label) {
+.fretboard :is(.fret-number, .string-label) {
   color: var(--neck-text);
 }
 
@@ -602,3 +602,6 @@
   background: var(--fundamental);
   color: var(--desk);
 }
+.fretboard-scroll{--neck:#262629;--neck-line:#666770;--neck-string:#bab5aa;--neck-text:#ead4bc;--scale-note:#795c44;--fundamental:#f3b583;--finger-ring:#fff6e8;--ink:#f4f2eb;--desk:#202615;--faint:#ead4bc;--accent:#d2dfaa;--fret-min:38px;background:#262629;border-radius:6px;padding:14px 16px 20px;margin:12px 0}
+.fretboard .fret-cell{height:38px;min-width:0;border-style:solid;border-radius:0;padding:0}.fretboard .fret-number,.fretboard .string-label{color:var(--neck-text)}.fretboard .fret-cell.open-string{width:30px;min-width:0;background:transparent;border:0;position:relative;justify-self:end;transform:translateX(15px)}.fretboard .fret-cell.open-string:before{height:100%;width:2px;left:50%;top:0}.fretboard .fret-cell.layer-a.in-scale span{background:#769982;color:#fff}.fretboard .fret-cell.layer-b.in-scale span{background:#8c779f;color:white}.fretboard .fret-cell.layer-common.in-scale span{background:#c4b880;color:#27382c}.fretboard .fret-cell.tonic.in-scale span{background:var(--fundamental);color:var(--desk)}.fretboard .fret-cell.chosen-fingering span,.fretboard .fret-cell.playing span{outline:2px solid var(--finger-ring);background:var(--accent);color:var(--desk)}
+.engraved-tablature{--tab-ink:#32251d;--tab-muted:#605244;--tab-line:#9b8975;--tab-playing:#dee7cb;--tab-playing-ink:#2d4030;--tab-next:#874221;--surface:#fff;--ink:#32251d;--control-line:#9b8975;--faint:#605244;display:grid;max-height:none;background:white;padding:12px;border:1px solid #d9d6c9;border-radius:6px;margin:12px 0}.study-notation{--control-line:#bcbdb2;--ink:#171a1d;background:#fff;margin:12px 0;border:1px solid #d9d6c9;border-radius:6px;padding:10px}.notation-navigation button{padding:4px 10px}.study-notation .engraved-tab{max-width:100%}
