@@ -29,6 +29,7 @@ interface Props {
   active: MusicalEvent[];
   target?: number;
   expected?: MusicalEvent[];
+  upcoming?: MusicalEvent[][];
   intervals?: boolean;
   onNote: (midi: number, string: number, fret: number) => void;
 }
@@ -52,6 +53,7 @@ export const Fretboard = memo(function Fretboard({
   active,
   target,
   expected,
+  upcoming,
   intervals = false,
   onNote,
 }: Props) {
@@ -66,6 +68,8 @@ export const Fretboard = memo(function Fretboard({
       ? focus.string
       : defaultString;
   const focusFret = Math.max(start, Math.min(end, focus?.fret ?? start));
+  const future = (upcoming ?? []).flat().filter(e => e.fret !== undefined && e.string !== undefined && e.fret >= start && e.fret <= end && (!strings || strings.includes(e.string)));
+  const zone = future.length ? {minFret:Math.min(...future.map(e=>e.fret!)),maxFret:Math.max(...future.map(e=>e.fret!)),minString:Math.min(...future.map(e=>e.string!)),maxString:Math.max(...future.map(e=>e.string!))} : undefined;
   const open = start === 0;
   const firstFret = open ? 1 : start;
   const fretCount = end - firstFret + 1;
@@ -148,6 +152,8 @@ export const Fretboard = memo(function Fretboard({
                         e.string === string &&
                         e.fret === fret,
                     ),
+                  futurePosition = enabled && future.some(e=>e.string===string&&e.fret===fret),
+                  futureRegion = enabled && !!zone && fret>=zone.minFret && fret<=zone.maxFret && string>=zone.minString && string<=zone.maxString,
                   pending =
                     enabled &&
                     expected?.some(
@@ -180,10 +186,10 @@ export const Fretboard = memo(function Fretboard({
                 return (
                   <button
                     key={fret}
-                    className={`fret-cell ${fret === 0 ? 'open-string' : ''} ${pending ? 'expected-note' : ''} ${visible ? 'in-scale' : ''} ${chosen || (showFingering && visible) ? 'chosen-fingering' : ''} ${pitch === root ? 'tonic' : ''} ${playing ? 'playing' : ''} ${bass ? 'bass-fingering' : ''} ${enabled && target === pitch ? 'target' : ''} ${layer?.className ?? ''}`}
+                    className={`fret-cell ${fret === 0 ? 'open-string' : ''} ${pending ? 'expected-note' : ''} ${futureRegion ? 'future-region' : ''} ${futurePosition ? 'future-position' : ''} ${visible ? 'in-scale' : ''} ${chosen || (showFingering && visible) ? 'chosen-fingering' : ''} ${pitch === root ? 'tonic' : ''} ${playing ? 'playing' : ''} ${bass ? 'bass-fingering' : ''} ${enabled && target === pitch ? 'target' : ''} ${layer?.className ?? ''}`}
                     disabled={!enabled}
                     title={`${names.get(pitch) ?? note(midi)} · cuerda ${row + 1}, traste ${fret}`}
-                    aria-label={`${names.get(pitch) ?? note(midi)}, cuerda ${row + 1}, traste ${fret}${shared ? ', posición compartida' : ''}${chosen ? ', digitación elegida' : ''}${bass ? ', bajo' : ''}${visible ? ', grado ' + intervalLabel(pc(pitch - root)) : ''}${visible && layer ? ', ' + layer.label : ''}${enabled && target === pitch ? ', objetivo' : ''}${playing ? ', sonando' : ''}${pending ? ', nota de práctica' : ''}`}
+                    aria-label={`${names.get(pitch) ?? note(midi)}, cuerda ${row + 1}, traste ${fret}${shared ? ', posición compartida' : ''}${chosen ? ', digitación elegida' : ''}${bass ? ', bajo' : ''}${visible ? ', grado ' + intervalLabel(pc(pitch - root)) : ''}${visible && layer ? ', ' + layer.label : ''}${enabled && target === pitch ? ', objetivo' : ''}${playing ? ', sonando' : ''}${pending ? ', nota de práctica' : ''}${futurePosition ? ', posición próxima' : futureRegion ? ', región próxima' : ''}`}
                     tabIndex={
                       focusString === string && focusFret === fret ? 0 : -1
                     }
