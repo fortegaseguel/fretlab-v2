@@ -1,4 +1,4 @@
-# FretLab V2 — 0.7
+# FretLab V2 — 0.8
 
 Laboratorio de interpretación, armonía y desarrollo musical.
 
@@ -43,3 +43,7 @@ Región lateral plegable, interfaz compacta y variantes de los cuatro estudios: 
 ## Generación regional y entrenamiento auditivo
 
 El generador usa un conjunto de intervalos diatónicos, longitud, tonalidad, contorno y restricciones de región/cuerdas; comprueba cobertura y realizabilidad antes de entregar el score. Las políticas de salto son automática, obligatoria para dobles notas o contigua. Se agrega referencia A reproducible y preguntas auditivas para las cuatro lecciones. La síntesis sigue siendo básica y la evaluación auditiva no detecta la ejecución física. Las pruebas y la interfaz requieren validación local.
+
+## Programa maestro
+
+[Roadmap y criterios de aceptación](docs/ROADMAP.md). El visor de acordes usa compases del score y distingue armonía pedagógica e inferida. Los acordes escritos aún requieren adaptación del importador. La base y metrónomo son síntesis iniciales, no la recuperación completa del sampler original. No se ha ejecutado la suite ni verificado el navegador en esta revisión.
