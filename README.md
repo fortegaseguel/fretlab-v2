@@ -1,4 +1,4 @@
-# FretLab V2 — 0.5
+# FretLab V2 — 0.6
 
 Laboratorio de interpretación, armonía y desarrollo musical.
 
@@ -35,3 +35,7 @@ El motor prioriza extensión compacta y continuidad de posición sobre cuerdas a
 ## Workspace 0.5
 
 Tema oscuro por defecto y selector claro/oscuro persistente. Región gráfica con arrastre, extremos independientes y desplazamiento. Paneles de mástil, tablatura y partitura independientes, con enfoque y visibilidad persistente. Playground comparte el Workbench y agrega exploración CAGED mayor con formas transportables. Compilación y comportamiento de puntero pendientes de validación local.
+
+## Profundización de estudios
+
+Región lateral plegable, interfaz compacta y variantes de los cuatro estudios: combinación de intervalos por ataque, dirección de armonización, calidad e inversión de tríadas, conducción por distancia mínima, aislamiento de voces y motivos pentatónicos. Todas las variantes se convierten en el modelo compartido antes de resolver digitación. El aislamiento de armonía en un ataque sin armonización conserva la melodía. El optimizador de conducción minimiza distancia de alturas antes de optimizar digitación; todavía no resuelve ambas simultáneamente.
