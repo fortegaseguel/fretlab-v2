@@ -110,3 +110,32 @@
 :root .instrument-workspace>.transportbar{margin-top:12px}
 :root .workbench-center>.region-settings,:root .workbench-center>.progression-lab{margin-block:12px}
 :root .guided-example{padding-block:10px;margin-bottom:12px}
+
+
+/* Contextual lesson diagrams share the existing studio theme. */
+.lesson-diagram { margin: 1rem 0; padding: clamp(.75rem,2vw,1.25rem); border: 1px solid var(--line, #64748b55); border-radius: 12px; min-width: 0; }
+.lesson-diagram h3 { margin-top: 0; }
+.lesson-diagram .controls { gap: .6rem; flex-wrap: wrap; }
+.diagram-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(112px,1fr)); gap:.75rem; }
+.diagram-cell { min-width:0; padding:.65rem; border:1px solid #64748b55; border-radius:8px; text-align:center; }
+.diagram-stack { display:flex; flex-direction:column; justify-content:flex-end; gap:.35rem; margin-top:.6rem; }
+.diagram-note { display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.45rem .6rem; border-radius:6px; background:#64748b22; }
+.diagram-note small { opacity:.8; }
+.lesson-diagram .tonic { background:#16a34a30; border:1px solid #16a34a99; }
+.interval-track { display:flex; gap:3px; margin:.75rem 0; height:12px; }
+.interval-track i { background:#64748b88; border-radius:4px; }
+.interval-track i:first-child { background:#16a34acc; }
+.scale-diagram { overflow-x:auto; }
+.scale-diagram-row { display:grid; grid-template-columns:minmax(110px,1.7fr) repeat(7,minmax(32px,1fr)); gap:.3rem; align-items:center; margin:.35rem 0; min-width:390px; }
+.scale-diagram-row span { padding:.4rem .2rem; text-align:center; border-radius:5px; background:#64748b22; }
+.scale-diagram-row .changed { background:#d9770633; border:1px solid #d9770677; }
+.resolution-row,.resolution-header { display:grid; grid-template-columns:minmax(65px,1fr) minmax(88px,1.5fr) minmax(65px,1fr); align-items:center; gap:.5rem; margin:.45rem 0; }
+.resolution-header { text-align:center; font-size:.9em; }
+.resolution-link { display:flex; align-items:center; flex-direction:column; font-size:.8rem; }
+.resolution-link span:last-child { display:block; color:#16a34a; font-size:1.4rem; line-height:1; }
+
+.rhythm-diagram { display:grid; gap:3px; overflow-x:auto; }
+.rhythm-diagram > div { text-align:center; display:grid; gap:.4rem; border-radius:5px; padding:.3rem .1rem; background:#64748b18; }
+.rhythm-diagram > .pulse { border-left:1px solid #64748b88; }
+.rhythm-diagram > .attack { background:#16a34a30; }
+.rhythm-diagram > .held { background:#2563eb22; }
