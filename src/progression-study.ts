@@ -1,11 +1,9 @@
-import type {Example,Attack} from "./guided-material";import {formulas,type HarmonySpan} from "./harmonic-map";
+import {cadenceStudies,designedCadence} from "./cadence-studies";import type {Example,Attack} from "./guided-material";import {formulas,type HarmonySpan} from "./harmonic-map";
 import {pc} from "./theory";import {voicings} from "./music";
 type Chord=[number,HarmonySpan["quality"]];
 type Plan={label:string;minor?:boolean;chords:Chord[]};
 export const plans:Record<string,Plan>={
-cadence:{label:"I–IV–V–I",chords:[[0,"major"],[5,"major"],[7,"7"],[0,"major"]]},
-jazz:{label:"ii–V–I mayor",chords:[[2,"m7"],[7,"7"],[0,"maj7"],[0,"maj7"]]},
-minor:{label:"iiø–V7–i menor",minor:true,chords:[[2,"m7b5"],[7,"7b9"],[0,"minor"],[0,"minor"]]},
+...Object.fromEntries(cadenceStudies.map(s=>[s.id,{label:s.label,minor:s.minor,chords:s.chords}])),
 turn:{label:"I–vi–ii–V",chords:[[0,"maj7"],[9,"m7"],[2,"m7"],[7,"7"]]},
 pop:{label:"I–V–vi–IV",chords:[[0,"major"],[7,"major"],[9,"minor"],[5,"major"]]},
 doo:{label:"I–vi–IV–V",chords:[[0,"major"],[9,"minor"],[5,"major"],[7,"7"]]},
@@ -16,10 +14,12 @@ backdoor:{label:"ivm7–♭VII7–I",chords:[[5,"m7"],[10,"7"],[0,"maj7"],[0,"ma
 blues:{label:"Blues de 12 compases",chords:[0,0,0,0,5,5,0,0,7,5,0,7].map(n=>[n,"7"] as Chord)},
 dorian:{label:"Vamp dórico i7–IV7",minor:true,chords:[[0,"m7"],[5,"7"],[0,"m7"],[5,"7"]]}
 };
-export const resources=["thirds","sixths","mixed","triads","sevenths","arpeggio","pent","guides","motif"] as const;
+export const resources=["thirds","sixths","mixed","triads","sevenths","arpeggio","pent","guides","motif","designed"] as const;
 export type Resource=typeof resources[number];
-export const resourceLabels:Record<Resource,string>={thirds:"Terceras",sixths:"Sextas",mixed:"Terceras y sextas",triads:"Tríadas",sevenths:"Tétradas",arpeggio:"Arpegios",pent:"Pentatónica contextual",guides:"Notas guía",motif:"Motivos y aproximaciones"};
+export const resourceLabels:Record<Resource,string>={thirds:"Terceras",sixths:"Sextas",mixed:"Terceras y sextas",triads:"Tríadas",sevenths:"Tétradas",arpeggio:"Arpegios",pent:"Pentatónica contextual",guides:"Notas guía",motif:"Motivos y aproximaciones",designed:"Frases diseñadas · 3 niveles"};
 export function progressionExample(id:string,resource:Resource,root:number,seed=0):Example{
+ if(resource==="designed"&&cadenceStudies.some(s=>s.id===id))return designedCadence(id,root,seed);
+ if(resource==="designed")resource="motif";
  const plan=plans[id]??plans.jazz;const chords:HarmonySpan[]=plan.chords.map(([offset,quality],i)=>({root:pc(root+offset),quality,start:i*1920,end:(i+1)*1920,origin:"pedagogical"}));
  const attacks:Attack[]=[];let prev=60;let rng=seed>>>0;const rand=()=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296};
  function nearest(pcs:number[],target:number){return Array.from({length:25},(_,i)=>48+i).filter(n=>pcs.includes(pc(n))).sort((a,b)=>Math.abs(a-target)-Math.abs(b-target))[0]}
@@ -33,3 +33,4 @@ export function progressionExample(id:string,resource:Resource,root:number,seed=
  }
  return {title:plan.label+" · "+resourceLabels[resource],intention:"Sigue los cambios de acorde: escucha los apoyos, compara el registro y practica la misma estructura sobre otra tonalidad.",attacks,chords,root,meter:4,beats:chords.length*4};
 }
+
