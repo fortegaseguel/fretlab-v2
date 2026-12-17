@@ -1,3 +1,4 @@
+import {cadenceStudies,designedCadence} from "./cadence-studies";
 import type {Example,Attack} from "./guided-material";import type {HarmonySpan} from "./harmonic-map";
 type Chord=[number,HarmonySpan["quality"]];
 export type Unit={title:string;theory:string;discover:string;practice:string;application:string;examples:Example[]};
@@ -41,3 +42,6 @@ phrase("Blues con dobles notas","Terceras y sextas en los acentos.",cells([[57,6
 phrase("Shells y melodía","Dos voces de apoyo y una nota superior.",cells([[52,59,64],null,67,64,null,62,64,null],[[48,55,64],null,67,64,null,60,62,null],[[53,60,65],null,69,65,null,64,65,null],[[53,59,65],null,69,65,null,62,59,null]),soul),
 phrase("Línea superior ligada","La misma armonía con un motivo más melódico.",cells([64,67,69,67,null,64,62,64],[64,67,69,67,null,64,60,62],[65,69,72,69,null,65,64,65],[65,67,69,65,64,62,59,60]),soul)]}
 ]};
+
+
+advancedCatalog.cadences=cadenceStudies.map(s=>({title:s.label,theory:s.theory,discover:"Escucha la frase básica y localiza las notas objetivo.",practice:"Compara el motivo, las notas de paso y las aproximaciones. Mantén el contexto armónico y cambia la región.",application:"Traslada la interpretación al Playground para transportarla y experimentar sobre la misma progresión.",examples:s.variants.map((_,i)=>designedCadence(s.id,0,i))}));
