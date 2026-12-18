@@ -106,7 +106,7 @@ export function Tutor({
         <section>
           <h3>Ya exploraste</h3>
           <ul className="tutor-tried">
-            {tried.map((t) => (
+            {[...new Set(tried)].map((t) => (
               <li key={t}>
                 <span aria-hidden="true">✓</span> {t}
               </li>

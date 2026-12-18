@@ -23,6 +23,8 @@ import {
 import { stepGuides, phaseGuides, stepQuestions, localizeStep } from "./lesson-steps";
 import { CourseHome, type ResumePoint } from "./components/CourseHome";
 import { Tutor } from "./components/Tutor";
+import { FingeringError, reachLabels, type Fix, type Reach } from "./fingering";
+import { FingeringProblem } from "./components/FingeringProblem";
 import { TextureControls } from "./components/TextureControls";
 import {
   applyTexture,
@@ -40,6 +42,7 @@ import {
   suggestFor,
   triedLabel,
   pitchDiff,
+  describeFingering,
   type Suggestion,
   type TutorSnapshot,
 } from "./tutor";
@@ -301,6 +304,7 @@ export function Guided({
     [max, setMax] = usePreference<number>("guided.max", 12, fretValid),
     [delta, setDelta] = usePreference("guided.delta", 0),
     [skip, setSkip] = usePreference("guided.skip", false),
+    [reach, setReach] = usePreference<Reach>("guided.reach", 4),
     [register, setRegister] = usePreference<number | "auto">("guided.register", "auto"),
     [strings, setStrings] = usePreference<number[]>("guided.strings", [1, 2, 3, 4, 5, 6]),
     [plan, setPlan] = usePreference("guided.plan", "original"),
@@ -396,9 +400,14 @@ export function Guided({
   const result = useMemo(() => {
     try {
       if (activeTexture !== "original") {
-        const policy = { maxSpan: 3, stringPolicy: (skip ? "skip" : "auto") as "skip" | "auto", strings };
+        const policy = {
+          maxSpan: 3,
+          maxReach: reach,
+          stringPolicy: (skip ? "skip" : "auto") as "skip" | "auto",
+          strings,
+        };
         const base = extendExample(practiceSource);
-        const fits = playableWith({ strings });
+        const fits = playableWith({ strings, maxReach: reach });
         const built = applyTexture(base, activeTexture, customTexture, (ps) =>
           fits(ps.map((p) => p + delta)),
         );
@@ -426,7 +435,7 @@ export function Guided({
             : editChords(mode === "original" ? source : applyVariant(source, mode, seed), progEdits),
           Math.min(min, max),
           Math.max(min, max),
-          { maxSpan: 3, stringPolicy: skip ? "skip" : "auto", strings },
+          { maxSpan: 3, maxReach: reach, stringPolicy: skip ? "skip" : "auto", strings },
           delta,
           register,
         ),
@@ -436,7 +445,14 @@ export function Guided({
         reattacks: 0,
       };
     } catch (e) {
-      return { material: null, error: String(e), report: [] as string[], span: 3, reattacks: 0 };
+      return {
+        material: null,
+        error: e instanceof Error ? e.message : String(e),
+        diagnosis: e instanceof FingeringError ? e.diagnosis : undefined,
+        report: [] as string[],
+        span: 3,
+        reattacks: 0,
+      };
     }
   }, [
     activeTexture,
@@ -453,6 +469,7 @@ export function Guided({
     delta,
     register,
     progEdits,
+    reach,
   ]);
   function lessonContext(): LessonContext {
     const designed =
@@ -474,6 +491,7 @@ export function Guided({
       register,
       strings,
       skip,
+      reach,
       min,
       max,
     };
@@ -652,6 +670,7 @@ export function Guided({
     edits: progEdits.length,
     texture: activeTexture,
     voices: muted.map((v) => voiceLabels[v].toLowerCase()).join(" y "),
+    reach,
   };
   const snapshotKey = JSON.stringify(snapshot);
   const soundingPitches = useMemo(
@@ -673,7 +692,7 @@ export function Guided({
     }
     const b = before.snap;
     const notes =
-      b.delta === delta && !introActive
+      b.delta === delta && !introActive && result.material && before.pitches.length
         ? pitchDiff(before.pitches, soundingPitches, (source.root + delta) % 12)
         : null;
     const explained = explainChange(b, snapshot, {
@@ -684,7 +703,14 @@ export function Guided({
       versionTitle: ex.variants[key]?.title,
       separated: !!guides,
     });
-    setChange(explained ? explained + (notes ? " " + notes : "") : null);
+    setChange(
+      !result.material
+        ? (explained ? explained + " " : "") +
+            "Con la configuración actual no hay digitación: mira el aviso junto al instrumento para saber por qué y cómo seguir."
+        : explained
+          ? explained + (notes ? " " + notes : "")
+          : null,
+    );
     const ids: string[] = [];
     if (b.mode !== mode) ids.push("variation:" + mode);
     if (b.delta !== delta) ids.push("transpose:" + delta);
@@ -748,6 +774,12 @@ export function Guided({
       if (result.material) onLab({ ...result.material, lesson: lessonContext() });
       else onLab();
     }
+  }
+  function applyFix(f: Fix) {
+    if (f.change.reach !== undefined) setReach(f.change.reach);
+    if (f.change.skip !== undefined) setSkip(f.change.skip);
+    if (f.change.strings) setStrings(f.change.strings);
+    if (f.change.register) setRegister(f.change.register);
   }
   function openChapter(c: string) {
     if (c !== chapter || view !== "lesson") move(c);
@@ -817,6 +849,19 @@ export function Guided({
         <input type="checkbox" checked={skip} onChange={(e) => setSkip(e.target.checked)} /> Exigir salto de
         cuerda en dobles notas
       </label>
+      <label>
+        Extensión máxima de la mano{" "}
+        <select value={reach} onChange={(e) => setReach(+e.target.value as Reach)}>
+          {([3, 4, 5] as Reach[]).map((r) => (
+            <option key={r} value={r}>
+              {reachLabels[r]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="meta">
+        Siempre se busca primero la posición compacta; solo se abre la mano si hace falta y se indica.
+      </p>
       <label>
         Registro{" "}
         <select
@@ -921,7 +966,7 @@ export function Guided({
       shown = practiceSource;
     }
     const textureLine =
-      activeTexture === "original"
+      activeTexture === "original" || !presentVoices.length
         ? []
         : [
             "Textura «" +
@@ -936,6 +981,9 @@ export function Guided({
     tutorSeeing = [
       ...describeMaterial(activeTexture === "original" ? shown : practiceSource, delta, realizedSummary),
       ...textureLine,
+      ...(result.material?.fingering
+        ? describeFingering(result.material.fingering, result.material.score.beatsPerBar)
+        : []),
       "En el mástil y en la franja de compases, el color y la etiqueta indican la función de cada nota: fundamental, nota guía, tensión, nota de paso u objetivo.",
     ];
   }
@@ -1343,10 +1391,26 @@ export function Guided({
                           {adjusted ? " · región adaptada" : ""}
                         </span>
                         <span className="pill">Tonalidad {noteName((source.root + delta) % 12)}</span>
+                        {result.material.fingering && result.material.fingering.span > 3 ? (
+                          <span
+                            className="pill pill-warn"
+                            title="La mano abre más de un dedo por traste en algún momento"
+                          >
+                            Postura extendida · {result.material.fingering.span + 1} trastes
+                          </span>
+                        ) : (
+                          <span className="pill">Postura compacta</span>
+                        )}
                       </p>
                     )}
                   </div>
                   <button onClick={() => setFoundationOpen(true)}>Repasar fundamentos</button>
+                  {result.material?.fingering?.revoiced.length ? (
+                    <p className="meta revoice-note" role="status">
+                      Algunos acordes se tocan en otra disposición que la escrita para que quepan en la mano:{" "}
+                      {result.material.fingering.revoiced.join(" ")}
+                    </p>
+                  ) : null}
                 </div>
                 {texturesAvailable && (
                   <TextureControls
@@ -1362,7 +1426,6 @@ export function Guided({
                     muted={muted}
                     onMuted={setMuted}
                     report={result.report}
-                    span={result.span}
                   />
                 )}
                 {result.material ? (
@@ -1375,9 +1438,11 @@ export function Guided({
                     panelKey={"guided." + chapter}
                   />
                 ) : (
-                  <p role="status" className="error">
-                    {result.error}
-                  </p>
+                  <FingeringProblem
+                    diagnosis={"diagnosis" in result ? result.diagnosis : undefined}
+                    fallback={result.error}
+                    onFix={applyFix}
+                  />
                 )}
                 {chapter === "phrasing" && <RhythmDiagram example={practiceSource} />}
                 {chapter === "modes" && <ScaleComparison root={(source.root + delta) % 12} />}

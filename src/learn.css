@@ -1280,3 +1280,54 @@ label.stack {
 :root .texture-report ul {
   margin: 4px 0 0;
 }
+
+/* Fingering */
+:root .fret-cell > span {
+  position: relative;
+}
+:root .finger-badge {
+  position: absolute;
+  right: -9px;
+  bottom: -8px;
+  min-width: 1.25em;
+  height: 1.25em;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+}
+:root .finger-badge.stretch {
+  background: var(--tension, #c26b00);
+  color: #fff;
+}
+:root .pill-warn {
+  border-color: var(--tension, #c26b00);
+  color: var(--tension, #c26b00);
+}
+:root .fingering-problem {
+  padding: 14px 16px;
+  border: 1px solid var(--tension, #c26b00);
+  border-left-width: 4px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+:root .fingering-problem p {
+  margin: 0 0 8px;
+}
+:root .fingering-problem-title {
+  font-weight: 700;
+}
+:root .fingering-fixes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+:root .revoice-note {
+  flex-basis: 100%;
+  margin: 6px 0 0;
+}

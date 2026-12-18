@@ -54,6 +54,7 @@ const snap: TutorSnapshot = {
   edits: 0,
   texture: "original",
   voices: "",
+  reach: 4,
 };
 
 describe("tutor", () => {

@@ -174,3 +174,19 @@ Implementado (P0 del plan maestro: texturas):
 
 Verificación: 76 pruebas (texturas sobre Himno a la alegría y Greensleeves: melodía intacta y arriba, segunda voz diatónica, bajo en fundamental, notas guía, acorde completo solo con notas del acorde, una cuerda por nota en cada instante, anacrusa); medición de las ocho melodías del repertorio × cuatro texturas en Do y en Fa (todas digitables, < 60 ms); navegador en escritorio y móvil.
 No verificado: escucha humana de los arreglos generados, lector de pantalla; la digitación de chord melody es heurística (no usa todavía el motor de digitación P0 con dedos asignados).
+
+## Iteración 0.14 — motor de digitación (P0 fase 1)
+
+Incidencia: un barrido de todo el catálogo (1.082 ejemplos y variantes × 12 tonalidades × región 0–4, 5–8 y 0–24, salto de cuerda y solo cuatro cuerdas; 30.296 realizaciones y 2.384 texturas) daba 4.085 fallos con el mensaje genérico «no existe una digitación». La causa principal era una restricción oculta de extensión de mano (4 trastes fijos), justo lo que prohíbe AC-04.
+
+Implementado (`src/fingering.ts`, `realize`, `realizeVoiced`):
+- Extensión separada de la región: siempre se busca primero la postura compacta (un dedo por traste) y se abre la mano un traste cada vez hasta el máximo elegido por el alumno («Extensión máxima de la mano»: compacta 4, moderada 5 [predeterminada], amplia 6). Si hace falta abrir, se indica con «Postura extendida · N trastes».
+- Diagnóstico explícito cuando no hay solución: qué notas, en qué compás y tiempo, por qué (salto obligatorio, cuerdas habilitadas, extensión, registro fijado o registro de la guitarra) y los cambios únicos que lo resolverían, como botones. Ninguna restricción se relaja sin acción del alumno.
+- Disposiciones alternativas: acordes escritos en posición cerrada que no caben se tocan en drop 2 o drop 3, conservando la melodía; el cambio se informa por compases.
+- La variante «apoyo armónico» genera ahora disposiciones tocables (notas del acorde en posición abierta, sin segundas pegadas) en vez de clusters.
+- Dedos: cada nota lleva dedo (0 al aire, 1–4), posición de la mano, estiramientos y cejillas. Si dos notas caen en el mismo traste reciben dedos distintos cuando hay uno libre, o se marcan como cejilla. Se muestran sobre las notas que suenan en el mástil y en su etiqueta accesible.
+- El tutor describe la postura, los dedos, los cambios de posición de la mano y las disposiciones adaptadas, y explica el cambio de extensión.
+
+Resultado del barrido: 0 fallos con la configuración predeterminada en todo el catálogo, las 12 tonalidades y cualquier región, incluida 0–24, y 0 fallos en texturas. Los 1.381 casos restantes vienen de restricciones explícitas: 1.334 por salto de cuerda obligatorio, que con terceras exige 5 o 6 trastes, y 47 por usar solo cuatro cuerdas. Todos reciben diagnóstico, y salvo 5 todos ofrecen al menos un cambio. Los 5 que quedaban sin propuesta se corrigieron considerando las disposiciones drop, aunque el barrido no volvió a ejecutarse después de esa corrección. Hay pruebas permanentes en `src/fingering.test.ts`: barrido de originales y variantes en 4 tonalidades y 2 regiones, y tétradas generadas en 12 tonalidades.
+
+No verificado: ergonomía real con la guitarra (los dedos son heurísticos y no consideran todavía la conveniencia de cejilla completa ni de sustitución de dedo), lector de pantalla y tablet.

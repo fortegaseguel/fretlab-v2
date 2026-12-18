@@ -1,5 +1,6 @@
 import original from "./original-studies.json";
-import { fingerPhrase, voicings, harmony, type FingeringOptions, type Position } from "./music";
+import { fingerPhraseWithAnchors, voicings, harmony, type FingeringOptions, type Position } from "./music";
+import { widen, diagnose, revoice, FingeringError, assignFingers, positionShifts } from "./fingering";
 import { type Material, tuning } from "./session";
 import { type HarmonySpan, formulas } from "./harmonic-map";
 import type { MusicalEvent } from "./components/model";
@@ -217,6 +218,42 @@ export function exampleIsMinor(e: Example) {
   const tonic = e.chords.find((h) => pc(h.root) === pc(e.root));
   return !!tonic && minorQualities.has(tonic.quality);
 }
+const supportCache = new Map<string, number[]>();
+/**
+ * Two chord tones under a melody note, in a disposition a hand can play: distinct pitch classes,
+ * no seconds between neighbours, preferring the third and a compact spread. Falls back to one
+ * supporting note, then to the melody alone, so the variant never asks for an impossible chord.
+ */
+export function chordSupport(n: number, pcs: number[]): number[] {
+  const key = n + ":" + pcs.join(",");
+  const hit = supportCache.get(key);
+  if (hit) return hit;
+  const tones = Array.from({ length: 19 }, (_, j) => n - j - 1).filter((x) => pcs.includes(pc(x)));
+  const playable = (set: number[]) => voicings(set, 0, 24, { maxSpan: 3 }).length > 0;
+  const third = pcs[1];
+  let best: { notes: number[]; cost: number } | undefined;
+  for (const a of tones)
+    for (const b of tones) {
+      if (b >= a || pc(a) === pc(b)) continue;
+      const set = [b, a, n];
+      const seconds = (n - a <= 2 ? 1 : 0) + (a - b <= 2 ? 1 : 0);
+      const cost =
+        (n - b) * 0.25 +
+        seconds * 6 +
+        (pc(a) === pc(n) || pc(b) === pc(n) ? 3 : 0) +
+        (pc(a) !== third && pc(b) !== third && pc(n) !== third ? 1.5 : 0);
+      if (best && cost >= best.cost) continue;
+      if (playable(set)) best = { notes: [n, a, b], cost };
+    }
+  const result =
+    best?.notes ??
+    (() => {
+      const one = tones.find((x) => n - x >= 3 && playable([x, n]));
+      return one !== undefined ? [n, one] : [n];
+    })();
+  supportCache.set(key, result);
+  return result;
+}
 export function applyVariant(e: Example, mode: string, seed = 0): Example {
   // Diatonic voices are computed against the relative major of a minor key, so A minor uses A–G naturally.
   const majorTonic = exampleIsMinor(e) ? e.root + 3 : e.root;
@@ -245,16 +282,7 @@ export function applyVariant(e: Example, mode: string, seed = 0): Example {
     if (mode === "thirds") notes = [n, support(3)];
     if (mode === "sixths") notes = [n, support(6)];
     if (mode === "mixed") notes = [n, support([3, 4, 6][Math.floor(next() * 3)])];
-    if (mode === "chord") {
-      const lower = Array.from({ length: 12 }, (_, j) => n - j - 1).filter((x) => pcs.includes(pc(x)));
-      if (lower.length && i % 2 === 0)
-        notes = [
-          n,
-          lower[0],
-          lower.find((x) => pc(x) !== pc(lower[0]) && pc(x) !== pc(n)) ?? lower[1],
-        ].filter((x, j, all) => x !== undefined && all.indexOf(x) === j);
-      else notes = [n];
-    }
+    if (mode === "chord") notes = i % 2 === 0 && pcs.length ? chordSupport(n, pcs) : [n];
     if (mode === "targets" && chord && i % 2 === 0) {
       const possible = Array.from({ length: 7 }, (_, j) => n + j - 3).filter((x) => pcs.includes(pc(x)));
       if (possible.length) notes = [possible.sort((a, b) => Math.abs(a - n) - Math.abs(b - n))[0]];
@@ -289,7 +317,7 @@ export function nearestRegion(
   max: number,
   policy: FingeringOptions,
   register: number | "auto" = "auto",
-): { min: number; max: number; octave: number; path: Position[][] } | null {
+): { min: number; max: number; octave: number; path: Position[][]; anchors: number[] } | null {
   const ranges: { min: number; max: number; cost: number; octave: number }[] = [];
   for (const octave of register === "auto" ? [0, -12, 12, -24, 24] : [register])
     for (let a = 0; a <= 24; a++)
@@ -304,6 +332,22 @@ export function nearestRegion(
       }
   ranges.sort((a, b) => a.cost - b.cost);
   const unique = [...new Map(notes.map((n) => [n.join(","), n])).values()];
+  // Fast exit: some attack cannot be played anywhere on the neck at the allowed octaves.
+  const octaves = [...new Set(ranges.map((r) => r.octave))];
+  if (
+    !unique.every((ns) =>
+      octaves.some(
+        (o) =>
+          voicings(
+            ns.map((n) => n + o),
+            0,
+            24,
+            policy,
+          ).length,
+      ),
+    )
+  )
+    return null;
   const cache = new Map<string, boolean>();
   for (const r of ranges) {
     const valid = unique.every((ns) => {
@@ -321,13 +365,13 @@ export function nearestRegion(
       return cache.get(key);
     });
     if (!valid) continue;
-    const path = fingerPhrase(
+    const { path, anchors } = fingerPhraseWithAnchors(
       notes.map((ns) => ns.map((n) => n + r.octave)),
       r.min,
       r.max,
       policy,
     );
-    if (path.length === notes.length) return { ...r, path };
+    if (path.length === notes.length) return { ...r, path, anchors };
   }
   return null;
 }
@@ -340,27 +384,59 @@ export function realize(
   register: number | "auto" = "auto",
 ): Material {
   e = extendExample(e);
-  const notes = e.attacks.map((a) => a.notes.map((n) => n + delta));
-  const solution = nearestRegion(notes, min, max, policy, register);
-  if (!solution)
-    throw new Error(
-      "No existe una digitación completa en los 24 trastes con las cuerdas y la extensión elegidas. Cambia la política de cuerdas.",
-    );
-  const { path, octave } = solution;
+  let notes = e.attacks.map((a) => a.notes.map((n) => n + delta));
+  const reach = policy.maxReach ?? 4;
+  const beats = e.attacks.map((a) => a.beat);
+  const tonic = pc(e.root + delta);
+  let found = widen(policy, reach, (p) => nearestRegion(notes, min, max, p, register));
+  let revoiced: string[] = [];
+  if (!found) {
+    // Written dispositions that no hand can play: try drop voicings, keeping the melody.
+    // First against any octave, then inside each single octave so all attacks share one register.
+    const registers: (number | "auto")[] = register === "auto" ? ["auto", 0, -12, 12] : [register];
+    for (const r of registers) {
+      const alt = revoice(notes, policy, reach, r, beats, e.meter, tonic);
+      if (!alt.changes.length) continue;
+      const retry = widen(policy, reach, (p) => nearestRegion(alt.sets, min, max, p, r));
+      if (retry) {
+        found = retry;
+        notes = alt.sets;
+        revoiced = alt.changes;
+        break;
+      }
+    }
+  }
+  if (!found) throw new FingeringError(diagnose(notes, policy, reach, register, beats, e.meter, tonic));
+  const solution = found.result;
+  const { path, octave, anchors } = solution;
   min = solution.min;
   max = solution.max;
-  const events: MusicalEvent[] = e.attacks.flatMap((a, i) =>
-    a.notes.map((n, j) => ({
+  const events: MusicalEvent[] = e.attacks.flatMap((a, i) => {
+    const fingers = assignFingers(path[i], anchors[i]);
+    return notes[i].map((n, j) => ({
       id: i + ":" + j,
       track: "lead",
-      pitch: n + delta + octave,
+      pitch: n + octave,
       startTick: Math.round(a.beat * 480),
       durationTicks: Math.round(a.duration * 480),
       velocity: 90,
       string: 6 - path[i][j].string,
       fret: path[i][j].fret,
-    })),
-  );
+      finger: fingers[j].finger,
+      stretch: fingers[j].stretch || undefined,
+      barre: fingers[j].barre || undefined,
+      position: anchors[i],
+    }));
+  });
+  const fingering = {
+    span: found.span,
+    reach,
+    revoiced,
+    shifts: positionShifts(
+      anchors,
+      e.attacks.map((a) => a.beat),
+    ),
+  };
   return {
     id: crypto.randomUUID(),
     title: e.title,
@@ -377,6 +453,7 @@ export function realize(
     min,
     max,
     registerShift: octave,
+    fingering,
   };
 }
 
@@ -400,28 +477,22 @@ export function realizeVoiced(
   const sets = onsets.map((t) =>
     notes.filter((n) => n.start <= t + EPS && n.start + n.dur > t + EPS).sort((a, b) => a.pitch - b.pitch),
   );
-  const requested = policy.maxSpan ?? 3;
-  let solution: ReturnType<typeof nearestRegion> = null,
-    span = requested;
-  for (span = requested; span <= 5 && !solution; span++)
-    solution = nearestRegion(
-      sets.map((s) => s.map((n) => n.pitch)),
-      min,
-      max,
-      { ...policy, maxSpan: span },
-      register,
+  const pitchSets = sets.map((s) => s.map((n) => n.pitch));
+  const reach = policy.maxReach ?? 4;
+  const found = widen(policy, reach, (p) => nearestRegion(pitchSets, min, max, p, register));
+  if (!found)
+    throw new FingeringError(
+      diagnose(pitchSets, policy, reach, register, onsets, e.meter, pc(e.root + delta)),
     );
-  span--;
-  if (!solution)
-    throw new Error(
-      "No existe una digitación para todas las voces con las cuerdas habilitadas, ni siquiera abriendo la mano a 5 trastes. Prueba una textura más simple, otra región o habilita más cuerdas.",
-    );
-  const { path, octave } = solution;
+  const solution = found.result,
+    span = found.span;
+  const { path, octave, anchors } = solution;
   const events: MusicalEvent[] = [];
   let reattacks = 0;
   const open = new Map<number, MusicalEvent>();
   sets.forEach((set, i) => {
     const t = onsets[i];
+    const fingers = assignFingers(path[i], anchors[i]);
     set.forEach((n, j) => {
       const pos = path[i][j];
       const string = 6 - pos.string;
@@ -442,6 +513,10 @@ export function realizeVoiced(
         fret: pos.fret,
         voice: n.voice,
         part: n.voice === "melody" || n.voice === "second" ? "upper" : "lower",
+        finger: fingers[j].finger,
+        stretch: fingers[j].stretch || undefined,
+        barre: fingers[j].barre || undefined,
+        position: anchors[i],
       };
       open.set(n.id, event);
       events.push(event);
@@ -467,6 +542,7 @@ export function realizeVoiced(
       min: solution.min,
       max: solution.max,
       registerShift: octave,
+      fingering: { span, reach, revoiced: [], shifts: positionShifts(anchors, onsets) },
     },
   };
 }

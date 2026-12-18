@@ -41,6 +41,7 @@ export type TutorSnapshot = {
   edits: number;
   texture: string;
   voices: string;
+  reach: number;
 };
 
 export const variantInsights: Record<string, { name: string; text: string }> = {
@@ -215,6 +216,12 @@ export function explainChange(
     parts.push("Cambiaste las cuerdas disponibles; la digitación se recalculó con las que quedan.");
   if (before.region !== after.region)
     parts.push("Cambiaste la región: el ejemplo se redigitó dentro de los nuevos trastes.");
+  if (before.reach !== after.reach)
+    parts.push(
+      "Cambiaste la extensión máxima de la mano a " +
+        (after.reach + 1) +
+        " trastes. El motor sigue buscando primero la posición compacta; solo usa la apertura si la necesita.",
+    );
   if (before.edits !== after.edits)
     parts.push(
       "Modificaste la progresión. La original se conserva; escucha qué notas de la melodía pasan a ser tensión o resolución.",
@@ -412,4 +419,44 @@ export function pitchDiff(before: number[], after: number[], tonic = 0): string 
   ]
     .filter(Boolean)
     .join(" ");
+}
+
+/** What the fingering asks of the left hand, in plain words. */
+export function describeFingering(
+  f: {
+    span: number;
+    reach: number;
+    revoiced: string[];
+    shifts: { beat: number; from: number; to: number }[];
+  },
+  meter: number,
+): string[] {
+  const lines: string[] = [];
+  lines.push(
+    f.span <= 3
+      ? "Postura compacta: un dedo por traste. El número junto a cada nota que suena indica el dedo (1 índice … 4 meñique)."
+      : "Postura extendida: en algún momento la mano cubre " +
+          (f.span + 1) +
+          " trastes. Los dedos marcados en naranja se estiran fuera de la caja de cuatro trastes.",
+  );
+  if (!f.shifts.length) lines.push("Toda la frase se toca sin mover la mano.");
+  else {
+    const first = f.shifts
+      .slice(0, 2)
+      .map(
+        (x) => "compás " + (Math.floor(x.beat / meter) + 1) + " (del traste " + x.from + " al " + x.to + ")",
+      )
+      .join(" y ");
+    lines.push(
+      "La mano cambia de posición " +
+        f.shifts.length +
+        (f.shifts.length === 1 ? " vez" : " veces") +
+        ": " +
+        first +
+        (f.shifts.length > 2 ? ", entre otros" : "") +
+        ". Prepara el cambio con el dedo que queda en común o con una cuerda al aire.",
+    );
+  }
+  for (const r of f.revoiced.slice(0, 2)) lines.push("Disposición adaptada: " + r);
+  return lines;
 }

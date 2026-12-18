@@ -21,6 +21,8 @@ export function position(n: number) {
 export type Position = { string: number; fret: number };
 export type FingeringOptions = {
   maxSpan?: number;
+  /** Widest hand the search may open to if the compact one fails (defaults to 4: five frets). */
+  maxReach?: number;
   anchor?: number;
   allowOpen?: boolean;
   stringPolicy?: "auto" | "skip" | "adjacent";
@@ -85,13 +87,22 @@ export function fingerPhrase(
   max = 12,
   options: FingeringOptions = {},
 ): Position[][] {
-  if (!notes.length) return [];
+  return fingerPhraseWithAnchors(notes, min, max, options).path;
+}
+/** Same optimal route, plus the index-finger fret (hand position) chosen for every attack. */
+export function fingerPhraseWithAnchors(
+  notes: number[][],
+  min = 0,
+  max = 12,
+  options: FingeringOptions = {},
+): { path: Position[][]; anchors: number[] } {
+  if (!notes.length) return { path: [], anchors: [] };
   const layers = notes.map((n) =>
     voicings(n, min, max, options).flatMap((v) =>
       anchors(v, min, max, options).map((anchor) => ({ v, anchor })),
     ),
   );
-  if (layers.some((l) => !l.length)) return [];
+  if (layers.some((l) => !l.length)) return { path: [], anchors: [] };
   let costs = layers[0].map(
     (x) => localCost(x.v, options) + Math.abs(x.anchor - (options.anchor ?? 5)) * 0.25,
   );
@@ -127,11 +138,13 @@ export function fingerPhrase(
   }
   let k = costs.indexOf(Math.min(...costs));
   const path: Position[][] = [];
+  const chosen: number[] = [];
   for (let i = layers.length - 1; i >= 0; i--) {
     path.unshift(layers[i][k].v);
+    chosen.unshift(layers[i][k].anchor);
     k = parents[i][k];
   }
-  return path;
+  return { path, anchors: chosen };
 }
 export function fingeringStats(path: Position[][]) {
   return {

@@ -18,6 +18,8 @@ export type LessonContext = {
   register: number | "auto";
   strings: number[];
   skip: boolean;
+  /** Widest hand opening allowed (3 compact … 5 wide). */
+  reach?: number;
   min: number;
   max: number;
 };
@@ -33,7 +35,7 @@ export function realizeLesson(l: LessonContext): Material {
     lessonExample(l),
     Math.min(l.min, l.max),
     Math.max(l.min, l.max),
-    { maxSpan: 3, stringPolicy: l.skip ? "skip" : "auto", strings: l.strings },
+    { maxSpan: 3, maxReach: l.reach ?? 4, stringPolicy: l.skip ? "skip" : "auto", strings: l.strings },
     l.delta,
     l.register,
   );

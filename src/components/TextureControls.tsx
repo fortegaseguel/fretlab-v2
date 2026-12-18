@@ -17,7 +17,6 @@ export function TextureControls({
   muted,
   onMuted,
   report,
-  span,
 }: {
   texture: TextureId;
   onTexture: (t: TextureId) => void;
@@ -27,7 +26,6 @@ export function TextureControls({
   muted: VoiceRole[];
   onMuted: (v: VoiceRole[]) => void;
   report: string[];
-  span: number;
 }) {
   const options: TextureId[] = ["original", ...textureLadder, "custom"];
   const set = <K extends keyof TextureOptions>(k: K, v: TextureOptions[K]) => onCustom({ ...custom, [k]: v });
@@ -136,11 +134,8 @@ export function TextureControls({
           ) : null}
         </div>
       )}
-      {(report.length > 0 || span > 3) && (
+      {report.length > 0 && (
         <div className="texture-report" role="status">
-          {span > 3 && (
-            <p>Para que quepan todas las voces la mano se abre a {span + 1} trastes en algunos momentos.</p>
-          )}
           {report.length > 0 && (
             <ul>
               {report.map((r) => (

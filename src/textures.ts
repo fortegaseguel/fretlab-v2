@@ -290,13 +290,17 @@ function chordLabel(h: HarmonySpan) {
   return spell(h.root, 0, "1") + (suffix[h.quality] ?? h.quality);
 }
 
-/** A set of pitches is playable when some voicing exists on the enabled strings with a moderate stretch. */
+/** A set of pitches is playable when some voicing exists on the enabled strings within the allowed hand reach. */
 export function playableWith(options: FingeringOptions) {
   const cache = new Map<string, boolean>();
   return (pitches: number[]) => {
     const key = pitches.join(",");
     if (!cache.has(key))
-      cache.set(key, pitches.length <= 1 || voicings(pitches, 0, 24, { ...options, maxSpan: 5 }).length > 0);
+      cache.set(
+        key,
+        pitches.length <= 1 ||
+          voicings(pitches, 0, 24, { ...options, maxSpan: options.maxReach ?? 4 }).length > 0,
+      );
     return cache.get(key)!;
   };
 }

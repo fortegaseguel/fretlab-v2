@@ -17,6 +17,14 @@ export interface Material {
   parentId?: string;
   registerShift?: number;
   lesson?: LessonContext;
+  /** How the route was fingered: hand opening used, allowed maximum and position shifts. */
+  fingering?: {
+    span: number;
+    reach: number;
+    /** Chords played in another disposition than written, explained. */
+    revoiced: string[];
+    shifts: { beat: number; from: number; to: number }[];
+  };
 }
 export function makeMaterial(
   title: string,

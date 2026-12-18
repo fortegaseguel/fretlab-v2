@@ -38,6 +38,13 @@ export interface MusicalEvent {
   part?: "upper" | "lower";
   /** Shown but not heard: the learner plays this voice. */
   muted?: boolean;
+  /** Left-hand finger (0 open, 1 index … 4 little) and whether it stretches outside the box. */
+  finger?: number;
+  stretch?: boolean;
+  /** One finger presses several strings at this fret. */
+  barre?: boolean;
+  /** Fret of the index finger (hand position) for this attack. */
+  position?: number;
 }
 export interface TempoPoint {
   tick: number;

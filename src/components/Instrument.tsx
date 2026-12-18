@@ -343,7 +343,16 @@ export function Instrument({
                 : active.flatMap((e) =>
                     e.string === undefined || e.fret === undefined || e.pitch === undefined
                       ? []
-                      : [{ string: e.string, fret: e.fret, midi: e.pitch }],
+                      : [
+                          {
+                            string: e.string,
+                            fret: e.fret,
+                            midi: e.pitch,
+                            finger: e.finger,
+                            stretch: e.stretch,
+                            barre: e.barre,
+                          },
+                        ],
                   )
             }
             onNote={t.audition}

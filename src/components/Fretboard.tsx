@@ -6,7 +6,14 @@ export const FretboardDisplay = createContext(false);
 interface Props {
   onlyMarked?: boolean;
   layers?: Map<number, { label: string; symbol: string; className: string }>;
-  positions?: { midi: number; string: number; fret: number }[];
+  positions?: {
+    midi: number;
+    string: number;
+    fret: number;
+    finger?: number;
+    stretch?: boolean;
+    barre?: boolean;
+  }[];
   showFingering?: boolean;
   passing?: boolean;
   chosenPositions?: { string: number; fret: number }[];
@@ -167,14 +174,17 @@ export const Fretboard = memo(function Fretboard({
                   bass = enabled && bassPosition?.string === string && bassPosition.fret === fret,
                   chosen =
                     enabled &&
-                    chosenPositions?.some((position) => position.string === string && position.fret === fret);
+                    chosenPositions?.some((position) => position.string === string && position.fret === fret),
+                  fingered = playing
+                    ? positions?.find((p) => p.string === string && p.fret === fret && p.finger !== undefined)
+                    : undefined;
                 return (
                   <button
                     key={fret}
                     className={`fret-cell ${fret === 0 ? "open-string" : ""} ${pending ? "expected-note" : ""} ${futureRegion ? "future-region" : ""} ${futurePosition ? "future-position" : ""} ${visible ? "in-scale" : ""} ${chosen || (showFingering && visible) ? "chosen-fingering" : ""} ${pitch === root ? "tonic" : ""} ${playing ? "playing" : ""} ${bass ? "bass-fingering" : ""} ${enabled && target === pitch ? "target" : ""} ${layer?.className ?? ""}`}
                     disabled={!enabled}
                     title={`${names.get(pitch) ?? note(midi)} · cuerda ${row + 1}, traste ${fret}`}
-                    aria-label={`${names.get(pitch) ?? note(midi)}, cuerda ${row + 1}, traste ${fret}${shared ? ", posición compartida" : ""}${chosen ? ", digitación elegida" : ""}${bass ? ", bajo" : ""}${visible ? ", grado " + intervalLabel(pc(pitch - root)) : ""}${visible && layer ? ", " + layer.label : ""}${enabled && target === pitch ? ", objetivo" : ""}${playing ? ", sonando" : ""}${pending ? ", nota de práctica" : ""}${futurePosition ? ", posición próxima" : futureRegion ? ", región próxima" : ""}`}
+                    aria-label={`${names.get(pitch) ?? note(midi)}, cuerda ${row + 1}, traste ${fret}${shared ? ", posición compartida" : ""}${chosen ? ", digitación elegida" : ""}${bass ? ", bajo" : ""}${visible ? ", grado " + intervalLabel(pc(pitch - root)) : ""}${visible && layer ? ", " + layer.label : ""}${enabled && target === pitch ? ", objetivo" : ""}${playing ? ", sonando" : ""}${fingered ? (fingered.finger ? ", dedo " + fingered.finger + (fingered.stretch ? " estirado" : "") + (fingered.barre ? " en cejilla" : "") : ", al aire") : ""}${pending ? ", nota de práctica" : ""}${futurePosition ? ", posición próxima" : futureRegion ? ", región próxima" : ""}`}
                     tabIndex={focusString === string && focusFret === fret ? 0 : -1}
                     data-position={`${string}:${fret}`}
                     onFocus={() => setFocus({ string, fret })}
@@ -221,6 +231,16 @@ export const Fretboard = memo(function Fretboard({
                       {visible && layer ? (
                         <small className="note-layer" title={layer.label}>
                           {layer.symbol}
+                        </small>
+                      ) : null}
+                      {fingered && fingered.finger ? (
+                        <small
+                          className={"finger-badge" + (fingered.stretch ? " stretch" : "")}
+                          aria-hidden="true"
+                          title={"Dedo " + fingered.finger + (fingered.stretch ? " (estirado)" : "")}
+                        >
+                          {fingered.finger}
+                          {fingered.barre ? "⌒" : ""}
                         </small>
                       ) : null}
                     </span>
