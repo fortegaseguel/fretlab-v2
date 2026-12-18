@@ -23,6 +23,7 @@ export function RegionBar({
   onStrings,
   root,
   onRoot,
+  tool,
   children,
 }: {
   min: number;
@@ -33,6 +34,8 @@ export function RegionBar({
   /** Sounding tonic. Omit it where the tool has its own selector. */
   root?: number;
   onRoot?: (root: number) => void;
+  /** One more control in the same row. */
+  tool?: ReactNode;
   children?: ReactNode;
 }) {
   const [open, setOpen] = usePreference("region.open", false);
@@ -82,6 +85,7 @@ export function RegionBar({
             </button>
           ))}
         </div>
+        {tool}
         <button type="button" className="region-bar-draw" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? "Cerrar el mapa" : "Marcar en el mapa"}
           {strings && strings.length < 6 ? " · " + stringSummary(strings) : ""}

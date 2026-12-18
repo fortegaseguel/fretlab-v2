@@ -7,6 +7,7 @@ export type Level = { id: string; title: string; chapters: string[]; topics: Top
 export const chapterLabels: Record<string, string> = {
   navigation: "Rutas y posiciones",
   development: "Desarrollo melódico y ritmo",
+  chromatic: "Cromatismos y disminuidos de paso",
   colors: "Escalas sobre el dominante",
   timing: "El momento de resolver",
   harmony: "Estructuras superiores y voicings",
@@ -20,7 +21,7 @@ export const chapterLabels: Record<string, string> = {
   voice: "Conducción y resolución",
   cadences: "Cuatro progresiones de referencia",
   original: "Estudios de lenguaje",
-  styles: "Blues y neo soul",
+  styles: "Estilos",
   repertoire: "Repertorio aplicado",
 };
 export const curriculum: Level[] = [
@@ -83,7 +84,7 @@ export const curriculum: Level[] = [
   {
     id: "n3",
     title: "Nivel 3 · Construcción de frases musicales",
-    chapters: ["pent", "phrasing", "development"],
+    chapters: ["pent", "phrasing", "development", "chromatic"],
     topics: [
       {
         title: "Notas objetivo",
@@ -91,8 +92,14 @@ export const curriculum: Level[] = [
         chapter: "cadences",
         where: "Funciones de las notas en el instrumento",
       },
-      { title: "Notas de paso", status: "ok", chapter: "cadences" },
-      { title: "Aproximaciones diatónicas y cromáticas", status: "ok", chapter: "phrasing" },
+      { title: "Notas de paso y cromatismos", status: "ok", chapter: "chromatic" },
+      { title: "Aproximaciones diatónicas y cromáticas", status: "ok", chapter: "chromatic" },
+      { title: "Disminuidos de paso", status: "ok", chapter: "chromatic" },
+      {
+        title: "Añadir cromatismos a cualquier ejercicio",
+        status: "ok",
+        where: "Añadir color, en la barra de cada lección",
+      },
       { title: "Enclosures superiores, inferiores y combinados", status: "ok", chapter: "development" },
       { title: "Secuencias interválicas", status: "ok", chapter: "development" },
       { title: "Desarrollo y transformación de motivos", status: "partial", chapter: "pent" },

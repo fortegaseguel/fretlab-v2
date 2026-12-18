@@ -36,6 +36,7 @@ const qualities: Record<string, HarmonySpan["quality"]> = {
   half: "m7b5",
   m6: "m6",
   dim: "dim",
+  dim7: "dim7",
   aug: "aug",
   mM7: "mMaj7",
 };

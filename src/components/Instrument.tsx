@@ -15,6 +15,7 @@ import { useEffect, useRef } from "react";
 import { Panels } from "./Panels";
 import { NoteRoleStrip } from "./NoteRoleStrip";
 import { analyzeRoles } from "../note-roles";
+import { spellOver } from "../theory";
 import { useMemo, useState } from "react";
 import { Fretboard } from "./Fretboard";
 import { Notation } from "./Notation";
@@ -254,6 +255,18 @@ export function Instrument({
     (e) => e.track === "lead" && e.startTick <= tick && e.startTick + e.durationTicks > tick,
   );
   const upcoming = upcomingAttacks(score.events, tick, range, loop, forecast);
+  // Each note is named by its own chord: B♭ over C♯°7, also when it is only announced.
+  const noteNames = new Map(Array.from({ length: 12 }, (_, n) => [n, spellOver(n, chord, root)]));
+  for (const e of [...upcoming.flat().reverse(), ...active])
+    if (e.pitch !== undefined)
+      noteNames.set(
+        e.pitch % 12,
+        spellOver(
+          e.pitch,
+          harmony.find((h) => h.start <= e.startTick && h.end > e.startTick),
+          root,
+        ),
+      );
   const expected = upcoming[0] ?? [];
   const mixer = (
     <div className="ft-mixer" role="group" aria-label="Sonido, acompañamiento y mezcla">
@@ -593,7 +606,7 @@ export function Instrument({
               )
             }
             root={chordTones && chord ? chord.root : root}
-            names={new Map()}
+            names={noteNames}
             layers={showRoles && !chordTones ? roleLayers(active, roles) : undefined}
             active={free ? [] : active}
             expected={free ? [] : expected}

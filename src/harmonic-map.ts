@@ -6,10 +6,25 @@ export interface HarmonySpan {
   start: number;
   end: number;
   root: number;
-  quality: "major" | "minor" | "dim" | "aug" | "7" | "m7" | "maj7" | "7alt" | "7b9" | "mMaj7" | "m6" | "m7b5";
+  quality:
+    | "major"
+    | "minor"
+    | "dim"
+    | "aug"
+    | "7"
+    | "m7"
+    | "maj7"
+    | "7alt"
+    | "7b9"
+    | "mMaj7"
+    | "m6"
+    | "m7b5"
+    | "dim7";
   origin: "written" | "pedagogical" | "inferred" | "modified";
   bass?: number;
   partial?: boolean;
+  /** A diminished chord written with a flat: it goes down, A♭°7 to Gm7. */
+  lowered?: boolean;
 }
 export const formulas = {
   major: [0, 4, 7],
@@ -24,6 +39,7 @@ export const formulas = {
   mMaj7: [0, 3, 7, 11],
   m6: [0, 3, 7, 9],
   m7b5: [0, 3, 6, 10],
+  dim7: [0, 3, 6, 9],
 };
 const pc = (n: number) => ((n % 12) + 12) % 12;
 const tonicNames = ["C", "D♭", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
@@ -34,14 +50,30 @@ const degreeSteps = [0, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 6];
 export function spellIn(pitch: number, tonic?: number) {
   if (tonic === undefined) return noteName(pc(pitch));
   const semis = pc(pitch - tonic);
-  const letter = (letterNames.indexOf(tonicNames[pc(tonic)][0]) + degreeSteps[semis]) % 7;
-  const diff = pc(pitch - letterPcs[letter]);
+  const first = letterNames.indexOf(tonicNames[pc(tonic)][0]);
+  let letter = (first + degreeSteps[semis]) % 7;
+  let diff = pc(pitch - letterPcs[letter]);
+  // In flat keys the ♭5 would be C♭, F♭ or a double flat: read it as the ♯4, B in F.
+  if (semis === 6 && diff > 6 && (diff < 11 || letter === 0 || letter === 3)) {
+    letter = (first + 3) % 7;
+    diff = pc(pitch - letterPcs[letter]);
+  }
   if (diff > 2 && diff < 10) return noteName(pc(pitch));
   return letterNames[letter] + (diff <= 2 ? "♯".repeat(diff) : "♭".repeat(12 - diff));
 }
+/** Name of a chord root. A diminished chord leads up, so its root is the raised degree: C♯°7 to Dm7. */
+export function rootName(h: HarmonySpan, tonic?: number) {
+  const plain = spellIn(h.root, tonic);
+  if (tonic === undefined || h.lowered || (h.quality !== "dim7" && h.quality !== "dim")) return plain;
+  const semis = pc(h.root - tonic);
+  if (![1, 3, 6, 8, 10].includes(semis)) return plain;
+  const letter = (letterNames.indexOf(tonicNames[pc(tonic)][0]) + degreeSteps[semis - 1]) % 7;
+  const diff = pc(h.root - letterPcs[letter]);
+  return diff > 1 ? noteName(pc(h.root)) : letterNames[letter] + "♯".repeat(diff);
+}
 export function chordName(h: HarmonySpan, tonic?: number) {
   return (
-    spellIn(h.root, tonic) +
+    rootName(h, tonic) +
     {
       major: "",
       minor: "m",
@@ -55,6 +87,7 @@ export function chordName(h: HarmonySpan, tonic?: number) {
       mMaj7: "m(maj7)",
       m6: "m6",
       m7b5: "m7♭5",
+      dim7: "°7",
     }[h.quality] +
     (h.bass !== undefined && pc(h.bass) !== pc(h.root) ? "/" + spellIn(h.bass, tonic) : "")
   );

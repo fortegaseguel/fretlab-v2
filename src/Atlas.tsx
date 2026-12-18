@@ -1,5 +1,11 @@
 import { useState } from "react";
 import { usePreference } from "./preferences";
+import { ChordLibrary } from "./components/ChordLibrary";
+import { ScaleReference } from "./components/ScaleReference";
+import { ConceptList } from "./components/ReferencePanel";
+import { useHistoryPlace } from "./history";
+import { scaleOptions } from "./scale-foundations";
+import type { Material } from "./session";
 const skills = [
   {
     id: "navigation",
@@ -14,6 +20,13 @@ const skills = [
     chapter: "development",
     requires: ["phrasing"],
     concept: "Secuencias, enclosures y desplazamiento de acentos sobre una base.",
+  },
+  {
+    id: "chromatic",
+    title: "Cromatismos y disminuidos de paso",
+    chapter: "chromatic",
+    requires: ["phrasing", "sevenths"],
+    concept: "Notas de paso, aproximaciones, enclosures y acordes disminuidos entre dos acordes.",
   },
   {
     id: "colors",
@@ -122,53 +135,107 @@ const skills = [
     concept: "Melodía, acompañamiento y arreglos propios.",
   },
 ];
-export function Atlas({ onOpen }: { onOpen: (chapter: string) => void }) {
+const sections = [
+  ["skills", "Mapa de habilidades"],
+  ["chords", "Biblioteca de acordes"],
+  ["scales", "Escalas y su origen"],
+  ["concepts", "Conceptos"],
+] as const;
+export function Atlas({
+  onOpen,
+  onSave,
+  onJam,
+}: {
+  onOpen: (chapter: string) => void;
+  onSave: (m: Material) => void;
+  onJam: (m: Material) => void;
+}) {
+  const [section, setSection] = usePreference<string>("atlas.section", "skills"),
+    [root, setRoot] = usePreference("atlas.root", 0),
+    [scale, setScale] = usePreference("atlas.scale", scaleOptions[0].id);
+  useHistoryPlace("atlas", section, setSection);
   const [status, setStatus] = usePreference<Record<string, string>>("atlas", {}),
     [filter, setFilter] = useState("");
   return (
     <>
       <div className="eyebrow">ATLAS / MAPA DE CONOCIMIENTO</div>
       <h1>Lenguaje musical</h1>
-      <p>
-        Recorre las relaciones entre recursos. Los estados son declarados por ti: no son resultados de
-        evaluaciones.
-      </p>
-      <input
-        className="course-search"
-        placeholder="Buscar habilidad"
-        value={filter}
-        onChange={(e) => setFilter(e.target.value)}
-      />
-      <div className="atlas-grid">
-        {skills
-          .filter((s) => (s.title + " " + s.concept).toLowerCase().includes(filter.toLowerCase()))
-          .map((s) => (
-            <article className="atlas-card" key={s.id}>
-              <small>{s.requires.length ? "DESARROLLO" : "FUNDAMENTO"}</small>
-              <h2>{s.title}</h2>
-              <p>{s.concept}</p>
-              <div className="atlas-deps">
-                {s.requires.map((id) => (
-                  <span key={id}>{skills.find((x) => x.id === id)?.title}</span>
-                ))}
-              </div>
-              <label>
-                Estado{" "}
-                <select
-                  value={status[s.id] ?? "pending"}
-                  onChange={(e) => setStatus((old) => ({ ...old, [s.id]: e.target.value }))}
-                >
-                  <option value="pending">Por explorar</option>
-                  <option value="practice">En práctica</option>
-                  <option value="known">Comprendido (declarado)</option>
-                </select>
-              </label>
-              <button className="primary" onClick={() => onOpen(s.chapter)}>
-                Explorar habilidad
-              </button>
-            </article>
-          ))}
+      <div className="labnav">
+        {sections.map(([id, label]) => (
+          <button
+            key={id}
+            className={section === id ? "selected" : ""}
+            aria-pressed={section === id}
+            onClick={() => setSection(id)}
+          >
+            {label}
+          </button>
+        ))}
       </div>
+      {section === "chords" ? (
+        <ChordLibrary
+          root={root}
+          onRoot={setRoot}
+          scale={scale}
+          onScale={setScale}
+          onSave={onSave}
+          onJam={onJam}
+          onScaleInfo={() => setSection("scales")}
+        />
+      ) : section === "scales" ? (
+        <ScaleReference
+          root={root}
+          onRoot={setRoot}
+          scale={scale}
+          onScale={setScale}
+          onChords={() => setSection("chords")}
+        />
+      ) : section === "concepts" ? (
+        <ConceptList root={root} onChapter={onOpen} />
+      ) : (
+        <>
+          <p>
+            Recorre las relaciones entre recursos. Los estados son declarados por ti: no son resultados de
+            evaluaciones.
+          </p>
+          <input
+            className="course-search"
+            placeholder="Buscar habilidad"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          />
+          <div className="atlas-grid">
+            {skills
+              .filter((s) => (s.title + " " + s.concept).toLowerCase().includes(filter.toLowerCase()))
+              .map((s) => (
+                <article className="atlas-card" key={s.id}>
+                  <small>{s.requires.length ? "DESARROLLO" : "FUNDAMENTO"}</small>
+                  <h2>{s.title}</h2>
+                  <p>{s.concept}</p>
+                  <div className="atlas-deps">
+                    {s.requires.map((id) => (
+                      <span key={id}>{skills.find((x) => x.id === id)?.title}</span>
+                    ))}
+                  </div>
+                  <label>
+                    Estado{" "}
+                    <select
+                      value={status[s.id] ?? "pending"}
+                      onChange={(e) => setStatus((old) => ({ ...old, [s.id]: e.target.value }))}
+                    >
+                      <option value="pending">Por explorar</option>
+                      <option value="practice">En práctica</option>
+                      <option value="known">Comprendido (declarado)</option>
+                    </select>
+                  </label>
+                  <button className="primary" onClick={() => onOpen(s.chapter)}>
+                    Explorar habilidad
+                  </button>
+                </article>
+              ))}
+          </div>
+        </>
+      )}
     </>
   );
 }

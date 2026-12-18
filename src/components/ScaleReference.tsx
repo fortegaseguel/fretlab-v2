@@ -1,0 +1,149 @@
+import { scaleChords, sonorities } from "../chord-library";
+import { scaleOrigin } from "../scale-lore";
+import { tuning } from "../session";
+import { Fretboard } from "./Fretboard";
+import { KeySelect } from "./KeySelect";
+import { useChordSound } from "./useChordSound";
+
+/** Where a scale comes from, what gives it its colour and which chords it contains. */
+export function ScaleReference({
+  root,
+  onRoot,
+  scale,
+  onScale,
+  onChords,
+}: {
+  root: number;
+  onRoot: (n: number) => void;
+  scale: string;
+  onScale: (id: string) => void;
+  onChords?: () => void;
+}) {
+  const sound = useChordSound();
+  const o = scaleOrigin(root, scale);
+  const chords = scaleChords(root, o.scale.notes, sonorities[1]);
+  const colorAt = o.formula.indexOf(o.color);
+  return (
+    <div className="reference-body">
+      <div className="controls">
+        <KeySelect root={root} onRoot={onRoot} scale={scale} onScale={onScale} />
+        <button
+          onClick={() =>
+            sound(
+              [...o.scale.notes, 12].map((n) => 48 + root + n),
+              "line",
+            )
+          }
+        >
+          Oír la escala
+        </button>
+      </div>
+      <p className="origin-sentence">{o.sentence}</p>
+      <p>{o.shortcut}</p>
+      <div className="origin-rows">
+        <div>
+          <small>
+            {o.notes[0]} {o.scale.name.toLowerCase()}
+          </small>
+          <ol>
+            {o.notes.map((n, i) => (
+              <li key={i} data-color={i === colorAt || undefined} data-tonic={i === 0 || undefined}>
+                <button onClick={() => sound([48 + root + o.scale.notes[i]])}>
+                  <strong>{n}</strong>
+                  <small>{o.formula[i]}</small>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+        {!o.own && (
+          <div>
+            <small>
+              Su escala madre: {o.tonicName} {o.family}
+            </small>
+            <ol>
+              {o.mother.map((n, i) => (
+                <li key={i} data-tonic={i === o.position || undefined}>
+                  <span>
+                    <strong>{n}</strong>
+                    <small>{i === o.position ? "aquí" : i + 1}</small>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+      </div>
+      <dl className="origin-facts">
+        <div>
+          <dt>Lo que le da color</dt>
+          <dd>{colorAt >= 0 ? o.notes[colorAt] + ", grado " + o.color : o.color}</dd>
+        </div>
+        <div>
+          <dt>Acorde que la acompaña</dt>
+          <dd>
+            {o.chord
+              .split(", ")
+              .map((c) => o.notes[0] + c)
+              .join(", ")}
+          </dd>
+        </div>
+        <div>
+          <dt>Cuándo usarla</dt>
+          <dd>{o.use}</dd>
+        </div>
+      </dl>
+      <h3>Los siete modos de {o.mother[0] + " " + o.family}</h3>
+      <p>Las mismas notas, siete centros. Elige uno para ver en qué cambia.</p>
+      <div className="sibling-modes">
+        {o.siblings.map((s) => (
+          <button
+            key={s.id}
+            aria-pressed={s.id === scale}
+            onClick={() => {
+              onRoot(s.root);
+              onScale(s.id);
+            }}
+          >
+            <small>{s.degree}</small>
+            <strong>
+              {s.rootName} {s.name.toLowerCase()}
+            </strong>
+          </button>
+        ))}
+      </div>
+      <h3>Sus acordes</h3>
+      <div className="sibling-modes">
+        {chords.map((c) => (
+          <button
+            key={c.index}
+            title={c.notes.join(" · ")}
+            onClick={() => sound(c.intervals.map((n) => 48 + c.root + n))}
+          >
+            <small>{c.degree}</small>
+            <strong>{c.name}</strong>
+          </button>
+        ))}
+      </div>
+      {onChords && (
+        <p>
+          <button className="link" onClick={onChords}>
+            Ver cómo se tocan en el mástil
+          </button>
+        </p>
+      )}
+      <h3>En el mástil</h3>
+      <Fretboard
+        start={0}
+        end={12}
+        tuning={tuning}
+        root={root}
+        notes={new Set(o.scale.notes.map((n) => (n + root) % 12))}
+        names={new Map(o.scale.notes.map((n, i) => [(n + root) % 12, o.notes[i]]))}
+        target={colorAt >= 0 ? (o.scale.notes[colorAt] + root) % 12 : undefined}
+        active={[]}
+        onNote={(n) => sound([n])}
+      />
+    </div>
+  );
+}

@@ -1,3 +1,4 @@
+import { moreUnits } from "./units";
 import { workshops } from "./workshops";
 import { masterworks } from "./masterworks";
 import { cadenceStudies, designedCadence } from "./cadence-studies";
@@ -364,3 +365,9 @@ advancedCatalog.cadences = cadenceStudies.map((s) => ({
 
 for (const [chapter, works] of Object.entries(masterworks))
   works.forEach((e, i) => advancedCatalog[chapter][i].examples.push(e));
+
+// The pentatonic and voice-leading chapters start with the original studies, which live elsewhere:
+// `unitAt` in course.ts places these units after them.
+for (const [chapter, units] of Object.entries(moreUnits))
+  if (chapter !== "pent" && chapter !== "voice")
+    advancedCatalog[chapter] = [...(advancedCatalog[chapter] ?? []), ...units];

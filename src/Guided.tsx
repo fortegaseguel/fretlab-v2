@@ -13,6 +13,7 @@ import {
   structuredChapters,
   introStepsFor,
   levelsFor,
+  unitAt,
   unitTitlesFor,
   stepKey,
   unitKey,
@@ -59,11 +60,13 @@ import { localStudy } from "./workshops";
 import { comparison, excerptMaterial, excerptOf, type Take } from "./advanced-guides";
 import { studyGuides } from "./study-guides";
 import { StudyGuide } from "./components/StudyGuide";
-import { advancedCatalog } from "./advanced-catalog";
+import { addColor, colorResources, type ColorResource } from "./color";
+import { openReference } from "./reference";
 import { useMemo, useState, useEffect, useRef } from "react";
 import { Workbench } from "./components/Workbench";
 import { Instrument, type LessonFocus } from "./components/Instrument";
 import { useHistoryPlace } from "./history";
+import { MoreAbout } from "./components/MoreAbout";
 import { RegionBar } from "./components/RegionBar";
 import { EarTraining } from "./components/EarTraining";
 import {
@@ -312,6 +315,7 @@ export function Guided({
     [unit, setUnit] = useState(saved?.unit ?? 0),
     [phase, setPhase] = useState(0),
     [variation, setVariation] = useState("original"),
+    [color, setColor] = useState<ColorResource>("none"),
     [texture, setTexture] = useState<TextureId>("original"),
     [customTexture, setCustomTexture] = useState<TextureOptions>(texturePresets.three),
     [muted, setMuted] = useState<VoiceRole[]>([]),
@@ -383,8 +387,7 @@ export function Guided({
           : chapter === "triads"
             ? "triads"
             : "sevenths";
-  const advanced = advancedCatalog[chapter];
-  const advancedUnit = advanced?.[unit];
+  const advancedUnit = unitAt(chapter, unit);
   const workshop = !!advancedUnit?.challenge;
   const songStage = phase === 3 && chapter !== "cadences" && !workshop;
   const instruction = (s: string) => localStudy(s, delta);
@@ -446,7 +449,7 @@ export function Guided({
   ]);
   const effectivePlan = structured && intro === 0 ? "original" : plan;
   const cadenceId =
-    chapter === "cadences" && advancedUnit
+    chapter === "cadences" && !workshop
       ? cadenceStudies[Math.min(unit, cadenceStudies.length - 1)].id
       : undefined;
   const progKey = effectivePlan !== "original" ? effectivePlan : cadenceId;
@@ -505,7 +508,7 @@ export function Guided({
           stringPolicy: (skip ? "skip" : "auto") as "skip" | "auto",
           strings,
         };
-        const base = extendExample(practiceSource);
+        const base = addColor(extendExample(practiceSource), color).example;
         const fits = playableWith({ strings, maxReach: reach });
         const built = applyTexture(base, activeTexture, customTexture, (ps) =>
           fits(ps.map((p) => p + delta)),
@@ -527,7 +530,8 @@ export function Guided({
           reattacks: voiced.reattacks,
         };
       }
-      const plainPassage = study && passage && effectivePlan === "original" && mode === "original";
+      const plainPassage =
+        study && passage && effectivePlan === "original" && mode === "original" && color === "none";
       if (plainPassage) {
         // The whole study decides the hand position and the passage keeps it.
         const policy: FingeringOptions = {
@@ -559,9 +563,12 @@ export function Guided({
       }
       return {
         material: realize(
-          effectivePlan !== "original"
-            ? practiceSource
-            : editChords(mode === "original" ? source : applyVariant(source, mode, seed), progEdits),
+          addColor(
+            effectivePlan !== "original"
+              ? practiceSource
+              : editChords(mode === "original" ? source : applyVariant(source, mode, seed), progEdits),
+            color,
+          ).example,
           Math.min(min, max),
           Math.max(min, max),
           { maxSpan: 3, maxReach: reach, stringPolicy: skip ? "skip" : "auto", strings: routeStrings },
@@ -586,6 +593,7 @@ export function Guided({
   }, [
     activeTexture,
     customTexture,
+    color,
     source,
     practiceSource,
     effectivePlan,
@@ -605,17 +613,33 @@ export function Guided({
       effectivePlan !== "original"
         ? resource === "designed" && cadenceStudies.some((s) => s.id === effectivePlan)
         : !!cadenceId && mode === "original";
-    const kind = designed ? "designed" : effectivePlan !== "original" ? "generated" : "fixed";
+    // With added colour the phrase is no longer the one the plan would build again.
+    const kind =
+      color !== "none"
+        ? "fixed"
+        : designed
+          ? "designed"
+          : effectivePlan !== "original"
+            ? "generated"
+            : "fixed";
+    const played = mode === "original" ? source : applyVariant(source, mode, seed);
     return {
       label: title,
       kind,
-      studyId: designed ? progKey : undefined,
-      plan: effectivePlan !== "original" ? effectivePlan : undefined,
-      resource: effectivePlan !== "original" ? resource : undefined,
+      studyId: kind === "designed" ? progKey : undefined,
+      plan: kind !== "fixed" && effectivePlan !== "original" ? effectivePlan : undefined,
+      resource: kind !== "fixed" && effectivePlan !== "original" ? resource : undefined,
       seed,
       variant: effectivePlan !== "original" ? seed : exampleIndex,
-      base: kind === "fixed" ? (mode === "original" ? source : applyVariant(source, mode, seed)) : source,
-      edits: progEdits,
+      base:
+        color !== "none"
+          ? addColor(effectivePlan === "original" ? editChords(played, progEdits) : practiceSource, color)
+              .example
+          : kind === "fixed"
+            ? played
+            : source,
+      // The colour was added over the edited chords.
+      edits: color !== "none" ? NO_EDITS : progEdits,
       delta,
       register,
       strings: routeStrings,
@@ -654,6 +678,11 @@ export function Guided({
   const leavingFrets = [...new Set(leaving.map((e) => e.fret!))].sort((a, b) => a - b);
   const adjusted = leaving.length > 0 || !!result.material?.registerShift;
   // Playing and understanding need different screens. The example and the transport do not change.
+  const [ideaOpen, setIdeaOpen] = usePreference(
+    "guided.idea",
+    // On a phone the neck comes first.
+    !window.matchMedia("(max-width: 760px)").matches,
+  );
   const [focus, setFocus] = usePreference<LessonFocus>(
     "guided.focus",
     "practice",
@@ -662,6 +691,7 @@ export function Guided({
   const signature = chapter + ":" + unit + ":" + phase;
   useEffect(() => setPlayed(false), [signature]);
   function move(c: string, u = 0, lesson = false) {
+    setColor("none");
     setIntro(lesson ? 99 : 0);
     setChapter(c);
     setUnit(u);
@@ -692,6 +722,7 @@ export function Guided({
     setSeed(0);
   }
   function openStep(i: number) {
+    setColor("none");
     setIntro(i);
     setUnit(0);
     setExampleIndex(0);
@@ -1104,6 +1135,17 @@ export function Guided({
       </label>
     </details>
   );
+  const colorInfo = useMemo(() => {
+    const resource = colorResources.find(([id]) => id === color)!;
+    if (color === "none") return null;
+    const played =
+      activeTexture !== "original"
+        ? extendExample(practiceSource)
+        : effectivePlan !== "original"
+          ? practiceSource
+          : editChords(mode === "original" ? source : applyVariant(source, mode, seed), progEdits);
+    return { added: addColor(played, color).added, about: resource[2], concept: resource[3] };
+  }, [color, activeTexture, practiceSource, effectivePlan, mode, source, seed, progEdits]);
   const regionBar = (
     <RegionBar
       min={min}
@@ -1116,7 +1158,50 @@ export function Guided({
       onStrings={setStrings}
       root={(source.root + delta) % 12}
       onRoot={(n) => setDelta((n - source.root + 12) % 12)}
+      tool={
+        !introActive &&
+        !foundationOpen && (
+          <label>
+            <span title="Añade cromatismos o disminuidos de paso a este ejercicio">Añadir</span>{" "}
+            <select
+              className="color-select"
+              aria-label="Añadir color"
+              value={color}
+              onChange={(e) => setColor(e.target.value as ColorResource)}
+            >
+              {colorResources.map(([id, label]) => (
+                <option key={id} value={id}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )
+      }
     >
+      {colorInfo && !introActive && !foundationOpen && (
+        <p className="color-note" role="status">
+          {colorInfo.added
+            ? colorInfo.about +
+              " " +
+              (color === "dim"
+                ? colorInfo.added === 1
+                  ? "Hay un acorde añadido."
+                  : "Hay " + colorInfo.added + " acordes añadidos."
+                : colorInfo.added === 1
+                  ? "Hay una nota añadida."
+                  : "Hay " + colorInfo.added + " notas añadidas.")
+            : "En este ejemplo no hay sitio para este recurso: las notas son muy cortas o los acordes no cambian. Prueba otro."}{" "}
+          <button
+            className="link"
+            onClick={() =>
+              openReference({ tab: "concepts", concept: colorInfo.concept, root: (source.root + delta) % 12 })
+            }
+          >
+            Cómo funciona
+          </button>
+        </p>
+      )}
       {adjusted && !introActive && !foundationOpen && (
         <div className="region-adjustment">
           <p>
@@ -1154,6 +1239,24 @@ export function Guided({
         </div>
       )}
     </RegionBar>
+  );
+  // The original title and theory name the concepts; transposing them does not change the words.
+  const moreAbout = (
+    <MoreAbout
+      text={[
+        chapterLabels[chapter],
+        title,
+        practiceSource.title,
+        practiceSource.intention,
+        theory,
+        stepGuide?.explain,
+        advancedUnit?.question,
+        advancedUnit?.answer,
+        guide?.concept,
+      ].join(". ")}
+      root={(source.root + delta) % 12}
+      harmony={introActive ? [] : (result.material?.harmony ?? [])}
+    />
   );
   const keyName = noteName((source.root + delta) % 12);
   const foundationLabel: Record<string, string> = {
@@ -1285,7 +1388,7 @@ export function Guided({
         </ol>
       )}
       {stepGuide && <p>{stepGuide.practice}</p>}
-      {!advanced && !guide && !study && ex.caution && chapter !== "repertoire" && <p>{ex.caution}</p>}
+      {!advancedUnit && !guide && !study && ex.caution && chapter !== "repertoire" && <p>{ex.caution}</p>}
     </>
   );
   const tutorDoNow =
@@ -1390,7 +1493,7 @@ export function Guided({
         texturesAvailable,
         separable: !!guides && hasPhases,
         versions:
-          !study && !advanced && !guides && chapter !== "repertoire" && hasPhases && phase !== 3
+          !study && !advancedUnit && !guides && chapter !== "repertoire" && hasPhases && phase !== 3
             ? keys.map((k) => ({ key: k, title: ex.variants[k].title }))
             : undefined,
         version: key,
@@ -1402,7 +1505,7 @@ export function Guided({
     !foundationOpen &&
     ((advancedUnit && !songStage) ||
       offered ||
-      (!advanced && !guides && chapter !== "repertoire" && phase !== 3) ||
+      (!advancedUnit && !guides && chapter !== "repertoire" && phase !== 3) ||
       (phase === 3 && chapter !== "cadences")) ? (
       <section>
         <h3>Otros ejemplos</h3>
@@ -1460,7 +1563,7 @@ export function Guided({
             })}
           </div>
         )}
-        {!study && !advanced && !guides && chapter !== "repertoire" && phase !== 3 && (
+        {!study && !advancedUnit && !guides && chapter !== "repertoire" && phase !== 3 && (
           <div className="stack">
             <label>
               Ejemplo
@@ -1692,6 +1795,7 @@ export function Guided({
                     />
                   </>
                 )}
+                {moreAbout}
                 {lessonNav}
               </section>
             ) : foundationOpen ? (
@@ -1814,6 +1918,16 @@ export function Guided({
                         "."}
                   </p>
                 )}
+                {practising && workshop && (
+                  <details
+                    className="lesson-idea"
+                    open={ideaOpen}
+                    onToggle={(e) => setIdeaOpen(e.currentTarget.open)}
+                  >
+                    <summary>Qué es y cómo funciona</summary>
+                    <p>{instruction(advancedUnit!.theory)}</p>
+                  </details>
+                )}
                 {practising && (
                   <div className="practice-brief">
                     {tutorTask &&
@@ -1878,14 +1992,16 @@ export function Guided({
                 )}
                 {!practising && (
                   <>
-                    {(chapter === "phrasing" || chapter === "development" || chapter === "solos") && (
-                      <RhythmDiagram example={practiceSource} />
-                    )}
+                    {(chapter === "phrasing" ||
+                      chapter === "development" ||
+                      chapter === "solos" ||
+                      chapter === "pent") && <RhythmDiagram example={practiceSource} />}
                     {chapter === "modes" && <ScaleComparison root={(source.root + delta) % 12} />}
                     {(chapter === "voice" ||
                       chapter === "harmony" ||
                       chapter === "timing" ||
                       chapter === "cadences" ||
+                      chapter === "chromatic" ||
                       chapter === "sevenths" ||
                       effectivePlan !== "original") && (
                       <ResolutionDiagram
@@ -2013,6 +2129,7 @@ export function Guided({
                     </div>
                   </>
                 )}
+                {moreAbout}
                 {result.material && (
                   <div className="controls secondary-actions">
                     <button onClick={() => onSave(result.material!)}>Guardar interpretación</button>

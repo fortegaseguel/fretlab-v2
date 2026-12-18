@@ -120,7 +120,7 @@ describe("transferencia al Playground con configuración", () => {
 describe("catálogo en siete niveles", () => {
   it("ubica cada capítulo existente en un solo nivel y enlaza solo capítulos reales", () => {
     expect(curriculum).toHaveLength(7);
-    expect(curriculum.map((l) => l.topics.length)).toEqual([7, 7, 8, 7, 8, 9, 6]);
+    expect(curriculum.map((l) => l.topics.length)).toEqual([7, 7, 10, 7, 8, 9, 6]);
     expect(new Set(chapterOrder).size).toBe(chapterOrder.length);
     expect([...chapterOrder].sort()).toEqual(Object.keys(chapterLabels).sort());
     for (const l of curriculum)

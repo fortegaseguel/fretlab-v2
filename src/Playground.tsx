@@ -7,6 +7,9 @@ import { useHistoryPlace } from "./history";
 import { RegionBar } from "./components/RegionBar";
 import { Workbench } from "./components/Workbench";
 import { Caged } from "./components/Caged";
+import { ChordLibrary } from "./components/ChordLibrary";
+import { openReference } from "./reference";
+import { scaleOptions } from "./scale-foundations";
 import { useState, useRef, useEffect } from "react";
 import { makeMaterial, transpose, simplify, type Material } from "./session";
 import { realizeLesson, type LessonContext } from "./lesson-transfer";
@@ -60,6 +63,7 @@ export function Playground({
     [shape, setShape] = useState<{ string: number; fret: number }[]>([]),
     [progression, setProgression] = useState<number[]>([]),
     [message, setMessage] = useState("");
+  const [libraryScale, setLibraryScale] = usePreference("library.scale", scaleOptions[0].id);
   const [material, setMaterial] = useState<Material | null>(null),
     [imported, setImported] = useState<Material | null>(initialMaterial ?? null),
     [topVoice, setTopVoice] = useState(false);
@@ -175,7 +179,8 @@ export function Playground({
           ["chords", "Construir acordes"],
           ["progressions", "Crear progresiones"],
           ["combine", "Combinar recursos"],
-          ["caged", "CAGED"],
+          ["library", "Biblioteca de acordes"],
+          ["caged", "Tríadas e inversiones · CAGED"],
         ].map(([id, name]) => (
           <button
             key={id}
@@ -288,6 +293,19 @@ export function Playground({
         </section>
       ) : tool === "foundations" ? (
         <ScaleFoundations scope="playground" initialRoot={root} onSave={onSave} onJam={onJam} />
+      ) : tool === "library" ? (
+        <section>
+          <h2>Biblioteca de acordes</h2>
+          <ChordLibrary
+            root={root}
+            onRoot={setRoot}
+            scale={libraryScale}
+            onScale={setLibraryScale}
+            onSave={onSave}
+            onJam={onJam}
+            onScaleInfo={() => openReference({ tab: "scales", scale: libraryScale, root })}
+          />
+        </section>
       ) : tool === "exercises" ? (
         <Study onSave={onSave} onJam={onJam} />
       ) : (
@@ -376,7 +394,7 @@ export function Playground({
                 }}
               />
               {tool === "caged" ? (
-                <Caged root={root} onMaterial={setMaterial} />
+                <Caged root={root} min={min} max={max} onMaterial={setMaterial} />
               ) : (
                 <section>
                   <div className="sectionhead">

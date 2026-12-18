@@ -6,6 +6,7 @@ import type { StyleId } from "./style-backing";
 // pitches:value. Values are h, q, e, s (sixteenth) and t (triplet eighth).
 // A trailing dot lengthens the value. "r" rests. Pitches sound as written (C4 = 60).
 export const values: Record<string, number> = {
+  w: 4,
   h: 2,
   "h.": 3,
   q: 1,

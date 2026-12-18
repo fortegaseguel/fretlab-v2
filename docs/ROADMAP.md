@@ -378,3 +378,30 @@ En los estudios instrumentales de cuatro compases, «Practicar enlaces» calcula
 - Se conserva el flujo de V1: GitHub, construcción en el HP, prueba previa, cambio y restauración automática. Se guarda una sola imagen anterior.
 - Los identificadores ya no usan `crypto.randomUUID`, que no existe en `http://fretlab.local`.
 - V2 no incluye la API privada, el tutor de Jarvis ni la biblioteca de servidor de V1. Siguen en P2-04.
+
+## 0.25 · Región, orden de lecciones, acordes, cromatismos y más estudios
+
+### Corregido
+
+- **Región:** del 5 al 10 queda del 5 al 10. El mapa es ancho, se dibuja arrastrando y también hay selectores de traste. Si una nota no cabe, sale solo esa nota y se avisa.
+- **Tonalidad:** los fundamentos siguen la tonalidad de la lección.
+- **Navegación:** botones Anterior y Siguiente en todas las lecciones, también entre capítulos. Atrás y Adelante del navegador recuperan el estado.
+- **Improvisación:** dos columnas, con la configuración plegable a la izquierda y el mástil a la derecha.
+- **Partitura:** trazo más fino y más espacio entre acordes.
+- **Nombres de notas:** el mástil nombra cada nota según su acorde. Un °7 que sube se escribe con sostenido (C♯°7 hacia Dm7).
+
+### Nuevo
+
+- **Biblioteca de acordes** en Atlas, Playground y Consulta: acordes de 21 escalas y modos por sonoridad, disposición y grupo de cuerdas, dentro de la región elegida.
+- **Consulta**, en la barra superior: origen de cada escala, acordes y 20 conceptos. «Más sobre esto» lleva desde cada lección a lo que se está tocando.
+- **Tríadas por el mástil** sustituye a la herramienta CAGED: inversiones por grupo de cuerdas, en una zona, entre acordes y las cinco formas. Cerradas y abiertas.
+- **Cromatismos y disminuidos de paso:** capítulo nuevo con 11 estudios.
+- **Añadir**, en la barra de cada ejercicio: notas de paso, aproximación, doble cromatismo, enclosure o disminuido de paso. Las llegadas no se mueven.
+- **99 estudios nuevos**, con cuatro ejemplos cada uno: tres escritos y un esqueleto derivado del primero. Desde el nivel 2, cada capítulo tiene 10 o más. Los originales no cambian.
+
+### Verificación y pendientes
+
+- Las pruebas realizan todos los ejemplos nuevos en 12 tonalidades y los recursos de color sobre todo el catálogo.
+- Falta validar de oído y con guitarra los 99 estudios: música, tempos y posturas.
+- Los estudios nuevos no tienen la lectura guiada por pasajes de 0.22 y 0.23.
+- Falta probar en un teléfono físico.
