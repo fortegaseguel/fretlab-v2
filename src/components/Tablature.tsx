@@ -241,7 +241,7 @@ export const Tablature = memo(function Tablature({
             <small
               title={
                 measures
-                  ? `Escrito ${measures[bar - 1].number} · ${measures[bar - 1].numerator}/4`
+                  ? `Escrito ${measures[bar - 1].number} · ${measures[bar - 1].numerator}/${measures[bar - 1].denominator ?? 4}`
                   : undefined
               }
             >

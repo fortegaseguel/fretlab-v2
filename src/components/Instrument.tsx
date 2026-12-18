@@ -41,6 +41,7 @@ export function Instrument({
   demonstrate = false,
   autoPlay = false,
   improvising = false,
+  repeat = false,
   workshop = false,
   panelKey,
   focus,
@@ -50,6 +51,8 @@ export function Instrument({
   demonstrate?: boolean;
   autoPlay?: boolean;
   improvising?: boolean;
+  /** Start with the loop on, for short passages. */
+  repeat?: boolean;
   workshop?: boolean;
   panelKey?: string;
   /** Lessons show playing tools or analysis tools. Without it, everything is visible. */
@@ -61,7 +64,7 @@ export function Instrument({
       "tempo." + material.source + (material.style ? "." + material.title : ""),
       score.tempo[0]?.bpm ?? 90,
     ),
-    [loop, setLoop] = useState(improvising),
+    [loop, setLoop] = useState(improvising || repeat),
     [first, setFirst] = useState(1),
     [last, setLast] = useState(Math.max(1, scoreMeasures(score).length)),
     [muted, setMuted] = useState(false),
@@ -150,16 +153,19 @@ export function Instrument({
               )
           : []),
         ...(click
-          ? measures.flatMap((m) =>
-              Array.from({ length: Math.ceil((m.end - m.start) / 480) }, (_, i) => ({
-                id: "click:" + m.number + ":" + i,
+          ? measures.flatMap((m) => {
+              const d = m.denominator ?? 4;
+              // Compound meters are felt in dotted quarters.
+              const pulse = d === 8 && m.numerator % 3 === 0 ? 720 : 1920 / d;
+              return Array.from({ length: Math.ceil((m.end - m.start) / pulse) }, (_, i) => ({
+                id: "click:" + m.start + ":" + i,
                 track: "click" as const,
                 pitch: i === 0 ? 84 : 79,
-                startTick: m.start + i * 480,
+                startTick: m.start + i * pulse,
                 durationTicks: 72,
                 velocity: 100,
-              })),
-            )
+              }));
+            })
           : []),
       ],
     }),

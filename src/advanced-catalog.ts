@@ -79,7 +79,7 @@ export const advancedCatalog: Record<string, Unit[]> = {
     {
       title: "Tétradas y notas guía",
       theory:
-        "Una tétrada añade una séptima a la tríada. La tercera y la séptima identifican la función con especial claridad. En G7, B y F resuelven hacia C y E.",
+        "Una tétrada añade una séptima a la tríada. La tercera y la séptima identifican la función con especial claridad. En {G}7, {B} y {F} resuelven hacia {C} y {E}.",
       discover: "Escucha primero las estructuras completas y luego las dos voces guía.",
       practice: "Conserva una voz común y localiza el semitono de resolución.",
       application: "Armoniza una melodía con tercera y séptima en los puntos de llegada.",
@@ -149,14 +149,14 @@ export const advancedCatalog: Record<string, Unit[]> = {
     {
       title: "Dórico y menor natural",
       theory:
-        "El dórico tiene sexta mayor; el eólico tiene sexta menor. Sobre Dm7, B natural es el color dórico y B♭ caracteriza el eólico.",
+        "El dórico tiene sexta mayor; el eólico tiene sexta menor. Sobre {D}m7, {B} natural es el color dórico y {Bb} caracteriza el eólico.",
       discover: "Identifica la sexta en dos frases con idéntico contorno.",
-      practice: "Alterna ambas versiones en la misma región y resuelve hacia D.",
+      practice: "Alterna ambas versiones en la misma región y resuelve hacia {D}.",
       application: "Construye una respuesta sobre un vamp menor.",
       examples: [
         phrase(
           "Dórico · sexta mayor",
-          "B natural aporta luminosidad al vamp.",
+          "{B} natural aporta luminosidad al vamp.",
           cells(
             [50, 53, 55, 57, 59, 57, 55, 53],
             [50, 53, 57, 59, 60, 59, 57, 53],
@@ -168,7 +168,7 @@ export const advancedCatalog: Record<string, Unit[]> = {
         ),
         phrase(
           "Eólico · sexta menor",
-          "B♭ cambia el color conservando la tónica.",
+          "{Bb} cambia el color conservando la tónica.",
           cells(
             [50, 53, 55, 57, 58, 57, 55, 53],
             [50, 53, 57, 58, 60, 58, 57, 53],
@@ -183,8 +183,8 @@ export const advancedCatalog: Record<string, Unit[]> = {
     {
       title: "Menor armónica y sensible",
       theory:
-        "La menor armónica eleva la séptima. G♯ es tercera de E7 y sensible de A menor. No es necesario cambiar toda la colección durante toda la frase.",
-      discover: "Compara G natural con G♯ al llegar a A.",
+        "La menor armónica eleva la séptima. {G#} es tercera de {E}7 y sensible de {A} menor. No es necesario cambiar toda la colección durante toda la frase.",
+      discover: "Compara {G} natural con {G#} al llegar a {A}.",
       practice: "Reserva la sensible para el dominante y resuélvela por semitono.",
       application: "Armoniza un final menor usando una nota guía.",
       examples: [
@@ -202,7 +202,7 @@ export const advancedCatalog: Record<string, Unit[]> = {
         ),
         phrase(
           "Frigio dominante",
-          "F y G♯ son colores de E7; F baja a E.",
+          "{F} y {G#} son colores de {E}7; {F} baja a {E}.",
           cells(
             [57, 60, 64, 67, 64, 60, 62, 64],
             [65, 64, 62, 59, 56, 59, 64, 56],
@@ -220,7 +220,7 @@ export const advancedCatalog: Record<string, Unit[]> = {
       title: "Aproximaciones y enclosures",
       theory:
         "Una nota objetivo puede abordarse desde un vecino diatónico o cromático. Un enclosure rodea el objetivo antes de resolver. La tensión depende del acorde y del momento rítmico.",
-      discover: "Identifica el objetivo E sobre Cmaj7.",
+      discover: "Identifica el objetivo {E} sobre {C}maj7.",
       practice: "Compara abordaje directo, cromático y desde ambos lados.",
       application: "Añade una aproximación antes de una llegada de la canción.",
       examples: [
@@ -237,7 +237,7 @@ export const advancedCatalog: Record<string, Unit[]> = {
         ),
         phrase(
           "Enclosure de la tercera",
-          "F y D♯ rodean E antes de su llegada.",
+          "{F} y {D#} rodean {E} antes de su llegada.",
           cells(
             [50, 53, 57, 60, 57, 53, 52, 53],
             [55, 59, 62, 65, 62, 59, 65, 63],
@@ -286,13 +286,13 @@ export const advancedCatalog: Record<string, Unit[]> = {
       title: "Blues: llamada y respuesta",
       theory:
         "El blues combina la pentatónica menor con acordes dominantes. La tercera menor melódica y la mayor armónica pueden coexistir como tensión expresiva.",
-      discover: "Escucha la llamada sobre A7 y la respuesta sobre D7.",
+      discover: "Escucha la llamada sobre {A}7 y la respuesta sobre {D}7.",
       practice: "Mantén el motivo y cambia la nota de llegada según el acorde.",
       application: "Improvisa una respuesta de dos compases sobre una base blues.",
       examples: [
         phrase(
-          "Blues en La",
-          "La nota C natural contrasta con C♯ del acorde.",
+          "Blues con tercera menor y mayor",
+          "La nota {C} natural contrasta con {C#} del acorde.",
           cells(
             [57, 60, 62, 63, 64, null, 62, 60],
             [62, 65, 67, 69, null, 67, 65, 62],

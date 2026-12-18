@@ -104,7 +104,9 @@ export function FloatingTransport({
       if (!node) return;
       const w = node.offsetWidth,
         h = node.offsetHeight;
-      const top = preference.point?.y ?? innerHeight - h - 16;
+      // On a phone it rests above the main navigation.
+      const bottom = window.matchMedia("(max-width: 760px)").matches ? 72 : 16;
+      const top = preference.point?.y ?? innerHeight - h - bottom;
       const left = preference.point?.x ?? (innerWidth - w) / 2;
       node.style.left = Math.max(margin, Math.min(left, innerWidth - w - margin)) + "px";
       node.style.top = Math.max(margin, Math.min(top, innerHeight - h - margin)) + "px";

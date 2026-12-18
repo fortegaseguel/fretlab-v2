@@ -98,6 +98,50 @@ export function compose(title: string, intention: string, feel: Feel, text: stri
 
 /** One study per unit, in the order of each workshop. */
 export const advancedStudies: Record<string, Example[]> = {
+  navigation: [
+    compose(
+      "Subir por el mástil con tríadas",
+      "Cada compás empieza con una tríada en las cuerdas agudas y la melodía sale de su nota más alta. Esa nota sube de {E} a {C} a lo largo del estudio. Busca siempre la tríada más cercana y deja que la mano avance con la melodía.",
+      { key: "C", style: "pop", tempo: 92 },
+      `
+      C | G3+C4+E4:q. D4:e E4:e/h G4:e E4:q
+      F | A3+C4+F4:q. G4:e A4:q F4:q
+      C | C4+E4+G4:q. A4:e G4:e/p E4:e G4:q
+      G | B3+D4+G4:q. A4:e B4:e/h A4:e/p G4:q
+      Am | C4+E4+A4:q. B4:e C5:h/v
+      F | C4+F4+A4:q C5:q A4:q F4:q
+      G | D4+G4+B4:q. C5:e D5:e/h C5:e/p B4:q
+      C | E4+G4+C5:h. r:q`,
+    ),
+    compose(
+      "El arpegio dentro de la frase",
+      "El bajo recorre el ciclo de quintas de {A} menor y cada arpegio empieza cerca de donde terminó el anterior, nunca a más de tono y medio. Sube en un acorde y baja en otro. Así el arpegio deja de sonar a ejercicio.",
+      { key: "A", style: "swing", tempo: 112 },
+      `
+      Am7 | A3:e C4:e E4:e G4:e A4:e G4:e E4:e C4:e
+      Dm7 | D4:e F4:e A4:e C5:e A4:e/p F4:e D4:q
+      G7 | B3:e D4:e F4:e G4:e B4:q F4:e D4:e/p
+      Cmaj7 | E4:q. G4:e B4:h/v
+      Fmaj7 | A4:e C5:e E5:e C5:e F4:e A4:e C5:q
+      Bm7b5 | D5:e B4:e A4:e F4:e D4:t F4:t A4:t B4:q/h
+      E7b9 | G#4:e B4:e D5:e B4:e F4:e E4:e D4:e B3:e
+      Am7 | C4:q. A3:e E4:h/v`,
+    ),
+    compose(
+      "Décimas y respuestas",
+      "El bajo y la melodía forman décimas: {C}–{E}, {A}–{C}, {D}–{F} y {G}–{B}. Las cuerdas de en medio responden con la quinta y la séptima. Pulsa el bajo con el pulgar y evita que suene la cuerda que saltas.",
+      { key: "C", style: "ballad", tempo: 76 },
+      `
+      Cmaj7 | C3+E4:q G3:e B3:e E4:q D4:q
+      Am7 | A2+C4:q E3:e G3:e C4:e D4:e/h E4:q/v
+      Dm7 | D3+F4:q A3:e C4:e F4:q E4:q
+      G7 | G2+B3:q D3:e F3:e B3:e C4:e/h D4:q
+      Em7 | E3+G4:q B3:e D4:e G4:h/v
+      A7 | A2+C#4:q E3:e G3:e C#4:q E4:q
+      Dm7 G7 | D3+F4:q A3:e C4:e G2+B3:q D3:e F3:e
+      Cmaj7 | C3+E4:h G3+B3+E4:h`,
+    ),
+  ],
   development: [
     compose(
       "La secuencia que se rompe",

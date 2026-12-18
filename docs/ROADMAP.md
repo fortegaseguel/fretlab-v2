@@ -337,3 +337,25 @@ En los estudios instrumentales de cuatro compases, «Practicar enlaces» calcula
 - 175 pruebas, tipos y compilación de producción. Los quince estudios se digitan en 12 tonalidades sin cambiar voicings. En la tonalidad original todos usan una mano de cuatro trastes y solo uno tiene un cambio de posición de más de dos trastes en menos de 0,3 s.
 - Los quince se abrieron en Chromium sin errores. Se reprodujeron el funk y el 5/4 durante varios compases.
 - Sin validar de oído con guitarra: interés musical, tempo, comodidad de los bends y base en 3/4 y 5/4. Sin probar en teléfono ni tablet físicos.
+
+## 0.22 · Lectura guiada de los estudios avanzados
+
+### Explicación con ejemplos
+
+- Cada estudio avanzado se divide en tres pasajes. Cada pasaje explica por qué funciona, qué comparar y qué probar, y se escucha en tres versiones sobre el mismo mástil, al mismo tempo y en bucle: sin la idea, en el estudio y en otra aplicación. Son 54 pasajes y 108 ejemplos nuevos para los 18 estudios.
+- El pasaje conserva la digitación que tiene en el estudio entero y las otras dos versiones se buscan en la misma zona. Las notas citadas siguen la transposición.
+- Está en Practicar y en Analizar. En el móvil la explicación se pliega.
+- Navegación del mástil tiene sus tres estudios: tríadas que suben por el mástil, arpegios enlazados por el ciclo de quintas y décimas con respuesta. Los seis talleres quedan completos.
+
+### Pendientes resueltos
+
+- **V1:** las explicaciones guardadas como contadores se leen como frases. Las notas sueltas de 0,65, 0,45 o 0,4 pulsos se escriben con la figura de su lugar en el compás, así que todos los ejemplos de V1 tienen partitura. Los originales no cambian.
+- **Guitar Pro:** se respetan 6/8 y otros compases con denominador distinto de 4, la cejilla, la armadura, las repeticiones con casillas, los armónicos y dos voces por pista. La percusión se omite. No se siguen saltos como D.S. o Coda ni cambios de tempo.
+- **Textos:** las notas citadas en el catálogo de capítulos avanzados siguen la tonalidad. «Blues en La» pasa a «Blues con tercera menor y mayor» porque se puede transportar.
+- **Móvil:** el reproductor ocupa una fila y la línea de tiempo (76 px) y descansa sobre la navegación, que antes quedaba tapada.
+
+### Verificación y pendientes
+
+- Una prueba exige que cada nota citada en una explicación suene o pertenezca a los acordes del pasaje o de los dos compases anteriores. Otra realiza los ejemplos en 12 tonalidades sin cambiar voicings.
+- La importación se probó con archivos GP7 generados por alphaTab. Falta probar archivos GP reales de otros programas y versiones.
+- Sin validar de oído con guitarra ni en un teléfono físico. Los 28 estudios de 0.18 y 0.20 todavía no tienen lectura guiada.

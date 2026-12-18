@@ -146,9 +146,27 @@ export function barFigures(events: MusicalEvent[], start: number, end: number): 
   return cursor < end && !rest(end) ? null : out;
 }
 
+/**
+ * Detached notes such as 0.65 beats have no figure of their own, but their attacks are regular.
+ * Write them as the next whole eighth that fits before the following attack.
+ */
+function writable(events: MusicalEvent[]) {
+  if (events.every((e) => !(e.durationTicks % 60) || !(e.durationTicks % 80))) return events;
+  const onsets = [...new Set(events.map((e) => e.startTick))].sort((a, b) => a - b);
+  return events.map((e) => {
+    if (!(e.durationTicks % 60) || !(e.durationTicks % 80)) return e;
+    const next = onsets.find((t) => t > e.startTick) ?? Infinity;
+    const eighth = PPQ / 2;
+    return {
+      ...e,
+      durationTicks: Math.min(Math.ceil(e.durationTicks / eighth) * eighth, next - e.startTick),
+    };
+  });
+}
+
 /** Upper (melody) and lower (accompaniment) voices of a bar. */
 export function barVoices(events: MusicalEvent[], start: number, end: number): Figure[][] | null {
-  const lead = events.filter((e) => e.track === "lead" && !e.countIn);
+  const lead = writable(events.filter((e) => e.track === "lead" && !e.countIn));
   const low = lead.filter((e) => e.part === "lower");
   const upper = barFigures(low.length ? lead.filter((e) => e.part !== "lower") : lead, start, end);
   if (!upper) return null;

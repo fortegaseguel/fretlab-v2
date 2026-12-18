@@ -2337,3 +2337,121 @@ body:has(.floating-transport) .app-shell > main {
     white-space: nowrap;
   }
 }
+
+/* ---------- Guided reading of a study ---------- */
+.study-guide {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.study-guide .example-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+:root .app-shell .study-guide .example-list button {
+  min-height: 40px;
+  padding: 0 12px;
+}
+.study-guide .example-list small {
+  margin-left: 4px;
+  opacity: 0.8;
+}
+.study-takes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 8px;
+}
+:root .app-shell .study-takes button {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  min-height: 52px;
+  padding: 8px 12px;
+  text-align: left;
+}
+:root .app-shell .study-takes button.selected {
+  border-color: var(--accent);
+  background: var(--active-surface);
+  color: var(--ink);
+}
+.study-takes span {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--aux);
+}
+.study-text {
+  max-width: 80ch;
+}
+.study-text > p {
+  margin: 0 0 8px;
+}
+.study-text > summary {
+  padding-block: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (max-width: 760px) {
+  .practice-brief .study-guide .example-list {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  :root .app-shell .practice-brief .study-guide .example-list button {
+    flex: none;
+    white-space: nowrap;
+  }
+  .practice-brief .study-takes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  :root .app-shell .practice-brief .study-takes button {
+    min-height: 44px;
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+  .practice-brief .study-takes span {
+    display: none;
+  }
+}
+
+:root .study-guide strong {
+  font: inherit;
+  font-weight: 650;
+}
+@media (min-width: 1000px) {
+  /* Idea, comparison and task side by side: the neck stays close. */
+  .practice-brief .study-text {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: 20px;
+    max-width: none;
+  }
+}
+/* A slim player on phones: one row and the timeline. The rest is one tap away. */
+@media (max-width: 760px) {
+  .floating-transport[data-mode="compact"] {
+    padding: 6px 8px;
+  }
+  .floating-transport[data-mode="compact"] .ft-body {
+    align-items: center;
+  }
+  .floating-transport[data-mode="compact"] .ft-row {
+    flex-wrap: nowrap;
+  }
+  .floating-transport[data-mode="compact"] .ft-row > .ft-icon,
+  .floating-transport[data-mode="compact"] .tempo-control > span,
+  .floating-transport[data-mode="compact"] .ft-window > :nth-child(2) {
+    display: none;
+  }
+  .floating-transport[data-mode="compact"] .transportbar {
+    gap: 2px;
+  }
+  .floating-transport[data-mode="compact"] .ft-window .ft-icon {
+    width: 32px;
+    height: 40px;
+  }
+  body:has(.floating-transport) .lesson-view .lesson-nav {
+    position: static;
+  }
+}

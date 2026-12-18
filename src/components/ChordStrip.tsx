@@ -19,7 +19,7 @@ export function ChordStrip({
         const chords = harmony.filter((h) => h.start < m.end && h.end > m.start);
         const active = tick >= m.start && tick < m.end;
         return (
-          <div key={m.number} className={"measure-tile " + (active ? "current-chord" : "")}>
+          <div key={m.start} className={"measure-tile " + (active ? "current-chord" : "")}>
             <button onClick={() => onSeek(m.start)} aria-current={active ? "step" : undefined}>
               <small>Compás {m.number}</small>
             </button>

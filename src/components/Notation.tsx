@@ -3,7 +3,14 @@ import { PPQ, type MusicalEvent, type ScoreMeasure } from "./model";
 import { barVoices, signature, staffKey, type Figure } from "./notation-figures";
 import { chordName, type HarmonySpan } from "../harmonic-map";
 
-type Bar = { index: number; start: number; end: number; numerator: number; voices: Figure[][] | null };
+type Bar = {
+  index: number;
+  start: number;
+  end: number;
+  numerator: number;
+  denominator: number;
+  voices: Figure[][] | null;
+};
 
 const CLEF = 78;
 const NARROW = 130;
@@ -59,8 +66,9 @@ async function draw(
       svg.append(backdrop);
       const stave = new Stave(x, 0, size);
       if (first) stave.addClef("treble").addKeySignature(key);
-      if (!bar.index || bar.numerator !== bars[bars.indexOf(bar) - 1]?.numerator)
-        stave.addTimeSignature(bar.numerator + "/4");
+      const previous = bars[bars.indexOf(bar) - 1];
+      if (!bar.index || bar.numerator !== previous?.numerator || bar.denominator !== previous?.denominator)
+        stave.addTimeSignature(bar.numerator + "/" + bar.denominator);
       if (bar === bars.at(-1)) stave.setEndBarType(Barline.type.END);
       stave.setContext(context).draw();
       const anchors: { at: number; note: InstanceType<typeof StaveNote> }[] = [];
@@ -92,9 +100,16 @@ async function draw(
             i = j - 1;
           }
           beams.push(
-            ...Beam.generateBeams(notes, stem ? { stemDirection: stem } : { maintainStemDirections: false }),
+            ...Beam.generateBeams(notes, {
+              ...(stem ? { stemDirection: stem } : { maintainStemDirections: false }),
+              ...(bar.denominator === 8 && {
+                groups: Beam.getDefaultBeamGroups(bar.numerator + "/8"),
+              }),
+            }),
           );
-          return new Voice({ numBeats: bar.numerator, beatValue: 4 }).setStrict(false).addTickables(notes);
+          return new Voice({ numBeats: bar.numerator, beatValue: bar.denominator })
+            .setStrict(false)
+            .addTickables(notes);
         });
         Accidental.applyAccidentals(voices, key);
         new Formatter().joinVoices(voices).formatToStave(voices, stave);
@@ -231,6 +246,7 @@ export function Notation({
       start: m.start,
       end: m.end,
       numerator: m.numerator,
+      denominator: m.denominator ?? 4,
       voices: barVoices(events, m.start, m.end),
     }));
   }, [events, measures, page]);

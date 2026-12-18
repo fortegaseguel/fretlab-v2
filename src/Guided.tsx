@@ -22,6 +22,7 @@ import {
   chapterNumber,
   STUDY,
   studyFor,
+  chapterSummaries,
 } from "./course";
 import { stepGuides, phaseGuides, stepQuestions, localizeStep } from "./lesson-steps";
 import { CourseHome, type ResumePoint } from "./components/CourseHome";
@@ -55,6 +56,8 @@ import { ScaleFoundations } from "./components/ScaleFoundations";
 import { usePreference, fretValid } from "./preferences";
 import { plans, resources, resourceLabels, progressionExample, type Resource } from "./progression-study";
 import { localStudy } from "./workshops";
+import { advancedGuides, comparison, excerptMaterial, excerptOf, type Take } from "./advanced-guides";
+import { StudyGuide } from "./components/StudyGuide";
 import { advancedCatalog } from "./advanced-catalog";
 import { useMemo, useState, useEffect, useRef } from "react";
 import { Workbench } from "./components/Workbench";
@@ -69,11 +72,12 @@ import {
   realize,
   realizeVoiced,
   extendExample,
+  readable,
   type Example,
 } from "./guided-material";
 import { thirds, triads } from "./pilot-guides";
 import { intervalContext } from "./harmonic-map";
-import { noteName } from "./music";
+import { noteName, type FingeringOptions } from "./music";
 import type { Material } from "./session";
 const chapters = chapterOrder.map((id) => [id, chapterLabels[id]] as const);
 const NO_EDITS: ChordEdit[] = [];
@@ -364,7 +368,14 @@ export function Guided({
     key = keys.includes(variantKey) ? variantKey : keys[0];
   const offered = songStage ? undefined : studyFor(chapter, unit);
   const study = exampleIndex === STUDY ? offered : undefined;
+  const passages = study && advancedGuides[study.title];
+  // The open passage belongs to one study. Another study starts from the whole piece.
+  const [reading, setReading] = useState<{ study: string; index: number; take: Take } | null>(null);
+  const opened = study && reading?.study === study.title ? reading : null;
+  const passage = opened ? passages?.[opened.index] : undefined;
   const source = useMemo(() => {
+    if (study && passage && opened)
+      return opened.take === "study" ? excerptOf(study, passage) : comparison(study, passage[opened.take]);
     if (study) return study;
     if (chapter === "repertoire" || songStage) return tuneExample(tunes[tune]);
     if (advancedUnit)
@@ -387,7 +398,21 @@ export function Guided({
     }
     const selected = phase === 1 && keys.length > 1 && key === "A" ? keys[1] : key;
     return originalExample(level, ex, selected);
-  }, [chapter, phase, tune, guides, unit, level, ex, key, advancedUnit, exampleIndex, study]);
+  }, [
+    chapter,
+    phase,
+    tune,
+    guides,
+    unit,
+    level,
+    ex,
+    key,
+    advancedUnit,
+    exampleIndex,
+    study,
+    passage,
+    opened,
+  ]);
   const effectivePlan = structured && intro === 0 ? "original" : plan;
   const cadenceId =
     chapter === "cadences" && advancedUnit
@@ -448,6 +473,36 @@ export function Guided({
           report: built.report,
           span: voiced.span,
           reattacks: voiced.reattacks,
+        };
+      }
+      const plainPassage = study && passage && effectivePlan === "original" && mode === "original";
+      if (plainPassage) {
+        // The whole study decides the hand position and the passage keeps it.
+        const policy: FingeringOptions = {
+          maxSpan: 3,
+          maxReach: reach,
+          stringPolicy: skip ? "skip" : "auto",
+          strings: routeStrings,
+        };
+        const whole = realize(study, Math.min(min, max), Math.max(min, max), policy, delta, register);
+        const cut = excerptMaterial(whole, passage);
+        const frets = cut.score.events.map((e) => e.fret!);
+        return {
+          material:
+            opened?.take === "study"
+              ? cut
+              : realize(
+                  editChords(source, progEdits),
+                  Math.min(...frets),
+                  Math.max(...frets),
+                  policy,
+                  delta,
+                  register,
+                ),
+          error: "",
+          report: [] as string[],
+          span: 3,
+          reattacks: 0,
         };
       }
       return {
@@ -519,7 +574,9 @@ export function Guided({
     };
   }
   const shown = useMemo(() => {
-    const m = result.material;
+    let m = result.material;
+    // The versions of a passage share the tempo of their study.
+    if (m && study && passage) m = { ...m, title: study.title };
     if (!m || !muted.length) return m;
     return {
       ...m,
@@ -529,7 +586,7 @@ export function Guided({
         events: m.score.events.map((e) => (muted.includes(e.voice as VoiceRole) ? { ...e, muted: true } : e)),
       },
     };
-  }, [result.material, muted]);
+  }, [result.material, muted, study, passage]);
   const presentVoices = useMemo(
     () =>
       (["melody", "second", "inner", "bass"] as VoiceRole[]).filter((v) =>
@@ -674,7 +731,7 @@ export function Guided({
       ? "Una melodía conocida permite oír cómo cambia su identidad cuando cambia la armonización."
       : study
         ? level.intro
-        : ex.explanation);
+        : readable(ex.explanation));
   const stepTonic = (source.root + delta) % 12;
   const rawStepGuide = onIntroStep ? stepGuides[chapter]?.[intro] : undefined;
   const stepGuide = rawStepGuide
@@ -692,7 +749,9 @@ export function Guided({
     (hasPhases ? " · " + phases[phase] : "");
   const lede = instruction(
     stepGuide?.objective ??
-      (study ? (guide?.concept ?? level.objective) : practiceSource.intention) ??
+      (study
+        ? (guide?.concept ?? (advancedUnit ? chapterSummaries[chapter] : level.objective))
+        : practiceSource.intention) ??
       phaseGuides[phase].objective,
   );
   useEffect(() => {
@@ -1052,11 +1111,34 @@ export function Guided({
     ];
   }
   const onExample = !introActive && !foundationOpen;
+  function open(index: number, take: Take) {
+    if (!study) return;
+    setReading(index < 0 ? null : { study: study.title, index, take });
+    setPlan("original");
+    setVariation("original");
+    setTexture("original");
+    setMuted([]);
+    setAuto(true);
+    setReplay((n) => n + 1);
+  }
   const practising = onExample && focus === "practice";
   // On a phone the task folds so that the neck stays near the top.
   const narrow = window.matchMedia("(max-width: 760px)").matches;
+  const studyGuide = study && passages && (
+    <StudyGuide
+      passages={passages}
+      active={opened?.index ?? -1}
+      take={opened?.take ?? "study"}
+      fold={practising && narrow}
+      write={instruction}
+      onPassage={(index) => open(index, "study")}
+      onTake={(take) => open(opened?.index ?? 0, take)}
+    />
+  );
   const tutorTask = study ? (
-    <p>{instruction(study.intention)}</p>
+    passage ? null : (
+      <p>{instruction(study.intention)}</p>
+    )
   ) : (
     <>
       {workshop && effectivePlan === "original" && (
@@ -1074,10 +1156,10 @@ export function Guided({
       {advancedUnit && !workshop && (
         <p>
           {phase === 0
-            ? advancedUnit.discover
+            ? instruction(advancedUnit.discover)
             : phase === 3
-              ? advancedUnit.application
-              : advancedUnit.practice}
+              ? instruction(advancedUnit.application)
+              : instruction(advancedUnit.practice)}
         </p>
       )}
       {guide && (
@@ -1101,6 +1183,7 @@ export function Guided({
     ) : (
       <>
         {tutorTask}
+        {studyGuide}
         {!foundationOpen && (
           <>
             <div className="controls demo-controls">
@@ -1543,7 +1626,7 @@ export function Guided({
                     {!practising && (
                       <p className="eyebrow">{phase === 3 && hasPhases ? "Aplicación" : "Escucha y toca"}</p>
                     )}
-                    <h2>{practiceSource.title}</h2>
+                    <h2>{instruction(practiceSource.title)}</h2>
                     {result.material && (
                       <p className="meta">
                         <span className="pill">
@@ -1599,18 +1682,20 @@ export function Guided({
                 )}
                 {practising && (
                   <div className="practice-brief">
-                    {narrow ? (
-                      <details className="practice-task">
-                        <summary>Ahora tú · ver la tarea</summary>
-                        {tutorTask}
-                      </details>
-                    ) : (
-                      <div className="practice-task">
-                        <h3>Ahora tú</h3>
-                        {tutorTask}
-                      </div>
-                    )}
-                    {tutorExamples}
+                    {tutorTask &&
+                      (narrow ? (
+                        <details className="practice-task">
+                          <summary>Ahora tú · ver la tarea</summary>
+                          {tutorTask}
+                        </details>
+                      ) : (
+                        <div className="practice-task">
+                          <h3>Ahora tú</h3>
+                          {tutorTask}
+                        </div>
+                      ))}
+                    {studyGuide}
+                    {!(narrow && passage) && tutorExamples}
                     {changes.length > 0 && (
                       <p className="practice-changes" role="status">
                         {changes.join(" · ")}{" "}
@@ -1644,7 +1729,8 @@ export function Guided({
                     compact
                     demonstrate
                     autoPlay={auto}
-                    workshop={hasPhases && chapter !== "repertoire" && !songStage}
+                    workshop={hasPhases && chapter !== "repertoire" && !songStage && !passage}
+                    repeat={!!passage}
                     panelKey={"guided." + chapter}
                     focus={focus}
                   />

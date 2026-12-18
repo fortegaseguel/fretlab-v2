@@ -77,6 +77,8 @@ export interface ScoreMeasure {
   start: number;
   end: number;
   numerator: number;
+  /** Written lower figure of the meter. Quarters when missing. */
+  denominator?: number;
 }
 export interface Clock {
   now(): number;

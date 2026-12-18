@@ -26,6 +26,8 @@ export function plain(e: Example): Example {
   };
 }
 export type Example = {
+  /** Keep the written length. Other short examples repeat until they fill four bars. */
+  exact?: boolean;
   title: string;
   intention: string;
   attacks: Attack[];
@@ -91,6 +93,35 @@ function spans(chords: Chord[], root: number, beats: number, meter = 4, duration
       return result;
     })
     .filter((h) => h.end > h.start);
+}
+/** V1 stored some explanations as counters. Say the same as a sentence for the player. */
+export function readable(text: string) {
+  return text
+    .replace(
+      /(\d+) notas del símbolo; (\d+) guías omitidas; (\d+) comunes con partida; (\d+) con acorde anterior y (\d+) con siguiente en el recorrido\./,
+      (_, tones, missing, common, before, after) => {
+        const notes = (n: string) => (n === "1" ? "una nota" : n + " notas");
+        const links = [
+          +before && notes(before) + " con el acorde anterior",
+          +after && notes(after) + " con el siguiente",
+        ].filter(Boolean);
+        return (
+          "Este material contiene " +
+          notes(tones) +
+          " del acorde" +
+          (+missing
+            ? ", pero le falta una nota guía (la tercera o la séptima)."
+            : ", incluidas sus notas guía.") +
+          (+common ? " Comparte " + notes(common) + " con el material de partida." : "") +
+          (links.length ? " También tiene en común " + links.join(" y ") + ". Úsalas como puente." : "")
+        );
+      },
+    )
+    .replace(
+      "Hay roces potenciales con el voicing real.",
+      "Escucha los roces con el acompañamiento y decide cuáles quieres sostener.",
+    )
+    .replace(/\s{2,}/g, " ");
 }
 export function originalExample(
   level: (typeof originalLevels)[number],
@@ -338,7 +369,7 @@ export function applyVariant(e: Example, mode: string, seed = 0): Example {
 }
 export function extendExample(e: Example, bars = 4): Example {
   const minimum = e.meter * bars;
-  if (e.beats >= minimum) return e;
+  if (e.exact || e.beats >= minimum) return e;
   const cycle = Math.max(e.meter, Math.ceil(e.beats / e.meter) * e.meter);
   const count = Math.ceil(minimum / cycle);
   return {
