@@ -51,8 +51,8 @@ export const chordDegrees: Record<HarmonySpan["quality"], string[]> = {
 const letters = ["C", "D", "E", "F", "G", "A", "B"],
   natural = [0, 2, 4, 5, 7, 9, 11],
   rootNames = ["C", "D♭", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
-export function spell(root: number, interval: number, degree: string) {
-  const name = rootNames[pc(root)],
+export function spell(root: number, interval: number, degree: string, rootName = rootNames[pc(root)]) {
+  const name = rootName,
     idx = letters.indexOf(name[0]),
     d = Number(degree.replace(/[^0-9]/g, "")),
     letter = (idx + d - 1) % 7;
@@ -81,11 +81,11 @@ export function chordOrigins(h: HarmonySpan, tonic: number) {
     .filter((x) => x.valid)
     .sort((a, b) => Number(b.local) - Number(a.local));
 }
-export function formation(h: HarmonySpan) {
+export function formation(h: HarmonySpan, rootName?: string) {
   return formulas[h.quality].map((n, i) => ({
     degree: chordDegrees[h.quality][i],
     semitones: n,
-    note: spell(h.root, n, chordDegrees[h.quality][i]),
+    note: spell(h.root, n, chordDegrees[h.quality][i], rootName),
   }));
 }
 export function chordExplanation(h: HarmonySpan) {

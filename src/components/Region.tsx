@@ -1,3 +1,4 @@
+import { inlays } from "./inlays";
 import { useRef, type KeyboardEvent } from "react";
 
 /**
@@ -6,7 +7,7 @@ import { useRef, type KeyboardEvent } from "react";
  * full fretboard uses. Strings are numbered as on the guitar: 1 is the high E.
  */
 const stringNames = ["e", "B", "G", "D", "A", "E"];
-const inlays = [3, 5, 7, 9, 15, 17, 19, 21];
+
 const presets: { label: string; title: string; range: [number, number] }[] = [
   { label: "Abierta", title: "Posición abierta, trastes 0–4", range: [0, 4] },
   { label: "III", title: "Posición III, trastes 3–7", range: [3, 7] },

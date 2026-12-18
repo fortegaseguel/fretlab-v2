@@ -914,15 +914,6 @@
   width: 8px;
   height: 8px;
 }
-.fretboard .fret-cell.playing[class*="role-"] span {
-  background: var(--role-color);
-  color: var(--desk);
-  outline: 2px solid var(--finger-ring);
-}
-.fretboard .fret-cell.playing.role-target span {
-  outline: 3px double var(--finger-ring);
-  outline-offset: 1px;
-}
 
 /* Editor de progresión */
 .progression-editor-grid {

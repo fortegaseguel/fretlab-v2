@@ -1,0 +1,214 @@
+/* One coordinate system for the fret wires, strings, inlays and note centres. */
+.fretboard-scroll {
+  --rail: #1d2026;
+  --lit: #ffe1a0;
+  color-scheme: dark;
+  background: var(--rail);
+  margin: 10px 0;
+  padding-bottom: 6px;
+  border-radius: 7px;
+  overflow-x: auto;
+  scroll-padding-inline: 46px 2px;
+}
+.fretboard {
+  --spacing: 38px;
+  display: grid;
+  min-width: max-content;
+  isolation: isolate;
+  background: linear-gradient(#352420, #553b30 48%, #382821);
+  font:
+    600 12px/1 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.fretboard .fret-number {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 28px;
+  background: var(--rail);
+  color: #c1c5ca;
+}
+.fretboard .fret-number[data-active] {
+  color: var(--lit);
+  background: #44382a;
+}
+.fret-number[data-inlay]::before,
+.fret-number[data-inlay="double"]::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  top: calc(100% + var(--spacing) * var(--strings) / 2);
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #e6d9bd;
+  opacity: 0.7;
+}
+.fret-number[data-inlay="double"]::before {
+  margin-top: calc(-1 * var(--spacing));
+}
+.fret-number[data-inlay="double"]::after {
+  margin-top: var(--spacing);
+}
+.string-row {
+  display: contents;
+}
+.fretboard .string-label {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0;
+  min-height: 0;
+  background: var(--rail);
+  border: none;
+  border-radius: 0;
+  color: #acb6bf;
+}
+.string-label b {
+  color: #f9f5e9;
+  font-size: 13px;
+}
+.fretboard button.string-label:hover {
+  background: #3c4249;
+}
+.fretboard .string-label[aria-pressed="false"] {
+  color: #919191;
+  text-decoration: line-through;
+}
+.fretboard .string-row:has(.playing, .fret-cell:focus-visible) .string-label {
+  background: #44382a;
+  color: var(--lit);
+}
+.fretboard .string-row:has(.playing, .fret-cell:focus-visible) b {
+  color: inherit;
+}
+.fretboard .fret-cell {
+  display: grid;
+  place-items: center;
+  position: relative;
+  padding: 0;
+  margin: 0;
+  height: var(--spacing);
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset -2px 0 #ac9f91;
+  font: inherit;
+}
+.fretboard .fret-cell.open-string {
+  background: #272428;
+  box-shadow: inset -4px 0 #ede3ce;
+}
+.fretboard .fret-cell::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: calc(var(--gauge) * 1px);
+  transform: translateY(-50%);
+  background: #e2ded6;
+  box-shadow: 0 1px 1px #190d09;
+}
+.fretboard .fret-cell:disabled {
+  opacity: 1;
+}
+.fretboard .fret-cell:disabled::before {
+  opacity: 0.24;
+}
+.fretboard .fret-cell.future-region {
+  background-color: #88caff12;
+}
+.fretboard .fret-cell:enabled:hover {
+  background-color: #fff3d128;
+}
+.fretboard button:focus-visible {
+  outline: 2px solid #ffdc6f;
+  outline-offset: -2px;
+}
+.fretboard .fret-cell > span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-weight: 700;
+  color: #181c21;
+}
+.fret-cell:is(.in-scale, .target, .chosen-fingering) > span {
+  background: #e9e5dd;
+}
+.fret-cell.layer-a.in-scale > span {
+  background: #98d8bc;
+}
+.fret-cell.layer-b.in-scale > span {
+  background: #ccafe9;
+}
+.fret-cell.layer-common.in-scale > span {
+  background: #f0dc95;
+}
+.fret-cell.tonic.in-scale > span {
+  background: #ffab71;
+}
+.fret-cell.chosen-fingering > span {
+  outline: 2px solid white;
+  outline-offset: 1px;
+}
+.fret-cell.target > span {
+  outline: 2px dashed #fff;
+}
+.fret-cell.future-position:not(.playing, .expected-note, .in-scale) > span {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #adc7de;
+  background: #473c3a;
+}
+.fret-cell.expected-note:not(.playing) > span {
+  background: #232d39;
+  border: 2px dashed #aedbff;
+  color: #e3f3ff;
+}
+.fretboard .fret-cell.playing > span {
+  background: var(--role-color, var(--lit));
+  outline: 2px solid #fff;
+  box-shadow: 0 1px 6px 2px #1b110b;
+  z-index: 1;
+}
+:root[data-theme="light"] .fret-cell.playing[class*="role-"] > span {
+  color: #fff;
+}
+.fretboard .fret-cell.playing.role-target > span {
+  outline: 3px double #fff;
+}
+.fret-cell .note-layer,
+.fret-cell .finger-badge {
+  position: absolute;
+  right: -4px;
+  top: -5px;
+  color: #faf6ea;
+  background: #17191c;
+  min-width: 14px;
+  padding: 2px;
+  border-radius: 7px;
+  font:
+    700 10px/1 system-ui,
+    sans-serif;
+}
+.fret-cell .finger-badge {
+  top: auto;
+  bottom: -5px;
+  right: auto;
+  left: -4px;
+  color: #111;
+  background: #fff;
+}
+.fret-cell .finger-badge.stretch {
+  background: #ffe188;
+}

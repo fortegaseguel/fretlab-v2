@@ -1,10 +1,8 @@
-import { createContext, useContext, memo, useState, type CSSProperties } from "react";
-import { intervalLabel } from "./pitch";
-import { note, pc } from "./pitch";
+import { useRef, useEffect, memo, useState, type CSSProperties } from "react";
+import { intervalLabel, note, pc } from "./pitch";
 import type { MusicalEvent } from "./model";
-export const FretboardDisplay = createContext(false);
+import { inlays } from "./inlays";
 interface Props {
-  onlyMarked?: boolean;
   layers?: Map<number, { label: string; symbol: string; className: string }>;
   positions?: {
     midi: number;
@@ -35,7 +33,6 @@ interface Props {
   onNote: (midi: number, string: number, fret: number) => void;
 }
 export const Fretboard = memo(function Fretboard({
-  onlyMarked: markedOverride,
   layers,
   positions,
   sharedPositions,
@@ -58,8 +55,22 @@ export const Fretboard = memo(function Fretboard({
   intervals = false,
   onNote,
 }: Props) {
-  const displayOnlyMarked = useContext(FretboardDisplay);
-  const onlyMarked = markedOverride ?? displayOnlyMarked;
+  const viewport = useRef<HTMLDivElement>(null);
+  const fingering = active
+    .filter((e) => e.track === "lead" && e.fret !== undefined && e.string !== undefined)
+    .map((e) => e.string + ":" + e.fret)
+    .join(",");
+  useEffect(() => {
+    const rail = viewport.current;
+    if (!rail || !fingering || rail.scrollWidth <= rail.clientWidth) return;
+    const cells = Array.from(rail.querySelectorAll(".fret-cell.playing"), (c) => c.getBoundingClientRect());
+    if (!cells.length) return;
+    const edge = rail.querySelector(".string-label")!.getBoundingClientRect().right;
+    const right = rail.getBoundingClientRect().right;
+    const a = Math.min(...cells.map((c) => c.left)),
+      b = Math.max(...cells.map((c) => c.right));
+    if (a < edge - 1 || b > right + 1) rail.scrollLeft += (a + b - edge - right) / 2;
+  }, [fingering, start, end]);
   const [focus, setFocus] = useState<{ string: number; fret: number }>();
   const defaultString = strings?.at(-1) ?? tuning.length - 1;
   const focusString =
@@ -88,16 +99,16 @@ export const Fretboard = memo(function Fretboard({
   const open = start === 0;
   const firstFret = open ? 1 : start;
   const fretCount = end - firstFret + 1;
-  const frets = fretCount ? ` repeat(${fretCount},minmax(var(--fret-min, 20px),1fr))` : "";
+  const frets = fretCount ? ` repeat(${fretCount},minmax(34px,1fr))` : "";
   return (
-    <div className="fretboard-scroll">
+    <div className="fretboard-scroll" ref={viewport}>
       {strings?.length === 0 && <p role="status">Activa una cuerda para explorar el mástil.</p>}
       <div
-        className={onlyMarked ? "fretboard only-marked" : "fretboard"}
+        className="fretboard"
         style={
           {
-            "--fret-count": end - start + 1,
-            gridTemplateColumns: `${open ? "32px 0" : "26px"}${frets}`,
+            "--strings": tuning.length,
+            gridTemplateColumns: `44px${open ? " 40px" : ""}${frets}`,
           } as CSSProperties
         }
         role="group"
@@ -115,11 +126,18 @@ export const Fretboard = memo(function Fretboard({
             ↺
           </button>
         ) : (
-          <span />
+          <span className="string-label" aria-hidden="true" />
         )}
         {Array.from({ length: end - start + 1 }, (_, i) => (
-          <span className="fret-number" key={i} aria-hidden={start + i === 0}>
-            {start + i || null}
+          <span
+            className="fret-number"
+            key={start + i}
+            data-inlay={
+              inlays.includes(start + i) ? "single" : [12, 24].includes(start + i) ? "double" : undefined
+            }
+            data-active={active.some((e) => e.track === "lead" && e.fret === start + i) || undefined}
+          >
+            {start + i}
           </span>
         ))}
         {[...tuning].reverse().map((open, row) => {
@@ -127,7 +145,12 @@ export const Fretboard = memo(function Fretboard({
           const enabled = !strings || strings.includes(string);
           const currentStrings = strings ?? tuning.map((_, index) => index);
           return (
-            <div className="string-row" data-string-active={enabled} key={string}>
+            <div
+              className="string-row"
+              data-string-active={enabled}
+              key={string}
+              style={{ "--gauge": [1, 1, 1.5, 2, 2.5, 3][row] ?? 3.5 } as CSSProperties}
+            >
               {onStringsChange ? (
                 <button
                   type="button"
@@ -142,10 +165,14 @@ export const Fretboard = memo(function Fretboard({
                     )
                   }
                 >
+                  <b>{row + 1}</b>
                   {note(open)}
                 </button>
               ) : (
-                <span className="string-label">{note(open)}</span>
+                <span className="string-label">
+                  <b>{row + 1}</b>
+                  {note(open)}
+                </span>
               )}
               {Array.from({ length: end - start + 1 }, (_, i) => {
                 const fret = start + i,
@@ -180,10 +207,11 @@ export const Fretboard = memo(function Fretboard({
                     : undefined;
                 return (
                   <button
+                    type="button"
                     key={fret}
                     className={`fret-cell ${fret === 0 ? "open-string" : ""} ${pending ? "expected-note" : ""} ${futureRegion ? "future-region" : ""} ${futurePosition ? "future-position" : ""} ${visible ? "in-scale" : ""} ${chosen || (showFingering && visible) ? "chosen-fingering" : ""} ${pitch === root ? "tonic" : ""} ${playing ? "playing" : ""} ${bass ? "bass-fingering" : ""} ${enabled && target === pitch ? "target" : ""} ${layer?.className ?? ""}`}
                     disabled={!enabled}
-                    title={`${names.get(pitch) ?? note(midi)} · cuerda ${row + 1}, traste ${fret}`}
+                    title={`${names.get(pitch) ?? note(midi)} · cuerda ${row + 1}, ${fret ? "traste " + fret : "al aire"}${visible && layer ? " · " + layer.label : ""}`}
                     aria-label={`${names.get(pitch) ?? note(midi)}, cuerda ${row + 1}, traste ${fret}${shared ? ", posición compartida" : ""}${chosen ? ", digitación elegida" : ""}${bass ? ", bajo" : ""}${visible ? ", grado " + intervalLabel(pc(pitch - root)) : ""}${visible && layer ? ", " + layer.label : ""}${enabled && target === pitch ? ", objetivo" : ""}${playing ? ", sonando" : ""}${fingered ? (fingered.finger ? ", dedo " + fingered.finger + (fingered.stretch ? " estirado" : "") + (fingered.barre ? " en cejilla" : "") : ", al aire") : ""}${pending ? ", nota de práctica" : ""}${futurePosition ? ", posición próxima" : futureRegion ? ", región próxima" : ""}`}
                     tabIndex={focusString === string && focusFret === fret ? 0 : -1}
                     data-position={`${string}:${fret}`}
@@ -220,15 +248,13 @@ export const Fretboard = memo(function Fretboard({
                         ? intervals
                           ? intervalLabel(pc(pitch - root))
                           : (names.get(pitch) ?? note(midi))
-                        : onlyMarked
-                          ? null
-                          : "·"}
+                        : null}
                       {shared && (
                         <small className="note-layer" aria-hidden="true">
                           ∩
                         </small>
                       )}
-                      {visible && layer ? (
+                      {visible && layer?.symbol ? (
                         <small className="note-layer" title={layer.label}>
                           {layer.symbol}
                         </small>

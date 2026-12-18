@@ -12,6 +12,7 @@ import "./design-tokens.css";
 import "./studio-refinement.css";
 import "./components/instrument.css";
 import "./learn.css";
+import "./components/fretboard.css";
 const spaces = [
   ["study", "Aprender"],
   ["playground", "Playground"],

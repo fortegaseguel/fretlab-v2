@@ -26,7 +26,7 @@ function roleLayers(active: Material["score"]["events"], roles: ReturnType<typeo
     if (r && e.pitch !== undefined)
       layers.set(((e.pitch % 12) + 12) % 12, {
         label: r.label + (r.degree ? " (" + r.degree + ")" : ""),
-        symbol: r.degree,
+        symbol: "",
         className: "role-" + r.role + (r.target ? " role-target" : ""),
       });
   }
@@ -425,11 +425,11 @@ export function Instrument({
           Funciones de las notas
         </label>
         <label>
-          Región próxima{" "}
+          Anticipar{" "}
           <select value={forecast} onChange={(e) => setForecast(+e.target.value)}>
             {[0, 1, 2, 3, 4, 6].map((n) => (
               <option key={n} value={n}>
-                {n === 0 ? "Ocultar" : n + " ataques"}
+                {n === 0 ? "Ocultar" : n === 1 ? "1 ataque" : n + " ataques"}
               </option>
             ))}
           </select>
@@ -527,7 +527,14 @@ export function Instrument({
           />
         }
       />
-      <TheoryDesk harmony={harmony} root={root} current={chord} onAudition={t.audition} />
+      <TheoryDesk
+        events={score.events}
+        measures={measures}
+        harmony={harmony}
+        root={root}
+        current={chord}
+        onAudition={t.audition}
+      />
     </div>
   );
 }

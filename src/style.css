@@ -1013,18 +1013,6 @@ h1 {
   overflow: auto;
   min-height: 100px;
 }
-.workbench-center .fretboard-scroll {
-  padding: 6px 8px 12px;
-  --fret-min: 24px;
-}
-.workbench-center .fretboard .fret-cell {
-  height: 32px;
-}
-.workbench-center .fretboard .fret-cell span {
-  width: 23px;
-  height: 23px;
-  font-size: 10px;
-}
 .studio-wide > main {
   padding-top: 12px;
 }
@@ -1270,12 +1258,6 @@ h1 {
 }
 .workbench-center .panel-content {
   padding: 2px;
-}
-.workbench-center .fretboard-scroll {
-  padding: 4px 7px 8px;
-}
-.workbench-center .fretboard .fret-cell {
-  height: 29px;
 }
 .workbench-center .panel-tab .panel-content,
 .workbench-center .panel-score .panel-content {

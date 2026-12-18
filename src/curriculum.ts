@@ -122,7 +122,7 @@ export const curriculum: Level[] = [
         title: "Escalas aplicables según acordes y voicings",
         status: "partial",
         chapter: "colors",
-        where: "Referencia armónica · escalas madres",
+        where: "Notas de la frase · comparar escalas madres",
       },
       { title: "Notas comunes y diferenciales", status: "partial", where: "Playground · comparar escalas" },
       {

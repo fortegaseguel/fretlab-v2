@@ -85,18 +85,17 @@ export function useTransport(
       const remaining = Math.max(0, Math.ceil((base - c.currentTime) / (480 * seconds)));
       setCount(Math.min(lead, remaining));
       const t = Math.min(range[1], start + Math.max(0, c.currentTime - base) / seconds);
-      cursor.current = t;
-      setTick(t);
       if (t >= range[1]) {
-        if (loop) {
-          cursor.current = range[0];
-          void play(false);
-        } else {
-          setPlaying(false);
-          setCount(0);
-        }
+        // The exclusive end is never a playable position. Rewind the audio
+        // cursor and all score views together, leaving the final release intact.
+        cursor.current = range[0];
+        setTick(range[0]);
+        if (loop) void play(false);
+        else setPlaying(false);
         return;
       }
+      cursor.current = t;
+      setTick(t);
       frame.current = requestAnimationFrame(update);
     }
     frame.current = requestAnimationFrame(update);
