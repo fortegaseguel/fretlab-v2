@@ -2145,3 +2145,107 @@ body:has(.floating-transport) .app-shell > main {
 :root .app-shell .instrument-workspace :is(h1, h2, h3, h4, summary, b, strong, button) {
   font-family: system-ui, sans-serif;
 }
+
+/* ---------- Practise / analyse ---------- */
+.focus-switch {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+}
+:root .app-shell .focus-switch button {
+  min-height: 38px;
+  padding: 0 18px;
+  border-color: transparent;
+  background: transparent;
+  font-weight: 600;
+}
+:root .app-shell .focus-switch button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--active-surface);
+  color: var(--ink);
+}
+.practice-brief {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+.practice-brief h3 {
+  margin: 0;
+  font-size: 14px;
+}
+.practice-task {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+}
+.practice-task > :is(p, ol) {
+  max-width: 80ch;
+  margin: 0;
+}
+:root .practice-brief > section {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.practice-brief .example-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+:root .app-shell .practice-brief .example-list button {
+  min-height: 36px;
+  padding: 0 12px;
+}
+.practice-changes {
+  margin: 0;
+  color: var(--aux);
+}
+/* The neck has to be on screen before anything else. */
+.instrument-workspace[data-focus="practice"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin-top: 0;
+  padding-top: 0;
+}
+.instrument-workspace[data-focus="practice"] > * {
+  flex: 1 1 100%;
+  min-width: 0;
+  margin-block: 0;
+}
+.instrument-workspace[data-focus="practice"] > .interpretation {
+  flex: 0 1 auto;
+}
+.instrument-workspace[data-focus="practice"] > .sectionhead {
+  flex: 1 1 260px;
+}
+/* The floating transport has its own docking button. */
+.instrument-workspace[data-focus="practice"] > .floating-transport-placeholder {
+  display: none;
+}
+.instrument-workspace[data-focus="practice"] > .measure-strip {
+  flex: 1 1 min(100%, 560px);
+}
+.instrument-workspace[data-focus="practice"] > .panel-controls {
+  flex: 0 1 auto;
+}
+.lesson-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.lesson-bar .phase-stepper {
+  flex: 1 1 min(100%, 560px);
+  margin: 0;
+}

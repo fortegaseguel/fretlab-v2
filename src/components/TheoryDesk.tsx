@@ -6,6 +6,7 @@ import { PPQ, type MusicalEvent, type ScoreMeasure } from "./model";
 import { measureIndex } from "./score-measures";
 
 export function TheoryDesk({
+  startOpen = false,
   harmony,
   events,
   measures,
@@ -13,6 +14,7 @@ export function TheoryDesk({
   current,
   onAudition,
 }: {
+  startOpen?: boolean;
   harmony: HarmonySpan[];
   events: MusicalEvent[];
   measures: ScoreMeasure[];
@@ -21,7 +23,7 @@ export function TheoryDesk({
   onAudition: (n: number) => void;
 }) {
   const [selected, setSelected] = useState("follow");
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   const h = selected === "follow" ? current : harmony[Number(selected)];
   const data = useMemo(
     () => (h && open ? phraseHarmony(events, h, root) : undefined),
@@ -46,7 +48,7 @@ export function TheoryDesk({
     return mode && h ? scaleNote(h, n.interval, mode.notes.indexOf(n.interval)) : spellIn(n.midi, root);
   };
   return (
-    <details className="theory-desk" onToggle={(e) => setOpen(e.currentTarget.open)}>
+    <details className="theory-desk" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>Notas de la frase{h && " · " + label(h)}</summary>
       {open && (
         <>

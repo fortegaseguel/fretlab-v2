@@ -2,9 +2,10 @@
 // what the learner is looking at, what their last change did musically, and what to try next.
 // Suggestions are operations the lesson can actually apply; nothing here evaluates performance.
 import type { Example } from "./guided-material";
-import { chordName } from "./harmonic-map";
+import { chordName, formulas, type HarmonySpan } from "./harmonic-map";
 import { noteName } from "./music";
-import { spell } from "./theory";
+import { chordDegrees, pc, spell, spellOver } from "./theory";
+import type { MusicalEvent } from "./components/model";
 import { textureInsights, textureLabels, textureLadder, type TextureId } from "./textures";
 
 export type TutorAction =
@@ -411,15 +412,38 @@ export function degreeName(pitch: number, tonic: number) {
   return spell(tonic, semis, degree) + " (" + degree + ")";
 }
 
+/** Notes whose chord gives them another name than the key, e.g. A♯ (3 de F♯7) in A. */
+export function chordSpellings(events: MusicalEvent[], harmony: HarmonySpan[], tonic: number) {
+  const names = new Map<number, string>();
+  for (const e of events) {
+    if (e.track !== "lead" || e.pitch === undefined) continue;
+    const h = harmony.find((c) => c.start <= e.startTick && e.startTick < c.end);
+    const index = h ? formulas[h.quality].map(pc).indexOf(pc(e.pitch - h.root)) : -1;
+    if (!h || index < 0) continue;
+    const name = spellOver(e.pitch, h, tonic);
+    if (name !== degreeName(e.pitch, tonic).split(" ")[0])
+      names.set(
+        pc(e.pitch),
+        name + " (" + chordDegrees[h.quality][index] + " de " + chordName(h, tonic) + ")",
+      );
+  }
+  return names;
+}
+
 /** Which pitch classes appeared or disappeared after a change (ignored when transposing). */
-export function pitchDiff(before: number[], after: number[], tonic = 0): string | null {
+export function pitchDiff(
+  before: number[],
+  after: number[],
+  tonic = 0,
+  chordNames: Map<number, string> = new Map(),
+): string | null {
   const b = new Set(before.map((p) => ((p % 12) + 12) % 12)),
     a = new Set(after.map((p) => ((p % 12) + 12) % 12));
   const order = (x: number, y: number) => ((x - tonic + 12) % 12) - ((y - tonic + 12) % 12);
   const added = [...a].filter((p) => !b.has(p)).sort(order);
   const removed = [...b].filter((p) => !a.has(p)).sort(order);
   if (!added.length && !removed.length) return null;
-  const names = (ps: number[]) => ps.map((p) => degreeName(p, tonic)).join(", ");
+  const names = (ps: number[]) => ps.map((p) => chordNames.get(p) ?? degreeName(p, tonic)).join(", ");
   return [
     added.length ? "Notas nuevas: " + names(added) + "." : "",
     removed.length ? "Ya no suenan: " + names(removed) + "." : "",

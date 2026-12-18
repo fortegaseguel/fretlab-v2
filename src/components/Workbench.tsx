@@ -12,7 +12,8 @@ export function Workbench({
 }: {
   left: ReactNode;
   center: ReactNode;
-  right: ReactNode;
+  /** Omit it to give its width to the centre. */
+  right?: ReactNode;
   className?: string;
   leftLabel?: string;
   rightLabel?: string;
@@ -70,7 +71,8 @@ export function Workbench({
   const sideWidth = (i: number) => Math.min(sizes[i], Math.floor(width * maxRatio));
   const compact = width < 980;
   const medium = width >= 980 && width < 1250;
-  const dockRight = showRight && !compact && !medium;
+  const hasRight = right !== undefined && right !== null;
+  const dockRight = hasRight && showRight && !compact && !medium;
   const dockLeft = showLeft && !compact;
   return (
     <div className={"workspace-frame " + className} ref={viewport}>
@@ -79,9 +81,11 @@ export function Workbench({
         <button aria-pressed={showLeft} onClick={() => setLeft(!showLeft)}>
           {leftLabel[0].toUpperCase() + leftLabel.slice(1)}
         </button>
-        <button aria-pressed={showRight} onClick={() => setRight(!showRight)}>
-          {rightLabel[0].toUpperCase() + rightLabel.slice(1)}
-        </button>
+        {hasRight && (
+          <button aria-pressed={showRight} onClick={() => setRight(!showRight)}>
+            {rightLabel[0].toUpperCase() + rightLabel.slice(1)}
+          </button>
+        )}
         <button
           aria-label="Restaurar distribución de paneles"
           onClick={() => {
@@ -111,7 +115,7 @@ export function Workbench({
           </>
         )}
         <div className="workbench-center">{center}</div>
-        {showRight && (
+        {hasRight && showRight && (
           <>
             {dockRight && handle(1)}
             <div className="workbench-side workbench-right">{right}</div>

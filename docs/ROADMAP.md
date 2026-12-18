@@ -285,3 +285,16 @@ En los estudios instrumentales de cuatro compases, «Practicar enlaces» calcula
 - Sin validar de oído con guitarra: las reglas de interpretación, el swing, la conducción de la base y los ocho estudios. Sin probar archivos Guitar Pro reales con las nuevas dinámicas.
 - El catálogo inicial de V1 conserva frases breves en valores regulares. Siguiente paso de contenido: escribir estudios completos para esos capítulos y para los talleres.
 - Siguiente paso de diseño: vista de práctica (mástil, lectura y transporte) y vista de análisis (tutor, funciones, escalas).
+
+## 0.19 · Practicar y Analizar
+
+- Cada ejemplo de una lección tiene dos vistas. Cambiar de vista conserva el ejemplo, la posición y la reproducción. La última elegida se recuerda y la inicial es Practicar.
+- **Practicar:** consigna «Ahora tú», otros ejemplos, comparación A/B, compases, mástil, tablatura, partitura y, en los talleres, enlaces y respuesta. El tutor cede su ancho al mástil. Si hay una textura, variante o progresión activa, se indica con un acceso para cambiarla.
+- **Analizar:** tutor completo, funciones de las notas, decisiones del intérprete, texturas, variantes, progresiones, diagramas y «Notas de la frase» abierta.
+- Los pasos de introducción, Playground, FretJam y la improvisación final conservan su disposición.
+- El aviso «Qué cambió» nombra las notas desde su acorde cuando difiere de la tonalidad, por ejemplo A♯ (3 de F♯7♭9) en La.
+
+### Verificación y pendientes
+
+- 134 pruebas, tipos y compilación de producción. En Chromium a 1440 × 900, con la cabecera de la lección desplazada, el mástil completo queda visible sobre el reproductor flotante. Se comprobó el cambio de vista durante la reproducción, el turno de respuesta de un taller y el ancho de 375 px sin desborde.
+- En el móvil el mástil sigue por debajo de la primera pantalla. Falta probar en tablet física y con guitarra si las herramientas están en la vista esperada.

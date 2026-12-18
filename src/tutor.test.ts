@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { applyVariant, exampleIsMinor, type Example } from "./guided-material";
-import { describeMaterial, explainChange, pitchDiff, suggestFor, type TutorSnapshot } from "./tutor";
+import {
+  describeMaterial,
+  explainChange,
+  chordSpellings,
+  pitchDiff,
+  suggestFor,
+  type TutorSnapshot,
+} from "./tutor";
 
 const line = (root: number, quality: "minor" | "major", notes: number[]): Example => ({
   title: "t",
@@ -71,6 +78,12 @@ describe("tutor", () => {
     expect(pitchDiff([60, 64, 67], [60, 63, 67])).toBe("Notas nuevas: E♭ (♭3). Ya no suenan: E (3).");
     expect(pitchDiff([69], [69, 75, 68], 9)).toBe("Notas nuevas: E♭ (♭5), G♯ (7).");
     expect(pitchDiff([60], [72])).toBeNull();
+    const names = chordSpellings(
+      [{ id: "a", track: "lead", pitch: 58, startTick: 0, durationTicks: 480, velocity: 90 }],
+      [{ root: 6, quality: "7", start: 0, end: 1920, origin: "written" }],
+      9,
+    );
+    expect(pitchDiff([57], [57, 58], 9, names)).toBe("Notas nuevas: A♯ (3 de F♯7).");
   });
   it("suggests applicable explorations and drops the ones already tried", () => {
     const base = {

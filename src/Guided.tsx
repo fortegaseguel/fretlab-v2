@@ -43,6 +43,7 @@ import {
   suggestFor,
   triedLabel,
   pitchDiff,
+  chordSpellings,
   describeFingering,
   type Suggestion,
   type TutorSnapshot,
@@ -55,7 +56,7 @@ import { localStudy } from "./workshops";
 import { advancedCatalog } from "./advanced-catalog";
 import { useMemo, useState, useEffect, useRef } from "react";
 import { Workbench } from "./components/Workbench";
-import { Instrument } from "./components/Instrument";
+import { Instrument, type LessonFocus } from "./components/Instrument";
 import { RegionSettings } from "./components/RegionSettings";
 import { EarTraining } from "./components/EarTraining";
 import {
@@ -82,6 +83,10 @@ const modes = [
   ["mixed", "Intervalos combinados"],
   ["chord", "Melodía con apoyo armónico"],
   ["targets", "Notas objetivo"],
+];
+const focusViews: [LessonFocus, string, string][] = [
+  ["practice", "Practicar", "Mástil, lectura y enlaces"],
+  ["analysis", "Analizar", "Tutor, funciones y variantes"],
 ];
 const simple = (title: string, notes: number[][], intention: string): Example => ({
   title,
@@ -529,6 +534,12 @@ export function Guided({
   const actualMin = result.material?.min ?? min,
     actualMax = result.material?.max ?? max;
   const adjusted = actualMin !== min || actualMax !== max || !!result.material?.registerShift;
+  // Playing and understanding need different screens. The example and the transport do not change.
+  const [focus, setFocus] = usePreference<LessonFocus>(
+    "guided.focus",
+    "practice",
+    (v) => v === "practice" || v === "analysis",
+  );
   const signature = chapter + ":" + unit + ":" + phase;
   useEffect(() => setPlayed(false), [signature]);
   function move(c: string, u = 0, lesson = false) {
@@ -703,10 +714,24 @@ export function Guided({
         .map((e) => e.pitch!),
     [result.material],
   );
-  const previousSnapshot = useRef<{ route: string; snap: TutorSnapshot; pitches: number[] } | null>(null);
+  const soundingNames = useMemo(() => {
+    const m = result.material;
+    return m ? chordSpellings(m.score.events, m.harmony ?? [], m.root) : new Map<number, string>();
+  }, [result.material]);
+  const previousSnapshot = useRef<{
+    route: string;
+    snap: TutorSnapshot;
+    pitches: number[];
+    names: Map<number, string>;
+  } | null>(null);
   useEffect(() => {
     const before = previousSnapshot.current;
-    previousSnapshot.current = { route: routeSignature, snap: snapshot, pitches: soundingPitches };
+    previousSnapshot.current = {
+      route: routeSignature,
+      snap: snapshot,
+      pitches: soundingPitches,
+      names: soundingNames,
+    };
     if (!before || before.route !== routeSignature) {
       setChange(null);
       setTried([]);
@@ -716,7 +741,12 @@ export function Guided({
     const b = before.snap;
     const notes =
       b.delta === delta && !introActive && result.material && before.pitches.length
-        ? pitchDiff(before.pitches, soundingPitches, (source.root + delta) % 12)
+        ? pitchDiff(
+            before.pitches,
+            soundingPitches,
+            (source.root + delta) % 12,
+            new Map([...before.names, ...soundingNames]),
+          )
         : null;
     const explained = explainChange(b, snapshot, {
       root: source.root,
@@ -1006,6 +1036,42 @@ export function Guided({
       "En el mástil y en la franja de compases, el color y la etiqueta indican la función de cada nota: fundamental, nota guía, tensión, nota de paso u objetivo.",
     ];
   }
+  const onExample = !introActive && !foundationOpen;
+  const practising = onExample && focus === "practice";
+  const tutorTask = (
+    <>
+      {workshop && effectivePlan === "original" && (
+        <p>
+          {phase === 3
+            ? instruction(advancedUnit!.challenge!)
+            : [
+                "Escucha una vuelta sin mirar la tablatura. Intenta cantar el último ataque de cada compás.",
+                "Alterna este ejemplo con el primero en «Otros ejemplos». Nombra el cambio antes de tocarlo.",
+                (practising ? "Abre" : "En la vista Practicar, abre") +
+                  " «Practicar enlaces» y repite el cambio más difícil. Después responde con tu propia frase.",
+              ][phase]}
+        </p>
+      )}
+      {advancedUnit && !workshop && (
+        <p>
+          {phase === 0
+            ? advancedUnit.discover
+            : phase === 3
+              ? advancedUnit.application
+              : advancedUnit.practice}
+        </p>
+      )}
+      {guide && (
+        <ol>
+          {guide.tasks.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ol>
+      )}
+      {stepGuide && <p>{stepGuide.practice}</p>}
+      {!advanced && !guide && ex.caution && chapter !== "repertoire" && <p>{ex.caution}</p>}
+    </>
+  );
   const tutorDoNow =
     introActive && stepGuide ? (
       <>
@@ -1015,35 +1081,7 @@ export function Guided({
       </>
     ) : (
       <>
-        {workshop && effectivePlan === "original" && (
-          <p>
-            {phase === 3
-              ? instruction(advancedUnit!.challenge!)
-              : [
-                  "Escucha una vuelta sin mirar la tablatura. Intenta cantar el último ataque de cada compás.",
-                  "Alterna este ejemplo con el primero en «Otros ejemplos». Nombra el cambio antes de tocarlo.",
-                  "Abre «Practicar enlaces» y repite el cambio más difícil. Después responde con tu propia frase.",
-                ][phase]}
-          </p>
-        )}
-        {advancedUnit && !workshop && (
-          <p>
-            {phase === 0
-              ? advancedUnit.discover
-              : phase === 3
-                ? advancedUnit.application
-                : advancedUnit.practice}
-          </p>
-        )}
-        {guide && (
-          <ol>
-            {guide.tasks.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ol>
-        )}
-        {stepGuide && <p>{stepGuide.practice}</p>}
-        {!advanced && !guide && ex.caution && chapter !== "repertoire" && <p>{ex.caution}</p>}
+        {tutorTask}
         {!foundationOpen && (
           <>
             <div className="controls demo-controls">
@@ -1081,6 +1119,12 @@ export function Guided({
         )}
       </>
     );
+  const changes = [
+    activeTexture !== "original" && "Textura: " + textureLabels[activeTexture],
+    variation !== "original" && "Variante: " + (modes.find(([id]) => id === variation)?.[1] ?? variation),
+    effectivePlan !== "original" && "Progresión: " + (plans[plan]?.label ?? plan),
+    muted.length > 0 && "Voces en silencio: " + muted.map((v) => voiceLabels[v].toLowerCase()).join(", "),
+  ].filter((x): x is string => !!x);
   const tutorQuestion = introActive
     ? stepQuestions[chapter]?.[intro] && localizeStep(stepQuestions[chapter][intro], stepTonic)
     : advancedUnit?.question
@@ -1414,27 +1458,38 @@ export function Guided({
               </section>
             ) : (
               <section className="lesson-card" aria-label="Ejemplo musical">
-                {hasPhases && (
-                  <ol className="phase-stepper" aria-label="Etapas del estudio">
-                    {phases.map((p, i) => (
-                      <li key={p}>
-                        <button
-                          className={(phase === i ? "current" : "") + (i < phase ? " passed" : "")}
-                          aria-current={phase === i ? "step" : undefined}
-                          onClick={() => selectPhase(i)}
-                        >
-                          <span className="phase-num" aria-hidden="true">
-                            {i < phase ? "✓" : i + 1}
-                          </span>
-                          <span>{p}</span>
-                        </button>
-                      </li>
+                <div className="lesson-bar">
+                  <div className="focus-switch" role="group" aria-label="Vista de la lección">
+                    {focusViews.map(([id, label, help]) => (
+                      <button key={id} title={help} aria-pressed={focus === id} onClick={() => setFocus(id)}>
+                        {label}
+                      </button>
                     ))}
-                  </ol>
-                )}
+                  </div>
+                  {hasPhases && (
+                    <ol className="phase-stepper" aria-label="Etapas del estudio">
+                      {phases.map((p, i) => (
+                        <li key={p}>
+                          <button
+                            className={(phase === i ? "current" : "") + (i < phase ? " passed" : "")}
+                            aria-current={phase === i ? "step" : undefined}
+                            onClick={() => selectPhase(i)}
+                          >
+                            <span className="phase-num" aria-hidden="true">
+                              {i < phase ? "✓" : i + 1}
+                            </span>
+                            <span>{p}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </div>
                 <div className="example-head">
                   <div>
-                    <p className="eyebrow">{phase === 3 && hasPhases ? "Aplicación" : "Escucha y toca"}</p>
+                    {!practising && (
+                      <p className="eyebrow">{phase === 3 && hasPhases ? "Aplicación" : "Escucha y toca"}</p>
+                    )}
                     <h2>{practiceSource.title}</h2>
                     {result.material && (
                       <p className="meta">
@@ -1462,7 +1517,9 @@ export function Guided({
                       </p>
                     )}
                   </div>
-                  <button onClick={() => setFoundationOpen(true)}>Repasar fundamentos</button>
+                  {!practising && (
+                    <button onClick={() => setFoundationOpen(true)}>Repasar fundamentos</button>
+                  )}
                   {result.material?.fingering?.revoiced.length ? (
                     <p className="meta revoice-note" role="status">
                       Algunos acordes se tocan en otra disposición que la escrita para que quepan en la mano:{" "}
@@ -1481,7 +1538,24 @@ export function Guided({
                         "."}
                   </p>
                 )}
-                {texturesAvailable && (
+                {practising && (
+                  <div className="practice-brief">
+                    <div className="practice-task">
+                      <h3>Ahora tú</h3>
+                      {tutorTask}
+                    </div>
+                    {tutorExamples}
+                    {changes.length > 0 && (
+                      <p className="practice-changes" role="status">
+                        {changes.join(" · ")}{" "}
+                        <button className="link" onClick={() => setFocus("analysis")}>
+                          Cambiar en Analizar
+                        </button>
+                      </p>
+                    )}
+                  </div>
+                )}
+                {!practising && texturesAvailable && (
                   <TextureControls
                     texture={texture}
                     onTexture={(t) => {
@@ -1506,6 +1580,7 @@ export function Guided({
                     autoPlay={auto}
                     workshop={hasPhases && chapter !== "repertoire" && !songStage}
                     panelKey={"guided." + chapter}
+                    focus={focus}
                   />
                 ) : (
                   <FingeringProblem
@@ -1514,137 +1589,143 @@ export function Guided({
                     onFix={applyFix}
                   />
                 )}
-                {(chapter === "phrasing" || chapter === "development" || chapter === "solos") && (
-                  <RhythmDiagram example={practiceSource} />
-                )}
-                {chapter === "modes" && <ScaleComparison root={(source.root + delta) % 12} />}
-                {(chapter === "voice" ||
-                  chapter === "harmony" ||
-                  chapter === "timing" ||
-                  chapter === "cadences" ||
-                  chapter === "sevenths" ||
-                  effectivePlan !== "original") && (
-                  <ResolutionDiagram
-                    key={practiceSource.title + ":" + JSON.stringify(progEdits)}
-                    harmony={practiceSource.chords.map((h) => ({ ...h, root: (h.root + delta) % 12 }))}
-                  />
-                )}
-                <div className="change-example">
-                  <h3>Cambia el ejemplo</h3>
-                  <details className="progression-lab region-settings">
-                    <summary>
-                      Práctica contextual · {plan === "original" ? "Original" : plans[plan]?.label}
-                    </summary>
-                    <div className="controls">
-                      <label>
-                        Progresión{" "}
-                        <select
-                          value={plan}
-                          onChange={(e) => {
-                            setPlan(e.target.value);
-                            setSeed(0);
-                            if (
-                              resource === "designed" &&
-                              !cadenceStudies.some((s) => s.id === e.target.value)
-                            )
-                              setResource("motif");
-                          }}
-                        >
-                          <option value="original">Original de la unidad</option>
-                          <optgroup label="Cuatro progresiones de referencia">
-                            {cadenceStudies.map((p) => (
-                              <option key={p.id} value={p.id}>
-                                {p.label}
-                              </option>
-                            ))}
-                          </optgroup>
-                          <optgroup label="Otras progresiones">
-                            {Object.entries(plans)
-                              .filter(([k]) => !cadenceStudies.some((s) => s.id === k))
-                              .map(([k, p]) => (
-                                <option key={k} value={k}>
-                                  {p.label}
-                                </option>
-                              ))}
-                          </optgroup>
-                        </select>
-                      </label>
-                      {plan !== "original" && (
-                        <>
+                {!practising && (
+                  <>
+                    {(chapter === "phrasing" || chapter === "development" || chapter === "solos") && (
+                      <RhythmDiagram example={practiceSource} />
+                    )}
+                    {chapter === "modes" && <ScaleComparison root={(source.root + delta) % 12} />}
+                    {(chapter === "voice" ||
+                      chapter === "harmony" ||
+                      chapter === "timing" ||
+                      chapter === "cadences" ||
+                      chapter === "sevenths" ||
+                      effectivePlan !== "original") && (
+                      <ResolutionDiagram
+                        key={practiceSource.title + ":" + JSON.stringify(progEdits)}
+                        harmony={practiceSource.chords.map((h) => ({ ...h, root: (h.root + delta) % 12 }))}
+                      />
+                    )}
+                    <div className="change-example">
+                      <h3>Cambia el ejemplo</h3>
+                      <details className="progression-lab region-settings">
+                        <summary>
+                          Práctica contextual · {plan === "original" ? "Original" : plans[plan]?.label}
+                        </summary>
+                        <div className="controls">
                           <label>
-                            Recurso{" "}
+                            Progresión{" "}
                             <select
-                              value={resource}
-                              onChange={(e) => setResource(e.target.value as Resource)}
+                              value={plan}
+                              onChange={(e) => {
+                                setPlan(e.target.value);
+                                setSeed(0);
+                                if (
+                                  resource === "designed" &&
+                                  !cadenceStudies.some((s) => s.id === e.target.value)
+                                )
+                                  setResource("motif");
+                              }}
                             >
-                              {resources
-                                .filter((k) => k !== "designed" || cadenceStudies.some((s) => s.id === plan))
-                                .map((k) => (
-                                  <option key={k} value={k}>
-                                    {resourceLabels[k]}
+                              <option value="original">Original de la unidad</option>
+                              <optgroup label="Cuatro progresiones de referencia">
+                                {cadenceStudies.map((p) => (
+                                  <option key={p.id} value={p.id}>
+                                    {p.label}
                                   </option>
                                 ))}
-                            </select>
-                          </label>
-                          {resource === "designed" ? (
-                            <label>
-                              Interpretación{" "}
-                              <select value={seed % 3} onChange={(e) => setSeed(+e.target.value)}>
-                                {cadenceStudies
-                                  .find((s) => s.id === plan)
-                                  ?.variants.map((v, i) => (
-                                    <option key={i} value={i}>
-                                      {i + 1}. {v.title}
+                              </optgroup>
+                              <optgroup label="Otras progresiones">
+                                {Object.entries(plans)
+                                  .filter(([k]) => !cadenceStudies.some((s) => s.id === k))
+                                  .map(([k, p]) => (
+                                    <option key={k} value={k}>
+                                      {p.label}
                                     </option>
                                   ))}
-                              </select>
-                            </label>
-                          ) : (
-                            <button onClick={() => setSeed((s) => s + 1)}>Otra combinación</button>
+                              </optgroup>
+                            </select>
+                          </label>
+                          {plan !== "original" && (
+                            <>
+                              <label>
+                                Recurso{" "}
+                                <select
+                                  value={resource}
+                                  onChange={(e) => setResource(e.target.value as Resource)}
+                                >
+                                  {resources
+                                    .filter(
+                                      (k) => k !== "designed" || cadenceStudies.some((s) => s.id === plan),
+                                    )
+                                    .map((k) => (
+                                      <option key={k} value={k}>
+                                        {resourceLabels[k]}
+                                      </option>
+                                    ))}
+                                </select>
+                              </label>
+                              {resource === "designed" ? (
+                                <label>
+                                  Interpretación{" "}
+                                  <select value={seed % 3} onChange={(e) => setSeed(+e.target.value)}>
+                                    {cadenceStudies
+                                      .find((s) => s.id === plan)
+                                      ?.variants.map((v, i) => (
+                                        <option key={i} value={i}>
+                                          {i + 1}. {v.title}
+                                        </option>
+                                      ))}
+                                  </select>
+                                </label>
+                              ) : (
+                                <button onClick={() => setSeed((s) => s + 1)}>Otra combinación</button>
+                              )}
+                            </>
                           )}
-                        </>
+                        </div>
+                      </details>
+                      {progKey && plans[progKey] && (
+                        <ProgressionEditor
+                          key={progKey}
+                          original={plans[progKey].chords}
+                          edits={progEdits}
+                          keyRoot={(source.root + delta) % 12}
+                          designed={effectivePlan === "original" || resource === "designed"}
+                          onChange={(e) => setEdits((old) => ({ ...old, [progKey]: e }))}
+                        />
                       )}
+                      <details className="region-settings">
+                        <summary>Variantes del ejemplo original</summary>
+                        <div className="controls">
+                          {modes.map(([v, n]) => (
+                            <button
+                              key={v}
+                              className={mode === v ? "selected" : ""}
+                              aria-pressed={mode === v}
+                              onClick={() => {
+                                setVariation(v);
+                                setTexture("original");
+                                setMuted([]);
+                                setAuto(false);
+                              }}
+                            >
+                              {n}
+                            </button>
+                          ))}
+                          <button
+                            onClick={() => {
+                              setVariation("mixed");
+                              setSeed((s) => s + 1);
+                            }}
+                          >
+                            Generar combinación
+                          </button>
+                        </div>
+                      </details>
                     </div>
-                  </details>
-                  {progKey && plans[progKey] && (
-                    <ProgressionEditor
-                      key={progKey}
-                      original={plans[progKey].chords}
-                      edits={progEdits}
-                      keyRoot={(source.root + delta) % 12}
-                      designed={effectivePlan === "original" || resource === "designed"}
-                      onChange={(e) => setEdits((old) => ({ ...old, [progKey]: e }))}
-                    />
-                  )}
-                  <details className="region-settings">
-                    <summary>Variantes del ejemplo original</summary>
-                    <div className="controls">
-                      {modes.map(([v, n]) => (
-                        <button
-                          key={v}
-                          className={mode === v ? "selected" : ""}
-                          aria-pressed={mode === v}
-                          onClick={() => {
-                            setVariation(v);
-                            setTexture("original");
-                            setMuted([]);
-                            setAuto(false);
-                          }}
-                        >
-                          {n}
-                        </button>
-                      ))}
-                      <button
-                        onClick={() => {
-                          setVariation("mixed");
-                          setSeed((s) => s + 1);
-                        }}
-                      >
-                        Generar combinación
-                      </button>
-                    </div>
-                  </details>
-                </div>
+                  </>
+                )}
                 {result.material && (
                   <div className="controls secondary-actions">
                     <button onClick={() => onSave(result.material!)}>Guardar interpretación</button>
@@ -1660,49 +1741,51 @@ export function Guided({
           </>
         }
         right={
-          <Tutor
-            key={routeSignature}
-            eyebrow={
-              "Tutor" + (hasPhases ? " · " + phases[phase] : onIntroStep ? " · Paso " + (intro + 1) : "")
-            }
-            title={
-              introActive
-                ? (stepGuide?.objective ?? title)
-                : !hasPhases
-                  ? (stepGuide?.objective ?? "Escucha y observa")
-                  : phase === 3 && chapter === "cadences"
-                    ? "Aplica el recurso en el laboratorio"
-                    : phaseGuides[phase].title
-            }
-            seeing={tutorSeeing}
-            change={change}
-            onDismissChange={() => setChange(null)}
-            doNow={tutorDoNow}
-            question={tutorQuestion}
-            explanation={tutorExplanation}
-            revealFirst={!introActive && hasPhases && phase === 0}
-            suggestions={tutorSuggestions}
-            onSuggest={applySuggestion}
-            tried={[
-              ...new Set(
-                tried
-                  .map((id) =>
-                    id.startsWith("version:")
-                      ? "Versión " + (ex.variants[id.slice(8)]?.title ?? "")
-                      : id.startsWith("example:") && advancedUnit
-                        ? "Ejemplo " + (advancedUnit.examples[+id.slice(8)]?.title ?? "")
-                        : triedLabel(id, source.root),
-                  )
-                  .filter((x): x is string => !!x),
-              ),
-            ]}
-            examples={tutorExamples}
-            footer={
-              <p className="pilot-note">
-                El registro indica práctica declarada, no evaluación de tu ejecución.
-              </p>
-            }
-          />
+          practising ? undefined : (
+            <Tutor
+              key={routeSignature}
+              eyebrow={
+                "Tutor" + (hasPhases ? " · " + phases[phase] : onIntroStep ? " · Paso " + (intro + 1) : "")
+              }
+              title={
+                introActive
+                  ? (stepGuide?.objective ?? title)
+                  : !hasPhases
+                    ? (stepGuide?.objective ?? "Escucha y observa")
+                    : phase === 3 && chapter === "cadences"
+                      ? "Aplica el recurso en el laboratorio"
+                      : phaseGuides[phase].title
+              }
+              seeing={tutorSeeing}
+              change={change}
+              onDismissChange={() => setChange(null)}
+              doNow={tutorDoNow}
+              question={tutorQuestion}
+              explanation={tutorExplanation}
+              revealFirst={!introActive && hasPhases && phase === 0}
+              suggestions={tutorSuggestions}
+              onSuggest={applySuggestion}
+              tried={[
+                ...new Set(
+                  tried
+                    .map((id) =>
+                      id.startsWith("version:")
+                        ? "Versión " + (ex.variants[id.slice(8)]?.title ?? "")
+                        : id.startsWith("example:") && advancedUnit
+                          ? "Ejemplo " + (advancedUnit.examples[+id.slice(8)]?.title ?? "")
+                          : triedLabel(id, source.root),
+                    )
+                    .filter((x): x is string => !!x),
+                ),
+              ]}
+              examples={tutorExamples}
+              footer={
+                <p className="pilot-note">
+                  El registro indica práctica declarada, no evaluación de tu ejecución.
+                </p>
+              }
+            />
+          )
         }
       />
     </div>

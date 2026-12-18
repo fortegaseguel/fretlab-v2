@@ -34,6 +34,7 @@ function roleLayers(active: Material["score"]["events"], roles: ReturnType<typeo
   }
   return layers;
 }
+export type LessonFocus = "practice" | "analysis";
 export function Instrument({
   material,
   compact = false,
@@ -42,6 +43,7 @@ export function Instrument({
   improvising = false,
   workshop = false,
   panelKey,
+  focus,
 }: {
   material: Material;
   compact?: boolean;
@@ -50,6 +52,8 @@ export function Instrument({
   improvising?: boolean;
   workshop?: boolean;
   panelKey?: string;
+  /** Lessons show playing tools or analysis tools. Without it, everything is visible. */
+  focus?: LessonFocus;
 }) {
   const { score, tuning, root, min, max } = material;
   const [bpm, setBpm] = usePreference(
@@ -62,14 +66,19 @@ export function Instrument({
     [last, setLast] = useState(Math.max(1, scoreMeasures(score).length)),
     [muted, setMuted] = useState(false),
     [backing, setBacking] = useState(demonstrate),
-    [chordTones, setChordTones] = useState(false),
+    [wantsChordTones, setChordTones] = useState(false),
     [click, setClick] = useState(() => localStorage.getItem("fretlab.click") === "true"),
     [mix, setMix] = usePreference("mix." + material.source, defaultMix),
     [tone, setTone] = usePreference<Tone>("tone." + material.source, "clean"),
     [countIn, setCountIn] = usePreference("countIn." + material.source, 0),
     [forecast, setForecast] = usePreference("forecast", 3),
     [chosenStyle, setStyle] = usePreference<StyleId | "plain" | "auto">("feel." + material.source, "auto"),
-    [showRoles, setShowRoles] = usePreference("roles", true);
+    [wantsRoles, setShowRoles] = usePreference("roles", true);
+  const playing = focus !== "analysis",
+    analysing = focus !== "practice";
+  // The neck keeps one message while practising: where to play now and next.
+  const chordTones = analysing && wantsChordTones,
+    showRoles = analysing && wantsRoles;
   const style = chosenStyle === "auto" ? (material.style ?? "plain") : chosenStyle;
   const measures = useMemo(() => scoreMeasures(score), [score]);
   const bars = Math.max(1, measures.length);
@@ -293,8 +302,18 @@ export function Instrument({
       </div>
     </div>
   );
+  const links = playing && workshop && bars === 4 && (
+    <PassageLab
+      events={score.events}
+      measures={measures}
+      harmony={harmony}
+      root={root}
+      respond={respond}
+      practice={practice}
+    />
+  );
   return (
-    <div className="instrument-workspace" ref={workspace}>
+    <div className="instrument-workspace" data-focus={focus} ref={workspace}>
       <FloatingTransport label="Reproductor" playing={t.playing} onToggle={t.playing ? t.pause : t.play}>
         {(mode) => (
           <div className="transportbar" data-mode={mode}>
@@ -466,7 +485,7 @@ export function Instrument({
               B · Interpretado
             </button>
           </div>
-          {expressive && (
+          {analysing && expressive && (
             <details>
               <summary>
                 {reading.choices.length
@@ -501,35 +520,32 @@ export function Instrument({
         <small>
           COMPÁS {current + 1} / {bars}
         </small>
-        <label>
-          <input type="checkbox" checked={chordTones} onChange={(e) => setChordTones(e.target.checked)} />{" "}
-          Notas del acorde
-        </label>
-        <label>
-          <input type="checkbox" checked={showRoles} onChange={(e) => setShowRoles(e.target.checked)} />{" "}
-          Funciones de las notas
-        </label>
-        <label>
-          Anticipar{" "}
-          <select value={forecast} onChange={(e) => setForecast(+e.target.value)}>
-            {[0, 1, 2, 3, 4, 6].map((n) => (
-              <option key={n} value={n}>
-                {n === 0 ? "Ocultar" : n === 1 ? "1 ataque" : n + " ataques"}
-              </option>
-            ))}
-          </select>
-        </label>
+        {analysing && (
+          <>
+            <label>
+              <input type="checkbox" checked={chordTones} onChange={(e) => setChordTones(e.target.checked)} />{" "}
+              Notas del acorde
+            </label>
+            <label>
+              <input type="checkbox" checked={showRoles} onChange={(e) => setShowRoles(e.target.checked)} />{" "}
+              Funciones de las notas
+            </label>
+          </>
+        )}
+        {playing && (
+          <label>
+            Anticipar{" "}
+            <select value={forecast} onChange={(e) => setForecast(+e.target.value)}>
+              {[0, 1, 2, 3, 4, 6].map((n) => (
+                <option key={n} value={n}>
+                  {n === 0 ? "Ocultar" : n === 1 ? "1 ataque" : n + " ataques"}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
-      {workshop && bars === 4 && (
-        <PassageLab
-          events={score.events}
-          measures={measures}
-          harmony={harmony}
-          root={root}
-          respond={respond}
-          practice={practice}
-        />
-      )}
+      {focus !== "practice" && links}
       {respond && (
         <div className="controls">
           <strong role="status">{current < 2 ? "Escucha la llamada" : "Tu turno · responde"}</strong>
@@ -613,14 +629,18 @@ export function Instrument({
           />
         }
       />
-      <TheoryDesk
-        events={score.events}
-        measures={measures}
-        harmony={harmony}
-        root={root}
-        current={chord}
-        onAudition={t.audition}
-      />
+      {focus === "practice" && links}
+      {analysing && (
+        <TheoryDesk
+          startOpen={focus === "analysis"}
+          events={score.events}
+          measures={measures}
+          harmony={harmony}
+          root={root}
+          current={chord}
+          onAudition={t.audition}
+        />
+      )}
     </div>
   );
 }
