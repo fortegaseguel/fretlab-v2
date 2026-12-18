@@ -1,22 +1,20 @@
 export const PPQ = 480;
-export type TrackId =
-  'lead' | 'bass' | 'harmony' | 'drums' | 'click' | 'preview';
+export type TrackId = "lead" | "bass" | "harmony" | "drums" | "click" | "preview";
 export type Articulation =
-  | 'normal'
-  | 'legato'
-  | 'staccato'
-  | 'hammer-on'
-  | 'pull-off'
-  | 'slide-up'
-  | 'slide-down'
-  | 'bend'
-  | 'bend-release'
-  | 'vibrato'
-  | 'palm-mute'
-  | 'ghost'
-  | 'tie';
-export type InstrumentId =
-  'clean' | 'jazz' | 'overdrive' | 'acoustic' | 'bass' | 'piano' | 'drums';
+  | "normal"
+  | "legato"
+  | "staccato"
+  | "hammer-on"
+  | "pull-off"
+  | "slide-up"
+  | "slide-down"
+  | "bend"
+  | "bend-release"
+  | "vibrato"
+  | "palm-mute"
+  | "ghost"
+  | "tie";
+export type InstrumentId = "clean" | "jazz" | "overdrive" | "acoustic" | "bass" | "piano" | "drums";
 export interface MusicalEvent {
   id: string;
   startTick: number;
@@ -56,9 +54,5 @@ export interface Clock {
   now(): number;
 }
 export interface AudioSink {
-  schedule(
-    event: MusicalEvent,
-    atSeconds: number,
-    durationSeconds: number,
-  ): () => void;
+  schedule(event: MusicalEvent, atSeconds: number, durationSeconds: number): () => void;
 }

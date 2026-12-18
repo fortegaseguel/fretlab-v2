@@ -1,13 +1,7 @@
-import {
-  createContext,
-  useContext,
-  memo,
-  useState,
-  type CSSProperties,
-} from 'react';
-import { intervalLabel } from './pitch';
-import { note, pc } from './pitch';
-import type { MusicalEvent } from './model';
+import { createContext, useContext, memo, useState, type CSSProperties } from "react";
+import { intervalLabel } from "./pitch";
+import { note, pc } from "./pitch";
+import type { MusicalEvent } from "./model";
 export const FretboardDisplay = createContext(false);
 interface Props {
   onlyMarked?: boolean;
@@ -62,31 +56,41 @@ export const Fretboard = memo(function Fretboard({
   const [focus, setFocus] = useState<{ string: number; fret: number }>();
   const defaultString = strings?.at(-1) ?? tuning.length - 1;
   const focusString =
-    focus &&
-    (!strings || strings.includes(focus.string)) &&
-    focus.string < tuning.length
+    focus && (!strings || strings.includes(focus.string)) && focus.string < tuning.length
       ? focus.string
       : defaultString;
   const focusFret = Math.max(start, Math.min(end, focus?.fret ?? start));
-  const future = (upcoming ?? []).flat().filter(e => e.fret !== undefined && e.string !== undefined && e.fret >= start && e.fret <= end && (!strings || strings.includes(e.string)));
-  const zone = future.length ? {minFret:Math.min(...future.map(e=>e.fret!)),maxFret:Math.max(...future.map(e=>e.fret!)),minString:Math.min(...future.map(e=>e.string!)),maxString:Math.max(...future.map(e=>e.string!))} : undefined;
+  const future = (upcoming ?? [])
+    .flat()
+    .filter(
+      (e) =>
+        e.fret !== undefined &&
+        e.string !== undefined &&
+        e.fret >= start &&
+        e.fret <= end &&
+        (!strings || strings.includes(e.string)),
+    );
+  const zone = future.length
+    ? {
+        minFret: Math.min(...future.map((e) => e.fret!)),
+        maxFret: Math.max(...future.map((e) => e.fret!)),
+        minString: Math.min(...future.map((e) => e.string!)),
+        maxString: Math.max(...future.map((e) => e.string!)),
+      }
+    : undefined;
   const open = start === 0;
   const firstFret = open ? 1 : start;
   const fretCount = end - firstFret + 1;
-  const frets = fretCount
-    ? ` repeat(${fretCount},minmax(var(--fret-min, 20px),1fr))`
-    : '';
+  const frets = fretCount ? ` repeat(${fretCount},minmax(var(--fret-min, 20px),1fr))` : "";
   return (
     <div className="fretboard-scroll">
-      {strings?.length === 0 && (
-        <p role="status">Activa una cuerda para explorar el mástil.</p>
-      )}
+      {strings?.length === 0 && <p role="status">Activa una cuerda para explorar el mástil.</p>}
       <div
-        className={onlyMarked ? 'fretboard only-marked' : 'fretboard'}
+        className={onlyMarked ? "fretboard only-marked" : "fretboard"}
         style={
           {
-            '--fret-count': end - start + 1,
-            gridTemplateColumns: `${open ? '32px 0' : '26px'}${frets}`,
+            "--fret-count": end - start + 1,
+            gridTemplateColumns: `${open ? "32px 0" : "26px"}${frets}`,
           } as CSSProperties
         }
         role="group"
@@ -116,11 +120,7 @@ export const Fretboard = memo(function Fretboard({
           const enabled = !strings || strings.includes(string);
           const currentStrings = strings ?? tuning.map((_, index) => index);
           return (
-            <div
-              className="string-row"
-              data-string-active={enabled}
-              key={string}
-            >
+            <div className="string-row" data-string-active={enabled} key={string}>
               {onStringsChange ? (
                 <button
                   type="button"
@@ -146,53 +146,36 @@ export const Fretboard = memo(function Fretboard({
                   pitch = pc(midi),
                   playing =
                     enabled &&
-                    active.some(
-                      (e) =>
-                        e.track === 'lead' &&
-                        e.string === string &&
-                        e.fret === fret,
-                    ),
-                  futurePosition = enabled && future.some(e=>e.string===string&&e.fret===fret),
-                  futureRegion = enabled && !!zone && fret>=zone.minFret && fret<=zone.maxFret && string>=zone.minString && string<=zone.maxString,
-                  pending =
+                    active.some((e) => e.track === "lead" && e.string === string && e.fret === fret),
+                  futurePosition = enabled && future.some((e) => e.string === string && e.fret === fret),
+                  futureRegion =
                     enabled &&
-                    expected?.some(
-                      (e) => e.string === string && e.fret === fret,
-                    ),
+                    !!zone &&
+                    fret >= zone.minFret &&
+                    fret <= zone.maxFret &&
+                    string >= zone.minString &&
+                    string <= zone.maxString,
+                  pending = enabled && expected?.some((e) => e.string === string && e.fret === fret),
                   visible =
                     enabled &&
                     notes.has(pitch) &&
-                    (!positions ||
-                      positions.some(
-                        (p) => p.string === string && p.fret === fret,
-                      )),
+                    (!positions || positions.some((p) => p.string === string && p.fret === fret)),
                   shared =
                     visible &&
-                    sharedPositions?.some(
-                      (position) =>
-                        position.string === string && position.fret === fret,
-                    ),
+                    sharedPositions?.some((position) => position.string === string && position.fret === fret),
                   layer = enabled ? layers?.get(pitch) : undefined,
-                  bass =
-                    enabled &&
-                    bassPosition?.string === string &&
-                    bassPosition.fret === fret,
+                  bass = enabled && bassPosition?.string === string && bassPosition.fret === fret,
                   chosen =
                     enabled &&
-                    chosenPositions?.some(
-                      (position) =>
-                        position.string === string && position.fret === fret,
-                    );
+                    chosenPositions?.some((position) => position.string === string && position.fret === fret);
                 return (
                   <button
                     key={fret}
-                    className={`fret-cell ${fret === 0 ? 'open-string' : ''} ${pending ? 'expected-note' : ''} ${futureRegion ? 'future-region' : ''} ${futurePosition ? 'future-position' : ''} ${visible ? 'in-scale' : ''} ${chosen || (showFingering && visible) ? 'chosen-fingering' : ''} ${pitch === root ? 'tonic' : ''} ${playing ? 'playing' : ''} ${bass ? 'bass-fingering' : ''} ${enabled && target === pitch ? 'target' : ''} ${layer?.className ?? ''}`}
+                    className={`fret-cell ${fret === 0 ? "open-string" : ""} ${pending ? "expected-note" : ""} ${futureRegion ? "future-region" : ""} ${futurePosition ? "future-position" : ""} ${visible ? "in-scale" : ""} ${chosen || (showFingering && visible) ? "chosen-fingering" : ""} ${pitch === root ? "tonic" : ""} ${playing ? "playing" : ""} ${bass ? "bass-fingering" : ""} ${enabled && target === pitch ? "target" : ""} ${layer?.className ?? ""}`}
                     disabled={!enabled}
                     title={`${names.get(pitch) ?? note(midi)} · cuerda ${row + 1}, traste ${fret}`}
-                    aria-label={`${names.get(pitch) ?? note(midi)}, cuerda ${row + 1}, traste ${fret}${shared ? ', posición compartida' : ''}${chosen ? ', digitación elegida' : ''}${bass ? ', bajo' : ''}${visible ? ', grado ' + intervalLabel(pc(pitch - root)) : ''}${visible && layer ? ', ' + layer.label : ''}${enabled && target === pitch ? ', objetivo' : ''}${playing ? ', sonando' : ''}${pending ? ', nota de práctica' : ''}${futurePosition ? ', posición próxima' : futureRegion ? ', región próxima' : ''}`}
-                    tabIndex={
-                      focusString === string && focusFret === fret ? 0 : -1
-                    }
+                    aria-label={`${names.get(pitch) ?? note(midi)}, cuerda ${row + 1}, traste ${fret}${shared ? ", posición compartida" : ""}${chosen ? ", digitación elegida" : ""}${bass ? ", bajo" : ""}${visible ? ", grado " + intervalLabel(pc(pitch - root)) : ""}${visible && layer ? ", " + layer.label : ""}${enabled && target === pitch ? ", objetivo" : ""}${playing ? ", sonando" : ""}${pending ? ", nota de práctica" : ""}${futurePosition ? ", posición próxima" : futureRegion ? ", región próxima" : ""}`}
+                    tabIndex={focusString === string && focusFret === fret ? 0 : -1}
                     data-position={`${string}:${fret}`}
                     onFocus={() => setFocus({ string, fret })}
                     onKeyDown={(event) => {
@@ -216,26 +199,20 @@ export const Fretboard = memo(function Fretboard({
                         nextString += step[0];
                       const nextFret = fret + step[1];
                       event.currentTarget
-                        .closest('.fretboard')
-                        ?.querySelector<HTMLButtonElement>(
-                          `[data-position="${nextString}:${nextFret}"]`,
-                        )
+                        .closest(".fretboard")
+                        ?.querySelector<HTMLButtonElement>(`[data-position="${nextString}:${nextFret}"]`)
                         ?.focus();
                     }}
                     onClick={() => onNote(midi, string, fret)}
                   >
                     <span>
-                      {visible ||
-                      chosen ||
-                      playing ||
-                      pending ||
-                      (enabled && target === pitch)
+                      {visible || chosen || playing || pending || (enabled && target === pitch)
                         ? intervals
                           ? intervalLabel(pc(pitch - root))
                           : (names.get(pitch) ?? note(midi))
                         : onlyMarked
                           ? null
-                          : '·'}
+                          : "·"}
                       {shared && (
                         <small className="note-layer" aria-hidden="true">
                           ∩

@@ -1,29 +1,369 @@
-import original from "./original-studies.json";import {fingerPhrase,voicings,harmony,type FingeringOptions,type Position} from "./music";import {type Material,tuning} from "./session";import {type HarmonySpan,formulas} from "./harmonic-map";import type {MusicalEvent} from "./components/model";
-export type Attack={notes:number[];beat:number;duration:number};
-export type Example={title:string;intention:string;attacks:Attack[];chords:HarmonySpan[];meter:number;root:number;beats:number};
-const pc=(n:number)=>(n%12+12)%12;
-const quality:Record<string,HarmonySpan["quality"]>={"":"major",m:"minor","7":"7",m7:"m7",maj7:"maj7","7alt":"7alt","7♭9":"7b9","m(maj7)":"mMaj7",m6:"m6","m7♭5":"m7b5"};
-type Chord={offset:number;kind:string;function?:string};
-type Variant={title:string;intention:string;phrase:number[][]};
-type OriginalExample={id:string;title:string;explanation:string;caution?:string;chords:Chord[];variants:Record<string,Variant>;variantChords?:Record<string,Chord[]>;comboDurations?:number[]};
-export const originalLevels=original as unknown as {id:string;title:string;home:number;objective:string;intro:string;summary:string;examples:OriginalExample[]}[];
-function spans(chords:Chord[],root:number,beats:number,meter=4,durations?:number[]):HarmonySpan[]{let start=0;return chords.map((c,i)=>{const end=i===chords.length-1?beats*480:Math.min(beats*480,start+(durations?.[i]??meter)*480);const result:HarmonySpan={start,end,root:pc(root+c.offset),quality:quality[c.kind]??"major",origin:"pedagogical"};start=end;return result}).filter(h=>h.end>h.start)}
-export function originalExample(level:typeof originalLevels[number],ex:OriginalExample,key:string):Example{const v=ex.variants[key];const attacks=v.phrase.map(([n,beat,duration])=>({notes:[48+level.home+n],beat,duration}));const beats=Math.max(...attacks.map(a=>a.beat+a.duration));return {title:ex.title+" · "+v.title,intention:v.intention,attacks,chords:spans(ex.variantChords?.[key]??ex.chords,level.home,beats,4,ex.comboDurations),meter:4,root:level.home,beats}}
-type Tune={title:string;meter:number;notes:number[];durations:number[];chords:Chord[];root:number;pickup?:number};
-const C={offset:0,kind:""},F={offset:5,kind:""},G={offset:7,kind:"7"};
-export const tunes:Tune[]=[
-{title:"Greensleeves · tradicional (fragmento)",meter:3,notes:[57,60,62,64,65,64,62,59,55,57,59,60,57,57],durations:[1,2,1,2,1,2,1,2,1,2,1,2,1,3],chords:[{offset:0,kind:"m"},{offset:3,kind:""},{offset:10,kind:""},{offset:7,kind:"7"},{offset:0,kind:"m"},{offset:7,kind:"7"},{offset:0,kind:"m"}],root:9,pickup:1},
-{title:"When the Saints Go Marching In · tradicional (tema)",meter:4,notes:[60,64,65,67,60,64,65,67,60,64,65,67,64,60,64,62,64,64,62,60,60,64,67,67,65,64,65,67,64,60,62,60],durations:[1,1,1,5,1,1,1,5,1,1,1,3,2,1,1,4,1,1,1,5,1,1,1,1,1,1,1,3,1,1,1,4],chords:[C,C,C,C,C,G,G,C,C,F,C,G,C],root:0},
-{title:"Auld Lang Syne · tradicional (fragmento)",meter:4,notes:[55,60,60,60,64,62,60,62,64,60,60,64,67,69,69,67,64,64,60,62,60],durations:[1,1.5,.5,1,1,1.5,.5,1,1,1.5,.5,1,1,3,1,1.5,.5,1,1,1,3],chords:[C,C,G,C,F,C,G,C],root:0,pickup:1},
+import original from "./original-studies.json";
+import { fingerPhrase, voicings, harmony, type FingeringOptions, type Position } from "./music";
+import { type Material, tuning } from "./session";
+import { type HarmonySpan, formulas } from "./harmonic-map";
+import type { MusicalEvent } from "./components/model";
+export type Attack = { notes: number[]; beat: number; duration: number };
+export type Example = {
+  title: string;
+  intention: string;
+  attacks: Attack[];
+  chords: HarmonySpan[];
+  meter: number;
+  root: number;
+  beats: number;
+};
+const pc = (n: number) => ((n % 12) + 12) % 12;
+const quality: Record<string, HarmonySpan["quality"]> = {
+  "": "major",
+  m: "minor",
+  "7": "7",
+  m7: "m7",
+  maj7: "maj7",
+  "7alt": "7alt",
+  "7♭9": "7b9",
+  "m(maj7)": "mMaj7",
+  m6: "m6",
+  "m7♭5": "m7b5",
+};
+type Chord = { offset: number; kind: string; function?: string };
+type Variant = { title: string; intention: string; phrase: number[][] };
+type OriginalExample = {
+  id: string;
+  title: string;
+  explanation: string;
+  caution?: string;
+  chords: Chord[];
+  variants: Record<string, Variant>;
+  variantChords?: Record<string, Chord[]>;
+  comboDurations?: number[];
+};
+export const originalLevels = original as unknown as {
+  id: string;
+  title: string;
+  home: number;
+  objective: string;
+  intro: string;
+  summary: string;
+  examples: OriginalExample[];
+}[];
+function spans(chords: Chord[], root: number, beats: number, meter = 4, durations?: number[]): HarmonySpan[] {
+  let start = 0;
+  return chords
+    .map((c, i) => {
+      const end =
+        i === chords.length - 1
+          ? beats * 480
+          : Math.min(beats * 480, start + (durations?.[i] ?? meter) * 480);
+      const result: HarmonySpan = {
+        start,
+        end,
+        root: pc(root + c.offset),
+        quality: quality[c.kind] ?? "major",
+        origin: "pedagogical",
+      };
+      start = end;
+      return result;
+    })
+    .filter((h) => h.end > h.start);
+}
+export function originalExample(
+  level: (typeof originalLevels)[number],
+  ex: OriginalExample,
+  key: string,
+): Example {
+  const v = ex.variants[key];
+  const attacks = v.phrase.map(([n, beat, duration]) => ({ notes: [48 + level.home + n], beat, duration }));
+  const beats = Math.max(...attacks.map((a) => a.beat + a.duration));
+  return {
+    title: ex.title + " · " + v.title,
+    intention: v.intention,
+    attacks,
+    chords: spans(ex.variantChords?.[key] ?? ex.chords, level.home, beats, 4, ex.comboDurations),
+    meter: 4,
+    root: level.home,
+    beats,
+  };
+}
+type Tune = {
+  title: string;
+  meter: number;
+  notes: number[];
+  durations: number[];
+  chords: Chord[];
+  root: number;
+  pickup?: number;
+};
+const C = { offset: 0, kind: "" },
+  F = { offset: 5, kind: "" },
+  G = { offset: 7, kind: "7" };
+export const tunes: Tune[] = [
+  {
+    title: "Greensleeves · tradicional (fragmento)",
+    meter: 3,
+    notes: [57, 60, 62, 64, 65, 64, 62, 59, 55, 57, 59, 60, 57, 57],
+    durations: [1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3],
+    chords: [
+      { offset: 0, kind: "m" },
+      { offset: 3, kind: "" },
+      { offset: 10, kind: "" },
+      { offset: 7, kind: "7" },
+      { offset: 0, kind: "m" },
+      { offset: 7, kind: "7" },
+      { offset: 0, kind: "m" },
+    ],
+    root: 9,
+    pickup: 1,
+  },
+  {
+    title: "When the Saints Go Marching In · tradicional (tema)",
+    meter: 4,
+    notes: [
+      60, 64, 65, 67, 60, 64, 65, 67, 60, 64, 65, 67, 64, 60, 64, 62, 64, 64, 62, 60, 60, 64, 67, 67, 65, 64,
+      65, 67, 64, 60, 62, 60,
+    ],
+    durations: [
+      1, 1, 1, 5, 1, 1, 1, 5, 1, 1, 1, 3, 2, 1, 1, 4, 1, 1, 1, 5, 1, 1, 1, 1, 1, 1, 1, 3, 1, 1, 1, 4,
+    ],
+    chords: [C, C, C, C, C, G, G, C, C, F, C, G, C],
+    root: 0,
+  },
+  {
+    title: "Auld Lang Syne · tradicional (fragmento)",
+    meter: 4,
+    notes: [55, 60, 60, 60, 64, 62, 60, 62, 64, 60, 60, 64, 67, 69, 69, 67, 64, 64, 60, 62, 60],
+    durations: [1, 1.5, 0.5, 1, 1, 1.5, 0.5, 1, 1, 1.5, 0.5, 1, 1, 3, 1, 1.5, 0.5, 1, 1, 1, 3],
+    chords: [C, C, G, C, F, C, G, C],
+    root: 0,
+    pickup: 1,
+  },
 
-{title:"Amazing Grace · New Britain (fragmento tradicional)",meter:3,notes:[55,60,64,60,64,62,60,57,55,55,60,64,60,64,62,67],durations:[1,2,0.5,0.5,2,1,2,1,2,1,2,0.5,0.5,2,1,3],chords:[C,C,F,C,C,G,C,C],root:0,pickup:1},
-{title:"Himno a la alegría · Beethoven (tema)",meter:4,notes:[64,64,65,67,67,65,64,62,60,60,62,64,64,62,62,64,64,65,67,67,65,64,62,60,60,62,64,62,60,60],durations:[1,1,1,1,1,1,1,1,1,1,1,1,1.5,.5,2,1,1,1,1,1,1,1,1,1,1,1,1,1.5,.5,2],chords:[C,G,C,G,C,G,C,C],root:0},
-{title:"Frère Jacques · tradicional",meter:4,notes:[60,62,64,60,60,62,64,60,64,65,67,64,65,67,67,69,67,65,64,60,67,69,67,65,64,60,60,55,60,60,55,60],durations:[1,1,1,1,1,1,1,1,1,1,2,1,1,2,.5,.5,.5,.5,1,1,.5,.5,.5,.5,1,1,1,1,2,1,1,2],chords:[C,C,C,C,F,F,G,C],root:0},
-{title:"Estrellita · tradicional (primera sección)",meter:4,notes:[60,60,67,67,69,69,67,65,65,64,64,62,62,60],durations:[1,1,1,1,1,1,2,1,1,1,1,1,1,2],chords:[C,F,F,G],root:0},
-{title:"Jingle Bells · James Lord Pierpont (estribillo)",meter:4,notes:[64,64,64,64,64,64,64,67,60,62,64,65,65,65,65,65,64,64,64,64,62,62,64,62,67],durations:[1,1,2,1,1,2,1,1,1,1,4,1,1,1,1,1,1,1,1,.5,.5,1,1,2,2],chords:[C,C,C,C,F,C,G,G],root:0}
+  {
+    title: "Amazing Grace · New Britain (fragmento tradicional)",
+    meter: 3,
+    notes: [55, 60, 64, 60, 64, 62, 60, 57, 55, 55, 60, 64, 60, 64, 62, 67],
+    durations: [1, 2, 0.5, 0.5, 2, 1, 2, 1, 2, 1, 2, 0.5, 0.5, 2, 1, 3],
+    chords: [C, C, F, C, C, G, C, C],
+    root: 0,
+    pickup: 1,
+  },
+  {
+    title: "Himno a la alegría · Beethoven (tema)",
+    meter: 4,
+    notes: [
+      64, 64, 65, 67, 67, 65, 64, 62, 60, 60, 62, 64, 64, 62, 62, 64, 64, 65, 67, 67, 65, 64, 62, 60, 60, 62,
+      64, 62, 60, 60,
+    ],
+    durations: [
+      1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5, 0.5, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5, 0.5, 2,
+    ],
+    chords: [C, G, C, G, C, G, C, C],
+    root: 0,
+  },
+  {
+    title: "Frère Jacques · tradicional",
+    meter: 4,
+    notes: [
+      60, 62, 64, 60, 60, 62, 64, 60, 64, 65, 67, 64, 65, 67, 67, 69, 67, 65, 64, 60, 67, 69, 67, 65, 64, 60,
+      60, 55, 60, 60, 55, 60,
+    ],
+    durations: [
+      1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2, 0.5, 0.5, 0.5, 0.5, 1, 1, 0.5, 0.5, 0.5, 0.5, 1, 1, 1, 1, 2,
+      1, 1, 2,
+    ],
+    chords: [C, C, C, C, F, F, G, C],
+    root: 0,
+  },
+  {
+    title: "Estrellita · tradicional (primera sección)",
+    meter: 4,
+    notes: [60, 60, 67, 67, 69, 69, 67, 65, 65, 64, 64, 62, 62, 60],
+    durations: [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 2],
+    chords: [C, F, F, G],
+    root: 0,
+  },
+  {
+    title: "Jingle Bells · James Lord Pierpont (estribillo)",
+    meter: 4,
+    notes: [
+      64, 64, 64, 64, 64, 64, 64, 67, 60, 62, 64, 65, 65, 65, 65, 65, 64, 64, 64, 64, 62, 62, 64, 62, 67,
+    ],
+    durations: [1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 4, 1, 1, 1, 1, 1, 1, 1, 1, 0.5, 0.5, 1, 1, 2, 2],
+    chords: [C, C, C, C, F, C, G, G],
+    root: 0,
+  },
 ];
-export function tuneExample(t:Tune):Example{let beat=t.pickup? t.meter-t.pickup:0;const attacks=t.notes.map((n,i)=>{const a={notes:[n],beat,duration:t.durations[i]};beat+=a.duration;return a});return {title:t.title,intention:"Conserva la melodía reconocible y compara cómo cambia al añadir voces de apoyo. Armonía didáctica, no transcripción de un arreglo comercial.",attacks,chords:spans(t.chords,t.root,beat,t.meter),meter:t.meter,root:t.root,beats:beat}}
-export function applyVariant(e:Example,mode:string,seed=0):Example{const scale=[0,2,4,5,7,9,11];let random=seed>>>0;const next=()=>{random=(Math.imul(random,1664525)+1013904223)>>>0;return random/4294967296};const attacks=e.attacks.map((a,i)=>{const n=a.notes[0];const chord=e.chords.find(h=>h.start<=a.beat*480&&h.end>a.beat*480);const pcs=chord?formulas[chord.quality].map(x=>pc(x+chord.root)):[];const support=(d:number)=>{try{return harmony(n-e.root,9-d)+e.root-12}catch{return n-3}};let notes=a.notes;if(mode==="thirds")notes=[n,support(3)];if(mode==="sixths")notes=[n,support(6)];if(mode==="mixed")notes=[n,support([3,4,6][Math.floor(next()*3)])];if(mode==="chord"){const lower=Array.from({length:12},(_,j)=>n-j-1).filter(x=>pcs.includes(pc(x)));if(lower.length&&i%2===0)notes=[n,lower[0],lower.find(x=>pc(x)!==pc(lower[0])&&pc(x)!==pc(n))??lower[1]].filter((x,j,all)=>x!==undefined&&all.indexOf(x)===j);else notes=[n]};if(mode==="targets"&&chord&&i%2===0){const possible=Array.from({length:7},(_,j)=>n+j-3).filter(x=>pcs.includes(pc(x)));if(possible.length)notes=[possible.sort((a,b)=>Math.abs(a-n)-Math.abs(b-n))[0]]}return {...a,notes}});return {...e,title:e.title+" · "+mode,attacks}}
-export function extendExample(e:Example,bars=4):Example{const minimum=e.meter*bars;if(e.beats>=minimum)return e;const cycle=Math.max(e.meter,Math.ceil(e.beats/e.meter)*e.meter);const count=Math.ceil(minimum/cycle);return {...e,beats:cycle*count,attacks:Array.from({length:count},(_,i)=>e.attacks.map(a=>({...a,beat:a.beat+i*cycle}))).flat(),chords:Array.from({length:count},(_,i)=>e.chords.map((h,j)=>({...h,start:h.start+i*cycle*480,end:(j===e.chords.length-1?cycle*480:h.end)+i*cycle*480}))).flat()}}
-export function nearestRegion(notes:number[][],min:number,max:number,policy:FingeringOptions,register:number|"auto"="auto"):{min:number;max:number;octave:number;path:Position[][]}|null{const ranges:{min:number;max:number;cost:number;octave:number}[]=[];for(const octave of register==="auto"?[0,-12,12,-24,24]:[register])for(let a=0;a<=24;a++)for(let b=a;b<=24;b++){const width=b-a;const cost=Math.abs(a-min)+Math.abs(b-max)+Math.max(0,width-(max-min))*.5+Math.abs(octave)/12*.25;ranges.push({min:a,max:b,cost,octave})}ranges.sort((a,b)=>a.cost-b.cost);const unique=[...new Map(notes.map(n=>[n.join(","),n])).values()];const cache=new Map<string,boolean>();for(const r of ranges){const valid=unique.every(ns=>{const key=ns.join(",")+":"+r.min+":"+r.max+":"+r.octave;if(!cache.has(key))cache.set(key,voicings(ns.map(n=>n+r.octave),r.min,r.max,policy).length>0);return cache.get(key)});if(!valid)continue;const path=fingerPhrase(notes.map(ns=>ns.map(n=>n+r.octave)),r.min,r.max,policy);if(path.length===notes.length)return {...r,path}}return null}
-export function realize(e:Example,min:number,max:number,policy:FingeringOptions={},delta=0,register:number|"auto"="auto"):Material{e=extendExample(e);const notes=e.attacks.map(a=>a.notes.map(n=>n+delta));const solution=nearestRegion(notes,min,max,policy,register);if(!solution)throw new Error("No existe una digitación completa en los 24 trastes con las cuerdas y la extensión elegidas. Cambia la política de cuerdas.");const {path,octave}=solution;min=solution.min;max=solution.max;const events:MusicalEvent[]=e.attacks.flatMap((a,i)=>a.notes.map((n,j)=>({id:i+":"+j,track:"lead",pitch:n+delta+octave,startTick:Math.round(a.beat*480),durationTicks:Math.round(a.duration*480),velocity:90,string:6-path[i][j].string,fret:path[i][j].fret})));return {id:crypto.randomUUID(),title:e.title,source:"study",score:{events,durationTicks:Math.round(e.beats*480),tempo:[{tick:0,bpm:84}],beatsPerBar:e.meter},harmony:e.chords.map(h=>({...h,root:pc(h.root+delta)})),tuning:[...tuning],root:pc(e.root+delta),min,max,registerShift:octave}}
+export function tuneExample(t: Tune): Example {
+  let beat = t.pickup ? t.meter - t.pickup : 0;
+  const attacks = t.notes.map((n, i) => {
+    const a = { notes: [n], beat, duration: t.durations[i] };
+    beat += a.duration;
+    return a;
+  });
+  return {
+    title: t.title,
+    intention:
+      "Conserva la melodía reconocible y compara cómo cambia al añadir voces de apoyo. Armonía didáctica, no transcripción de un arreglo comercial.",
+    attacks,
+    chords: spans(t.chords, t.root, beat, t.meter),
+    meter: t.meter,
+    root: t.root,
+    beats: beat,
+  };
+}
+export function applyVariant(e: Example, mode: string, seed = 0): Example {
+  const scale = [0, 2, 4, 5, 7, 9, 11];
+  let random = seed >>> 0;
+  const next = () => {
+    random = (Math.imul(random, 1664525) + 1013904223) >>> 0;
+    return random / 4294967296;
+  };
+  const attacks = e.attacks.map((a, i) => {
+    const n = a.notes[0];
+    const chord = e.chords.find((h) => h.start <= a.beat * 480 && h.end > a.beat * 480);
+    const pcs = chord ? formulas[chord.quality].map((x) => pc(x + chord.root)) : [];
+    const support = (d: number) => {
+      try {
+        return harmony(n - e.root, 9 - d) + e.root - 12;
+      } catch {
+        return n - 3;
+      }
+    };
+    let notes = a.notes;
+    if (mode === "thirds") notes = [n, support(3)];
+    if (mode === "sixths") notes = [n, support(6)];
+    if (mode === "mixed") notes = [n, support([3, 4, 6][Math.floor(next() * 3)])];
+    if (mode === "chord") {
+      const lower = Array.from({ length: 12 }, (_, j) => n - j - 1).filter((x) => pcs.includes(pc(x)));
+      if (lower.length && i % 2 === 0)
+        notes = [
+          n,
+          lower[0],
+          lower.find((x) => pc(x) !== pc(lower[0]) && pc(x) !== pc(n)) ?? lower[1],
+        ].filter((x, j, all) => x !== undefined && all.indexOf(x) === j);
+      else notes = [n];
+    }
+    if (mode === "targets" && chord && i % 2 === 0) {
+      const possible = Array.from({ length: 7 }, (_, j) => n + j - 3).filter((x) => pcs.includes(pc(x)));
+      if (possible.length) notes = [possible.sort((a, b) => Math.abs(a - n) - Math.abs(b - n))[0]];
+    }
+    return { ...a, notes };
+  });
+  return { ...e, title: e.title + " · " + mode, attacks };
+}
+export function extendExample(e: Example, bars = 4): Example {
+  const minimum = e.meter * bars;
+  if (e.beats >= minimum) return e;
+  const cycle = Math.max(e.meter, Math.ceil(e.beats / e.meter) * e.meter);
+  const count = Math.ceil(minimum / cycle);
+  return {
+    ...e,
+    beats: cycle * count,
+    attacks: Array.from({ length: count }, (_, i) =>
+      e.attacks.map((a) => ({ ...a, beat: a.beat + i * cycle })),
+    ).flat(),
+    chords: Array.from({ length: count }, (_, i) =>
+      e.chords.map((h, j) => ({
+        ...h,
+        start: h.start + i * cycle * 480,
+        end: (j === e.chords.length - 1 ? cycle * 480 : h.end) + i * cycle * 480,
+      })),
+    ).flat(),
+  };
+}
+export function nearestRegion(
+  notes: number[][],
+  min: number,
+  max: number,
+  policy: FingeringOptions,
+  register: number | "auto" = "auto",
+): { min: number; max: number; octave: number; path: Position[][] } | null {
+  const ranges: { min: number; max: number; cost: number; octave: number }[] = [];
+  for (const octave of register === "auto" ? [0, -12, 12, -24, 24] : [register])
+    for (let a = 0; a <= 24; a++)
+      for (let b = a; b <= 24; b++) {
+        const width = b - a;
+        const cost =
+          Math.abs(a - min) +
+          Math.abs(b - max) +
+          Math.max(0, width - (max - min)) * 0.5 +
+          (Math.abs(octave) / 12) * 0.25;
+        ranges.push({ min: a, max: b, cost, octave });
+      }
+  ranges.sort((a, b) => a.cost - b.cost);
+  const unique = [...new Map(notes.map((n) => [n.join(","), n])).values()];
+  const cache = new Map<string, boolean>();
+  for (const r of ranges) {
+    const valid = unique.every((ns) => {
+      const key = ns.join(",") + ":" + r.min + ":" + r.max + ":" + r.octave;
+      if (!cache.has(key))
+        cache.set(
+          key,
+          voicings(
+            ns.map((n) => n + r.octave),
+            r.min,
+            r.max,
+            policy,
+          ).length > 0,
+        );
+      return cache.get(key);
+    });
+    if (!valid) continue;
+    const path = fingerPhrase(
+      notes.map((ns) => ns.map((n) => n + r.octave)),
+      r.min,
+      r.max,
+      policy,
+    );
+    if (path.length === notes.length) return { ...r, path };
+  }
+  return null;
+}
+export function realize(
+  e: Example,
+  min: number,
+  max: number,
+  policy: FingeringOptions = {},
+  delta = 0,
+  register: number | "auto" = "auto",
+): Material {
+  e = extendExample(e);
+  const notes = e.attacks.map((a) => a.notes.map((n) => n + delta));
+  const solution = nearestRegion(notes, min, max, policy, register);
+  if (!solution)
+    throw new Error(
+      "No existe una digitación completa en los 24 trastes con las cuerdas y la extensión elegidas. Cambia la política de cuerdas.",
+    );
+  const { path, octave } = solution;
+  min = solution.min;
+  max = solution.max;
+  const events: MusicalEvent[] = e.attacks.flatMap((a, i) =>
+    a.notes.map((n, j) => ({
+      id: i + ":" + j,
+      track: "lead",
+      pitch: n + delta + octave,
+      startTick: Math.round(a.beat * 480),
+      durationTicks: Math.round(a.duration * 480),
+      velocity: 90,
+      string: 6 - path[i][j].string,
+      fret: path[i][j].fret,
+    })),
+  );
+  return {
+    id: crypto.randomUUID(),
+    title: e.title,
+    source: "study",
+    score: {
+      events,
+      durationTicks: Math.round(e.beats * 480),
+      tempo: [{ tick: 0, bpm: 84 }],
+      beatsPerBar: e.meter,
+    },
+    harmony: e.chords.map((h) => ({ ...h, root: pc(h.root + delta) })),
+    tuning: [...tuning],
+    root: pc(e.root + delta),
+    min,
+    max,
+    registerShift: octave,
+  };
+}

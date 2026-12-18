@@ -1,16 +1,15 @@
-import { PPQ, type MusicalEvent } from './components/model';
-const pc=(n:number)=>(n%12+12)%12;
-export type StyleId =
-  'rock' | 'blues' | 'swing' | 'funk' | 'pop' | 'latin' | 'ballad' | 'fusion';
+import { PPQ, type MusicalEvent } from "./components/model";
+const pc = (n: number) => ((n % 12) + 12) % 12;
+export type StyleId = "rock" | "blues" | "swing" | "funk" | "pop" | "latin" | "ballad" | "fusion";
 export const STYLES: Record<StyleId, string> = {
-  rock: 'Rock',
-  blues: 'Blues',
-  swing: 'Jazz swing',
-  funk: 'Funk',
-  pop: 'Pop',
-  latin: 'Latin',
-  ballad: 'Balada',
-  fusion: 'Fusión',
+  rock: "Rock",
+  blues: "Blues",
+  swing: "Jazz swing",
+  funk: "Funk",
+  pop: "Pop",
+  latin: "Latin",
+  ballad: "Balada",
+  fusion: "Fusión",
 };
 export interface BackingChord {
   root: number;
@@ -100,7 +99,7 @@ export function backingEvents(
     return seed / 4294967296;
   };
   const add = (
-    track: MusicalEvent['track'],
+    track: MusicalEvent["track"],
     pitch: number,
     at: number,
     duration: number,
@@ -108,7 +107,7 @@ export function backingEvents(
     chordIndex: number,
   ) =>
     events.push({
-      id: 'back-' + index++,
+      id: "back-" + index++,
       track,
       pitch,
       startTick: Math.round(at * PPQ),
@@ -123,44 +122,29 @@ export function backingEvents(
     for (let bar = 0; bar < chord.duration; bar += 4) {
       const limit = Math.min(4, chord.duration - bar),
         at = beat + bar;
-      const drums = (
-        hits: readonly number[],
-        pitch: number,
-        velocity: number,
-      ) =>
+      const drums = (hits: readonly number[], pitch: number, velocity: number) =>
         hits
           .filter((h) => h < limit)
-          .forEach((h) =>
-            add(
-              'drums',
-              pitch,
-              at + h,
-              Math.min(0.16, limit - h),
-              velocity,
-              chordIndex,
-            ),
-          );
+          .forEach((h) => add("drums", pitch, at + h, Math.min(0.16, limit - h), velocity, chordIndex));
       drums(p.kick, 36, 0.7);
-      drums(p.snare, style === 'latin' ? 37 : 38, 0.46);
-      drums(p.hat, style === 'swing' ? 51 : 42, 0.27);
+      drums(p.snare, style === "latin" ? 37 : 38, 0.46);
+      drums(p.hat, style === "swing" ? 51 : 42, 0.27);
       p.bass
         .filter((h) => h < limit)
         .forEach((h, i) => {
           const step =
-            style === 'blues'
+            style === "blues"
               ? [0, 7, 9, 10][i % 4]
-              : style === 'swing'
+              : style === "swing"
                 ? (chord.intervals[i % chord.intervals.length] ?? 0)
                 : i % 2
-                  ? ([7, 8, 6].find((fifth) =>
-                      chord.intervals.includes(fifth),
-                    ) ?? 0)
+                  ? ([7, 8, 6].find((fifth) => chord.intervals.includes(fifth)) ?? 0)
                   : 0;
           add(
-            'bass',
+            "bass",
             root + step,
             at + h,
-            Math.min(style === 'funk' ? 0.28 : 0.75, limit - h),
+            Math.min(style === "funk" ? 0.28 : 0.75, limit - h),
             0.68,
             chordIndex,
           );
@@ -168,19 +152,15 @@ export function backingEvents(
       p.chord
         .filter((h) => h < limit)
         .forEach((h) =>
-          (chord.voicing ?? upper.map((i) => 48 + chord.root + i)).forEach(
-            (pitch, voice) =>
-              add(
-                'harmony',
-                pitch,
-                at + h + voice * 0.012,
-                Math.min(
-                  style === 'funk' ? 0.2 : style === 'ballad' ? 1.3 : 0.65,
-                  limit - h - voice * 0.012,
-                ),
-                0.38,
-                chordIndex,
-              ),
+          (chord.voicing ?? upper.map((i) => 48 + chord.root + i)).forEach((pitch, voice) =>
+            add(
+              "harmony",
+              pitch,
+              at + h + voice * 0.012,
+              Math.min(style === "funk" ? 0.2 : style === "ballad" ? 1.3 : 0.65, limit - h - voice * 0.012),
+              0.38,
+              chordIndex,
+            ),
           ),
         );
     }
