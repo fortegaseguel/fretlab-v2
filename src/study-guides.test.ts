@@ -58,7 +58,13 @@ describe("guided reading of the complete studies", () => {
           for (let delta = 0; delta < 12; delta++) {
             expect(localStudy(text, delta)).not.toMatch(/[{}]|undefined/);
             for (const e of [simple, other]) {
-              const m = realize(e, Math.min(...frets), Math.max(...frets), policy, delta);
+              const m = realize(
+                e,
+                Math.min(...frets),
+                Math.max(...frets),
+                { ...policy, keepVoicing: true },
+                delta,
+              );
               expect(m.fingering!.revoiced, e.title + " +" + delta).toEqual([]);
               if (!delta) expect(m.fingering!.adapted, e.title).toBeUndefined();
               for (const bar of scoreMeasures(m.score))

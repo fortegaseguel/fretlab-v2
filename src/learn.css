@@ -1775,6 +1775,78 @@ body:has(.floating-transport) .app-shell > main {
   outline-offset: 1px;
 }
 
+/* ---------- Key and frets above the neck ---------- */
+:root .app-shell .region-bar {
+  display: grid;
+  gap: 10px;
+  margin-block: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+:root .app-shell .region-bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+:root .app-shell .region-bar label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+:root .app-shell .region-bar select {
+  width: auto;
+  min-width: 62px;
+  min-height: 36px;
+  margin: 0;
+  padding: 4px 8px;
+}
+:root .app-shell .region-bar-range,
+:root .app-shell .region-bar-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+:root .app-shell .region-bar-presets {
+  gap: 4px;
+}
+:root .app-shell .region-bar-presets button {
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 12px;
+}
+:root .app-shell .region-bar-presets button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+:root .app-shell .region-bar-draw {
+  min-height: 36px;
+  margin-left: auto;
+  padding: 4px 12px;
+  font-size: 13px;
+}
+:root .app-shell .region-bar .region-adjustment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 0;
+}
+:root .app-shell .region-bar .region-adjustment p {
+  margin: 0;
+  font-size: 13px;
+}
+.staff-systems .vf-stave path {
+  stroke-opacity: 0.5;
+}
+
 /* ---------- Neck scope ---------- */
 :root .app-shell .neck-scope {
   display: grid;
@@ -1782,6 +1854,7 @@ body:has(.floating-transport) .app-shell > main {
   padding-top: 6px;
 }
 :root .app-shell .neck-scope-head {
+  flex-wrap: wrap;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -1879,7 +1952,13 @@ body:has(.floating-transport) .app-shell > main {
     width 90ms;
 }
 :root .app-shell .neck-scope-window > span {
+  cursor: crosshair;
+}
+:root .app-shell .neck-scope-window > .neck-scope-grip {
   cursor: grab;
+  height: 20px;
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 0 0 5px 5px;
 }
 :root .app-shell .neck-scope-window > [data-handle] {
   cursor: ew-resize;
@@ -1950,7 +2029,7 @@ body:has(.floating-transport) .app-shell > main {
   line-height: 1.4;
 }
 @media (prefers-reduced-motion: reduce) {
-  .neck-scope-window {
+  :root .app-shell .neck-scope-window {
     transition: none;
   }
 }
@@ -2096,14 +2175,14 @@ body:has(.floating-transport) .app-shell > main {
   fill: var(--ink);
   stroke: none;
   font:
-    650 13px/1 system-ui,
+    500 13px/1 system-ui,
     sans-serif;
 }
 .staff-systems .staff-join {
   fill: var(--ink);
   stroke: none;
   font:
-    600 12px/1 system-ui,
+    400 12px/1 system-ui,
     sans-serif;
   text-anchor: middle;
 }
@@ -2453,5 +2532,432 @@ body:has(.floating-transport) .app-shell > main {
   }
   body:has(.floating-transport) .lesson-view .lesson-nav {
     position: static;
+  }
+}
+
+/* ---------- Lesson order ---------- */
+:root .app-shell .lesson-steps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+:root .app-shell .lesson-steps > span {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--faint);
+}
+:root .app-shell .lesson-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 14px;
+}
+:root .app-shell .lesson-nav .nav-improv {
+  margin-left: auto;
+}
+
+/* ---------- Improvisation ---------- */
+:root .app-shell .improv-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+}
+:root .app-shell .improv-head h1 {
+  flex: 1;
+  min-width: 220px;
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.25;
+}
+:root .app-shell .improv-head h1 small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--faint);
+}
+:root .app-shell .improv-setup {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+:root .app-shell .improv-setup :is(h2, h3, p) {
+  margin: 0;
+}
+:root .app-shell .improv-setup h2 {
+  font-size: 18px;
+}
+:root .app-shell .improv-setup h3 {
+  margin-top: 6px;
+  font-size: 15px;
+}
+:root .app-shell .improv-setup select {
+  width: 100%;
+}
+:root .app-shell .improv-upload {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+:root .app-shell .improv-upload:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+:root .app-shell .improv-chords {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root .app-shell .improv-chords li {
+  display: grid;
+  grid-template-columns: minmax(52px, auto) 1fr;
+  gap: 0 10px;
+}
+:root .app-shell .improv-chords small {
+  grid-column: 2;
+  font-size: 12px;
+  color: var(--faint);
+}
+:root .app-shell .improv-stage {
+  margin-top: 0;
+}
+:root .app-shell .improv-stage .region-bar {
+  margin-top: 0;
+}
+
+/* ---------- Consultation ---------- */
+:root .app-shell .reference-open {
+  min-height: 36px;
+  padding: 4px 12px;
+}
+:root .app-shell .reference-panel {
+  width: min(980px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  overflow: auto;
+}
+.reference-panel::backdrop {
+  background: rgb(0 0 0 / 0.55);
+}
+:root .app-shell .reference-content {
+  padding: 0 22px 22px;
+}
+:root .app-shell .reference-content > header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 -22px 14px;
+  padding: 12px 22px;
+  border-bottom: 1px solid var(--line);
+  background: inherit;
+  background-color: var(--surface);
+}
+:root .app-shell .reference-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-block: 10px;
+}
+:root .app-shell .reference-content > header .reference-tabs {
+  margin: 0;
+}
+:root .app-shell .reference-tabs button {
+  min-height: 36px;
+  padding: 4px 12px;
+}
+:root .app-shell :is(.reference-tabs, .chord-row, .sibling-modes) button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+:root .app-shell :is(.reference-body, .chord-library, .caged-tool) .controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 14px;
+}
+:root .app-shell :is(.reference-body, .chord-library, .caged-tool) .controls label {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  font-size: 13px;
+}
+:root .app-shell :is(.reference-body, .chord-library) h3 {
+  margin: 22px 0 6px;
+  font-size: 17px;
+}
+:root .app-shell .chord-library h4 {
+  margin: 14px 0 6px;
+  font-size: 14px;
+}
+:root .app-shell .chord-library :is(h3, h4) small {
+  margin-left: 8px;
+  font-weight: 400;
+  color: var(--faint);
+}
+:root .app-shell .origin-sentence {
+  margin: 16px 0 4px;
+  font-size: 21px;
+  line-height: 1.35;
+}
+.origin-rows {
+  display: grid;
+  gap: 12px;
+  margin-block: 14px;
+}
+.origin-rows ol {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+:root .app-shell .origin-rows li > * {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 2px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+}
+:root .app-shell .origin-rows li[data-tonic] > * {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+:root .app-shell .origin-rows li[data-color] > * {
+  border-color: var(--success);
+  background: color-mix(in srgb, var(--success) 22%, transparent);
+}
+:root .app-shell .origin-rows li small {
+  font-size: 12px;
+}
+.origin-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 22px;
+  margin: 16px 0;
+}
+.origin-facts dt {
+  font-size: 13px;
+  color: var(--faint);
+}
+.origin-facts dd {
+  margin: 2px 0 0;
+}
+.sibling-modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+}
+:root .app-shell .sibling-modes button {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 42px;
+  padding: 6px 10px;
+  text-align: left;
+}
+:root .app-shell .sibling-modes small {
+  min-width: 22px;
+  font-size: 12px;
+  color: var(--faint);
+}
+:root .app-shell .sibling-modes strong {
+  font-size: 14px;
+  font-weight: 550;
+}
+.concept {
+  border-bottom: 1px solid var(--line);
+  padding-block: 10px;
+}
+.concept summary {
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+}
+.concept p {
+  max-width: 70ch;
+  margin: 8px 0 0;
+}
+.concept-example {
+  padding-left: 12px;
+  border-left: 2px solid var(--accent);
+}
+
+/* ---------- Chord boxes ---------- */
+.chord-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  gap: 8px;
+  margin-block: 10px;
+}
+:root .app-shell .chord-row button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  min-height: 0;
+  padding: 10px 6px;
+  background: transparent;
+  text-align: center;
+  white-space: normal;
+}
+:root .app-shell .chord-row :is(span, small, em) {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--faint);
+}
+:root .app-shell .chord-row strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.chord-diagram line {
+  stroke: var(--ink);
+  stroke-opacity: 0.4;
+}
+.chord-diagram line[data-off] {
+  stroke-opacity: 0.16;
+}
+.chord-diagram .nut {
+  stroke-width: 3;
+  stroke-opacity: 0.8;
+}
+.chord-diagram circle {
+  fill: var(--ink);
+}
+.chord-diagram text {
+  font:
+    600 8.5px/1 system-ui,
+    sans-serif;
+  fill: var(--paper);
+}
+.chord-diagram .diagram-fret {
+  font-size: 11px;
+  font-weight: 400;
+  fill: var(--ink);
+}
+.chord-diagram [data-tone="root"] circle {
+  fill: var(--accent);
+}
+
+/* ---------- More about this ---------- */
+:root .app-shell .more-about {
+  margin-block: 16px;
+  padding-block: 12px;
+  border-block: 1px solid var(--line);
+}
+:root .app-shell .more-about summary {
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+}
+:root .app-shell .more-about h3 {
+  margin: 14px 0 6px;
+  font-size: 14px;
+}
+:root .app-shell .more-about ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root .app-shell .more-about li strong {
+  display: inline-block;
+  min-width: 64px;
+}
+:root .app-shell .more-about li .link {
+  margin-left: 10px;
+}
+
+:root .app-shell .color-note {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+:root .app-shell .color-select {
+  max-width: 130px;
+}
+:root .app-shell .lesson-idea {
+  margin-block: 4px 12px;
+}
+:root .app-shell .lesson-idea summary {
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+}
+:root .app-shell .lesson-idea p {
+  max-width: 95ch;
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+:root .app-shell .more-about li :is(strong, span, button) {
+  font: inherit;
+}
+:root .app-shell .more-about li strong {
+  font-weight: 600;
+}
+:root .app-shell .more-about li {
+  font-size: 15px;
+}
+:root .app-shell .region-bar .color-select {
+  max-width: 112px;
+}
+
+:root .app-shell .chord-row :is(span, small) {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+:root .app-shell .origin-rows li small {
+  letter-spacing: normal;
+  text-transform: none;
+}
+@media (max-width: 760px) {
+  :root .app-shell .reference-content {
+    padding: 0 14px 16px;
+  }
+  :root .app-shell .reference-content > header {
+    margin: 0 -14px 12px;
+    padding: 8px 14px;
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+  :root .app-shell .reference-content > header .reference-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  :root .app-shell .reference-content > header button {
+    flex: none;
+    min-height: 40px;
+    padding: 4px 10px;
+    font-size: 13px;
+    white-space: nowrap;
   }
 }

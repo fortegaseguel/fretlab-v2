@@ -15,6 +15,7 @@ import { useEffect, useRef } from "react";
 import { Panels } from "./Panels";
 import { NoteRoleStrip } from "./NoteRoleStrip";
 import { analyzeRoles } from "../note-roles";
+import { spellOver } from "../theory";
 import { useMemo, useState } from "react";
 import { Fretboard } from "./Fretboard";
 import { Notation } from "./Notation";
@@ -80,7 +81,9 @@ export function Instrument({
   const playing = focus !== "analysis",
     analysing = focus !== "practice";
   // The neck keeps one message while practising: where to play now and next.
-  const chordTones = analysing && wantsChordTones,
+  // Improvising over a silent example, it shows the notes of the chord that sounds.
+  const free = improvising && score.events.every((e) => e.muted);
+  const chordTones = free || (analysing && wantsChordTones),
     showRoles = analysing && wantsRoles;
   const style = chosenStyle === "auto" ? (material.style ?? "plain") : chosenStyle;
   const measures = useMemo(() => scoreMeasures(score), [score]);
@@ -102,7 +105,9 @@ export function Instrument({
   // Lessons are written plain. The performer's reading is added here and can be switched off.
   const reading = useMemo(
     () =>
-      hasEffects || material.source === "import" ? null : interpret(score.events, measures, harmony, root),
+      hasEffects || material.source === "import" || score.events.every((e) => e.muted)
+        ? null
+        : interpret(score.events, measures, harmony, root),
     [hasEffects, material.source, score, measures, harmony, root],
   );
   const written = reading && expressive ? reading.events : score.events;
@@ -250,6 +255,18 @@ export function Instrument({
     (e) => e.track === "lead" && e.startTick <= tick && e.startTick + e.durationTicks > tick,
   );
   const upcoming = upcomingAttacks(score.events, tick, range, loop, forecast);
+  // Each note is named by its own chord: B♭ over C♯°7, also when it is only announced.
+  const noteNames = new Map(Array.from({ length: 12 }, (_, n) => [n, spellOver(n, chord, root)]));
+  for (const e of [...upcoming.flat().reverse(), ...active])
+    if (e.pitch !== undefined)
+      noteNames.set(
+        e.pitch % 12,
+        spellOver(
+          e.pitch,
+          harmony.find((h) => h.start <= e.startTick && h.end > e.startTick),
+          root,
+        ),
+      );
   const expected = upcoming[0] ?? [];
   const mixer = (
     <div className="ft-mixer" role="group" aria-label="Sonido, acompañamiento y mezcla">
@@ -543,7 +560,7 @@ export function Instrument({
             </label>
           </>
         )}
-        {playing && (
+        {playing && !free && (
           <label>
             Anticipar{" "}
             <select value={forecast} onChange={(e) => setForecast(+e.target.value)}>
@@ -589,11 +606,11 @@ export function Instrument({
               )
             }
             root={chordTones && chord ? chord.root : root}
-            names={new Map()}
+            names={noteNames}
             layers={showRoles && !chordTones ? roleLayers(active, roles) : undefined}
-            active={active}
-            expected={expected}
-            upcoming={upcoming}
+            active={free ? [] : active}
+            expected={free ? [] : expected}
+            upcoming={free ? [] : upcoming}
             positions={
               chordTones
                 ? undefined

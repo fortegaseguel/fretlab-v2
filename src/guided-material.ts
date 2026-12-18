@@ -5,12 +5,13 @@ import original from "./original-studies.json";
 import {
   fingerPhraseWithAnchors,
   joinable,
+  outside,
   voicings,
   harmony,
   type FingeringOptions,
   type Position,
 } from "./music";
-import { widen, diagnose, revoice, FingeringError, assignFingers, positionShifts } from "./fingering";
+import { settle, widen, diagnose, revoice, FingeringError, assignFingers, positionShifts } from "./fingering";
 import { type Material, tuning } from "./session";
 import { type HarmonySpan, formulas } from "./harmonic-map";
 import type { MusicalEvent, Technique } from "./components/model";
@@ -388,72 +389,76 @@ export function extendExample(e: Example, bars = 4): Example {
     ).flat(),
   };
 }
+/**
+ * Route inside the requested frets. When the phrase does not fit at any octave, the rest of the
+ * neck opens only for the notes that need it, and the hand stays in the region for all the others.
+ */
 export function nearestRegion(
   notes: number[][],
   min: number,
   max: number,
   policy: FingeringOptions,
   register: number | "auto" = "auto",
+  strict = false,
 ): { min: number; max: number; octave: number; path: Position[][]; anchors: number[] } | null {
-  const ranges: { min: number; max: number; cost: number; octave: number }[] = [];
-  for (const octave of register === "auto" ? [0, -12, 12, -24, 24] : [register])
-    for (let a = 0; a <= 24; a++)
-      for (let b = a; b <= 24; b++) {
-        const width = b - a;
-        const cost =
-          Math.abs(a - min) +
-          Math.abs(b - max) +
-          Math.max(0, width - (max - min)) * 0.5 +
-          (Math.abs(octave) / 12) * 0.25;
-        ranges.push({ min: a, max: b, cost, octave });
-      }
-  ranges.sort((a, b) => a.cost - b.cost);
+  const octaves = register === "auto" ? [0, -12, 12, -24, 24] : [register];
   const unique = [...new Map(notes.map((n) => [n.join(","), n])).values()];
-  // Fast exit: some attack cannot be played anywhere on the neck at the allowed octaves.
-  const octaves = [...new Set(ranges.map((r) => r.octave))];
-  if (
-    !unique.every((ns) =>
-      octaves.some(
-        (o) =>
-          voicings(
-            ns.map((n) => n + o),
-            0,
-            24,
-            policy,
-          ).length,
-      ),
-    )
-  )
-    return null;
-  const cache = new Map<string, boolean>();
-  // Written techniques may have no route in some keys. Give up after the closest regions.
-  let attempts = 0;
-  for (const r of ranges) {
-    const valid = unique.every((ns) => {
-      const key = ns.join(",") + ":" + r.min + ":" + r.max + ":" + r.octave;
-      if (!cache.has(key))
-        cache.set(
-          key,
-          voicings(
-            ns.map((n) => n + r.octave),
-            r.min,
-            r.max,
-            policy,
-          ).length > 0,
-        );
-      return cache.get(key);
-    });
-    if (!valid) continue;
-    const { path, anchors } = fingerPhraseWithAnchors(
-      notes.map((ns) => ns.map((n) => n + r.octave)),
-      r.min,
-      r.max,
-      policy,
+  // The hand rests inside the window, close to the fifth fret when the window allows it.
+  const anchor = policy.anchor ?? Math.max(min, Math.min(5, max));
+  const fits = (octave: number, a: number, b: number) =>
+    unique.every(
+      (ns) =>
+        voicings(
+          ns.map((n) => n + octave),
+          a,
+          b,
+          policy,
+        ).length,
     );
-    if (path.length === notes.length) return { ...r, path, anchors };
-    if (policy.techniques && ++attempts >= 24) return null;
+  const route = (octave: number, a: number, b: number, options: FingeringOptions) =>
+    fingerPhraseWithAnchors(
+      notes.map((ns) => ns.map((n) => n + octave)),
+      a,
+      b,
+      options,
+    );
+  for (const octave of octaves) {
+    if (!fits(octave, min, max)) continue;
+    const { path, anchors } = route(octave, min, max, { ...policy, anchor });
+    if (path.length === notes.length) return { min, max, octave, path, anchors };
   }
-  return null;
+  if (strict) return null;
+  let best: { octave: number; path: Position[][]; anchors: number[]; cost: number } | undefined;
+  for (const octave of octaves) {
+    if (!fits(octave, 0, 24)) continue;
+    const { path, anchors } = route(octave, 0, 24, { ...policy, anchor, window: [min, max] });
+    if (path.length !== notes.length) continue;
+    const cost = path.reduce((s, v) => s + outside(v, [min, max]), Math.abs(octave));
+    if (!best || cost < best.cost) best = { octave, path, anchors, cost };
+  }
+  if (!best) return null;
+  const frets = best.path.flat().map((p) => p.fret);
+  return {
+    min: Math.min(min, ...frets),
+    max: Math.max(max, ...frets),
+    octave: best.octave,
+    path: best.path,
+    anchors: best.anchors,
+  };
+}
+/** The requested region comes first: open the hand before leaving it. */
+function locate(
+  notes: number[][],
+  min: number,
+  max: number,
+  policy: FingeringOptions,
+  reach: number,
+  register: number | "auto",
+) {
+  return (
+    widen(policy, reach, (p) => nearestRegion(notes, min, max, p, register, true)) ??
+    widen(policy, reach, (p) => nearestRegion(notes, min, max, p, register))
+  );
 }
 export function realize(
   e: Example,
@@ -470,17 +475,29 @@ export function realize(
   const reach = policy.maxReach ?? 4;
   const beats = e.attacks.map((a) => a.beat);
   const tonic = pc(e.root + delta);
-  let found = widen(written ? { ...policy, techniques } : policy, reach, (p) =>
-    nearestRegion(notes, min, max, p, register),
-  );
+  const asWritten = written ? { ...policy, techniques } : policy;
+  let revoiced: string[] = [];
+  let found = widen(asWritten, reach, (p) => nearestRegion(notes, min, max, p, register, true));
+  if (!found && max - min < 12 && !policy.keepVoicing) {
+    const other = settle(notes, min, max, policy, reach, register, beats, e.meter);
+    const retry =
+      other &&
+      (widen(asWritten, reach, (p) => nearestRegion(other.sets, min, max, p, other.octave, true)) ??
+        widen(asWritten, reach, (p) => nearestRegion(other.sets, min, max, p, register)));
+    if (retry) {
+      found = retry;
+      notes = other.sets;
+      revoiced = other.changes;
+    }
+  }
+  found ??= locate(notes, min, max, asWritten, reach, register);
   const adapted = written && !found;
   if (adapted) {
     // This key has no route for every written technique. Keep the sounding notes.
     notes = plain(e).attacks.map((a) => a.notes.map((n) => n + delta));
     techniques = techniques.map((t) => (t?.bend ? { vibrato: t.vibrato } : t));
-    found = widen(policy, reach, (p) => nearestRegion(notes, min, max, p, register));
+    found = locate(notes, min, max, policy, reach, register);
   }
-  let revoiced: string[] = [];
   if (!found) {
     // Written dispositions that no hand can play: try drop voicings, keeping the melody.
     // First against any octave, then inside each single octave so all attacks share one register.
@@ -488,7 +505,7 @@ export function realize(
     for (const r of registers) {
       const alt = revoice(notes, policy, reach, r, beats, e.meter, tonic);
       if (!alt.changes.length) continue;
-      const retry = widen(policy, reach, (p) => nearestRegion(alt.sets, min, max, p, r));
+      const retry = locate(alt.sets, min, max, policy, reach, r);
       if (retry) {
         found = retry;
         notes = alt.sets;
@@ -580,7 +597,7 @@ export function realizeVoiced(
   );
   const pitchSets = sets.map((s) => s.map((n) => n.pitch));
   const reach = policy.maxReach ?? 4;
-  const found = widen(policy, reach, (p) => nearestRegion(pitchSets, min, max, p, register));
+  const found = locate(pitchSets, min, max, policy, reach, register);
   if (!found)
     throw new FingeringError(
       diagnose(pitchSets, policy, reach, register, onsets, e.meter, pc(e.root + delta)),

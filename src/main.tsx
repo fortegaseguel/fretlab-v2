@@ -1,7 +1,10 @@
 import { Atlas } from "./Atlas";
 import { usePreference } from "./preferences";
+import { useHistoryPlace } from "./history";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
+import { ReferencePanel } from "./components/ReferencePanel";
+import { openReference } from "./reference";
 import { Guided } from "./Guided";
 import { Playground } from "./Playground";
 import { Jam } from "./Jam";
@@ -30,6 +33,7 @@ function App() {
     [material, setMaterial] = usePreference<Material | null>("active.material", null),
     [notice, setNotice] = useState(""),
     [labMaterial, setLabMaterial] = usePreference<Material | null>("lab.material", null);
+  useHistoryPlace("space", space, setSpace);
   function save(m: Material) {
     try {
       saveMaterial(m);
@@ -90,6 +94,9 @@ function App() {
               <span aria-hidden="true">▶</span> Seguir practicando
             </button>
           )}
+          <button className="reference-open" onClick={() => openReference({ tab: "scales" })}>
+            Consulta
+          </button>
           <button
             className="theme-switch"
             role="switch"
@@ -108,6 +115,13 @@ function App() {
           </button>
         </div>
       </header>
+      <ReferencePanel
+        onChapter={(chapter) => {
+          localStorage.setItem("fretlab.atlas.chapter", chapter);
+          setVisit((n) => n + 1);
+          go("study");
+        }}
+      />
       <main id="contenido" tabIndex={-1}>
         {notice && (
           <div className="notice" role="status">
@@ -145,6 +159,8 @@ function App() {
           />
         ) : space === "atlas" ? (
           <Atlas
+            onSave={save}
+            onJam={open}
             onOpen={(chapter) => {
               localStorage.setItem("fretlab.atlas.chapter", chapter);
               setSpace("study");

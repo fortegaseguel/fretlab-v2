@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { chordName, spellIn, type HarmonySpan } from "../harmonic-map";
+import { chordName, rootName, spellIn, type HarmonySpan } from "../harmonic-map";
 import { phraseHarmony } from "../phrase-harmony";
 import { spell, pc } from "../theory";
 import { PPQ, type MusicalEvent, type ScoreMeasure } from "./model";
@@ -42,7 +42,7 @@ export function TheoryDesk({
     );
   };
   const scaleNote = (c: HarmonySpan, interval: number, index: number) =>
-    spell(c.root, interval, String(index + 1), spellIn(c.root, root));
+    spell(c.root, interval, String(index + 1), rootName(c, root));
   const name = (n: { midi: number; interval: number }) => {
     const mode = data?.candidates.find((o) => o.notes.includes(n.interval));
     return mode && h ? scaleNote(h, n.interval, mode.notes.indexOf(n.interval)) : spellIn(n.midi, root);
@@ -77,7 +77,7 @@ export function TheoryDesk({
                 <p>No hay notas de guitarra con altura definida en este pasaje.</p>
               ) : (
                 <>
-                  <p>Pulsa una nota para escucharla. El grado se mide desde {spellIn(h.root, root)}.</p>
+                  <p>Pulsa una nota para escucharla. El grado se mide desde {rootName(h, root)}.</p>
                   <div className="degree-cards">
                     {data.played.map((n) => (
                       <button key={n.interval} onClick={() => onAudition(n.midi)}>
@@ -110,7 +110,7 @@ export function TheoryDesk({
                     <p>
                       {data.matches.length === 1
                         ? "Entre las escalas comparadas, solo " +
-                          spellIn(h.root, root) +
+                          rootName(h, root) +
                           " " +
                           data.matches[0].mode.toLowerCase() +
                           " contiene el acorde y toda la frase."
@@ -127,7 +127,7 @@ export function TheoryDesk({
                             return (
                               <span key={mode.mode}>
                                 {i ? " y " : ""}
-                                {spellIn(h.root, root)} {mode.mode.toLowerCase()}{" "}
+                                {rootName(h, root)} {mode.mode.toLowerCase()}{" "}
                                 <button onClick={() => onAudition(48 + h.root + n)}>
                                   {scaleNote(h, n, degree)}
                                 </button>
@@ -144,15 +144,15 @@ export function TheoryDesk({
               <details>
                 <summary>Comparar escalas madres ({data.candidates.length})</summary>
                 <p>
-                  La escala madre aporta las siete notas. Al usar {spellIn(h.root, root)} como centro,
-                  obtienes el modo que aparece a la izquierda. Se comparan las familias mayor, menor armónica
-                  y menor melódica. Una coincidencia no determina la tonalidad.
+                  La escala madre aporta las siete notas. Al usar {rootName(h, root)} como centro, obtienes el
+                  modo que aparece a la izquierda. Se comparan las familias mayor, menor armónica y menor
+                  melódica. Una coincidencia no determina la tonalidad.
                 </p>
                 {!data.candidates.length && <p>Ninguna contiene la fórmula completa del acorde.</p>}
                 {data.candidates.map((o) => (
                   <div key={o.family + o.mode} className="origin-row">
                     <strong>
-                      {spellIn(h.root, root)} {o.mode.toLowerCase()} · {o.degree} de{" "}
+                      {rootName(h, root)} {o.mode.toLowerCase()} · {o.degree} de{" "}
                       {scaleNote(h, pc(o.mother - h.root), o.notes.indexOf(pc(o.mother - h.root)))}{" "}
                       {o.family.toLowerCase()}
                     </strong>

@@ -36,13 +36,13 @@ describe("interpretation", () => {
     for (const m of catalog) {
       const events = read(m).events;
       for (const e of events) {
-        if (!e.articulation || e.articulation === "normal") continue;
+        if (!/^(hammer-on|pull-off|slide-)/.test(e.articulation ?? "")) continue;
         joined++;
         const p = events.find((x) => x.startTick + x.durationTicks === e.startTick && x.string === e.string)!;
         expect(p).toBeDefined();
         const up = e.articulation === "hammer-on" || e.articulation === "slide-up";
         expect(up ? e.fret! > p.fret! : e.fret! < p.fret!).toBe(true);
-        if (e.articulation.startsWith("slide")) expect(Math.min(e.fret!, p.fret!)).toBeGreaterThan(0);
+        if (e.articulation!.startsWith("slide")) expect(Math.min(e.fret!, p.fret!)).toBeGreaterThan(0);
       }
       for (const e of events) if (e.vibrato) expect(e.fret).toBeGreaterThan(0);
     }

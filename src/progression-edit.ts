@@ -12,6 +12,7 @@ export const editableQualities: HarmonySpan["quality"][] = [
   "m7",
   "7",
   "m7b5",
+  "dim7",
   "7b9",
   "7alt",
   "mMaj7",

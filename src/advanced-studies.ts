@@ -20,6 +20,7 @@ const qualities: Record<string, HarmonySpan["quality"]> = {
   m7b5: "m7b5",
   m6: "m6",
   dim: "dim",
+  dim7: "dim7",
   aug: "aug",
   mMaj7: "mMaj7",
 };
@@ -61,6 +62,7 @@ export function compose(title: string, intention: string, feel: Feel, text: stri
         start: i * meter * 480 + j * width,
         end: i * meter * 480 + (j + 1) * width,
         origin: "pedagogical",
+        ...(/^dim/.test(suffix) && root.endsWith("b") && { lowered: true }),
       });
     });
     let beat = i * meter;

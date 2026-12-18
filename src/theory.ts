@@ -1,4 +1,4 @@
-import { formulas, spellIn, type HarmonySpan } from "./harmonic-map";
+import { formulas, rootName, spellIn, type HarmonySpan } from "./harmonic-map";
 export const pc = (n: number) => ((n % 12) + 12) % 12;
 export const collections = [
   {
@@ -47,13 +47,13 @@ export const chordDegrees: Record<HarmonySpan["quality"], string[]> = {
   mMaj7: ["1", "♭3", "5", "7"],
   m6: ["1", "♭3", "5", "6"],
   m7b5: ["1", "♭3", "♭5", "♭7"],
+  dim7: ["1", "♭3", "♭5", "♭♭7"],
 };
 const letters = ["C", "D", "E", "F", "G", "A", "B"],
   natural = [0, 2, 4, 5, 7, 9, 11],
   rootNames = ["C", "D♭", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
-export function spell(root: number, interval: number, degree: string, rootName = rootNames[pc(root)]) {
-  const name = rootName,
-    idx = letters.indexOf(name[0]),
+export function spell(root: number, interval: number, degree: string, name = rootNames[pc(root)]) {
+  const idx = letters.indexOf(name[0]),
     d = Number(degree.replace(/[^0-9]/g, "")),
     letter = (idx + d - 1) % 7;
   const diff = pc(root + interval - natural[letter]);
@@ -64,12 +64,7 @@ export function spell(root: number, interval: number, degree: string, rootName =
 export function spellOver(pitch: number, h: HarmonySpan | undefined, tonic?: number) {
   const index = h ? formulas[h.quality].map(pc).indexOf(pc(pitch - h.root)) : -1;
   if (!h || index < 0) return spellIn(pitch, tonic);
-  const name = spell(
-    h.root,
-    formulas[h.quality][index],
-    chordDegrees[h.quality][index],
-    spellIn(h.root, tonic),
-  );
+  const name = spell(h.root, formulas[h.quality][index], chordDegrees[h.quality][index], rootName(h, tonic));
   return name.length > 2 ? spellIn(pitch, tonic) : name;
 }
 export function chordOrigins(h: HarmonySpan, tonic: number) {
@@ -93,11 +88,11 @@ export function chordOrigins(h: HarmonySpan, tonic: number) {
     .filter((x) => x.valid)
     .sort((a, b) => Number(b.local) - Number(a.local));
 }
-export function formation(h: HarmonySpan, rootName?: string) {
+export function formation(h: HarmonySpan, name?: string) {
   return formulas[h.quality].map((n, i) => ({
     degree: chordDegrees[h.quality][i],
     semitones: n,
-    note: spell(h.root, n, chordDegrees[h.quality][i], rootName),
+    note: spell(h.root, n, chordDegrees[h.quality][i], name),
   }));
 }
 export function chordExplanation(h: HarmonySpan) {
@@ -108,6 +103,8 @@ export function chordExplanation(h: HarmonySpan) {
       return "Dominante con novena menor añadida. Puede proceder del V grado de menor armónica; también existen otros contextos.";
     case "m7b5":
       return "Tríada disminuida más séptima menor. Frecuente como iiø de una cadencia menor.";
+    case "dim7":
+      return "Cuatro terceras menores que dividen la octava en partes iguales. Cualquiera de sus notas puede ser la fundamental. Equivale a un dominante con ♭9 sin su fundamental.";
     case "mMaj7":
       return "Tríada menor más séptima mayor, propia de las menores armónica y melódica.";
     case "m6":

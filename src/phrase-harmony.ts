@@ -1,5 +1,5 @@
 import type { MusicalEvent } from "./components/model";
-import { spellIn, type HarmonySpan } from "./harmonic-map";
+import { rootName, type HarmonySpan } from "./harmonic-map";
 import { chordOrigins, formation, pc } from "./theory";
 
 // A held note can be a chord tone in one span and a tension in the next.
@@ -19,7 +19,7 @@ export function phraseHarmony(events: MusicalEvent[], h: HarmonySpan, tonic: num
     const interval = pc(e.pitch - h.root);
     if (!notes.has(interval)) notes.set(interval, e.pitch);
   }
-  const chord = formation(h, spellIn(h.root, tonic));
+  const chord = formation(h, rootName(h, tonic));
   const played = Array.from(notes, ([interval, midi]) => ({
     midi,
     interval,

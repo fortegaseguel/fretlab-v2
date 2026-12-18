@@ -30,6 +30,10 @@ export type FingeringOptions = {
   strings?: number[];
   /** Written technique of every attack. The route has to make each one possible. */
   techniques?: (Technique | undefined)[];
+  /** Requested frets. Notes outside are possible but expensive, so only what cannot fit leaves. */
+  window?: [number, number];
+  /** Never replace a written chord by another inversion to stay inside a narrow region. */
+  keepVoicing?: boolean;
 };
 export function candidates(note: number, min = 0, max = 12, tuning = [64, 59, 55, 50, 45, 40]): Position[] {
   return tuning
@@ -91,7 +95,21 @@ function localCost(v: Position[], options: FingeringOptions) {
   const span = handSpan(v);
   const strings = v.map((p) => p.string);
   const reach = strings.length ? Math.max(...strings) - Math.min(...strings) : 0;
-  return span * 8 + span * span * 5 + reach * 0.05 + Math.abs(center(v) - (options.anchor ?? 5)) * 0.16;
+  return (
+    span * 8 +
+    span * span * 5 +
+    reach * 0.05 +
+    Math.abs(center(v) - (options.anchor ?? 5)) * 0.16 +
+    outside(v, options.window)
+  );
+}
+/** Cost of the notes played outside the requested frets. */
+export function outside(v: Position[], window?: [number, number]) {
+  if (!window) return 0;
+  return v.reduce((s, p) => {
+    const away = Math.max(0, window[0] - p.fret, p.fret - window[1]);
+    return s + (away ? 60 + away * 12 : 0);
+  }, 0);
 }
 function anchors(v: Position[], min: number, max: number, options: FingeringOptions) {
   const frets = v.filter((p) => p.fret > 0).map((p) => p.fret);

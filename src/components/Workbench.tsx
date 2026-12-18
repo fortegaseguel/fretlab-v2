@@ -9,6 +9,7 @@ export function Workbench({
   storageKey = "fretlab.columns",
   defaultSizes = [240, 280],
   maxRatio = 0.23,
+  foldOnNarrow = false,
 }: {
   left: ReactNode;
   center: ReactNode;
@@ -20,6 +21,8 @@ export function Workbench({
   storageKey?: string;
   defaultSizes?: number[];
   maxRatio?: number;
+  /** Start with the left column closed where it would push the centre down. */
+  foldOnNarrow?: boolean;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(1200);
@@ -38,7 +41,7 @@ export function Workbench({
         return defaultSizes;
       }
     }),
-    [showLeft, setLeft] = useState(true),
+    [showLeft, setLeft] = useState(() => !foldOnNarrow || window.innerWidth >= 1000),
     [showRight, setRight] = useState(true);
   function resize(i: number, delta: number) {
     setSizes((old) => {
