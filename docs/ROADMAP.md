@@ -120,3 +120,28 @@ Criterios de aceptación de la especificación:
 | Coherencia entre diagramas, mástil y notación | Parcial: nombres enarmónicos del mástil y del selector siguen con sostenidos |
 
 Pendiente: capítulo de navegación del mástil (nivel 2), secuencias interválicas, articulaciones, estructuras superiores y voicings drop, editor de notas por pasaje, color de funciones en la partitura, ortografía enarmónica según tonalidad en mástil y nombres de acorde, revisión musical y auditiva humana.
+
+## Iteración 0.11 — experiencia de aprendizaje (UX/UI y accesibilidad)
+
+Referencia visual: paquete de diseño de FretLab (`03_DISENO_VISUAL.md`, pantallas `01-temario` y `02-leccion`).
+
+Entregado:
+- Shell: una sola navegación principal (se elimina el riel lateral duplicado; la barra inferior queda solo en móvil), `aria-current`, enlace «Saltar al contenido», alternancia de tema con estado accesible y acceso «Seguir practicando» cuando hay una sesión en FretJam.
+- Temario (`src/components/CourseHome.tsx`): tarjeta «Continuar/Empieza aquí» con progreso, búsqueda sin acentos, filtros por nivel, capítulos numerados con resumen y estado, «Qué cubre este nivel» con disponibilidad honesta por tema, entradas por objetivo («Entra donde quieras») y acceso al Playground.
+- Lección: breadcrumb, una sola cabecera con nivel, posición y objetivo; recorrido del capítulo en la columna izquierda (introducción y estudios con estado practicado/actual); etapas Descubrir → Aplicar visibles como pasos; el instrumento va inmediatamente después del ejemplo y los diagramas de profundización después; «Cambia el ejemplo» agrupa progresión, edición y variantes; navegación anterior/siguiente fija al pie con el nombre del destino.
+- Guía de cada paso introductorio (`src/lesson-steps.ts`): objetivo, explicación, qué escuchar, qué tocar y qué viene después para intervalos, tríadas y tétradas. Panel derecho «Tu objetivo» con Escucha · Practica · Otros ejemplos · Comprueba.
+- Diagrama de intervalos reescrito: nombre del intervalo, notas, 12 semitonos visibles e inversión explicada en una frase.
+- Tokens del tema oscuro alineados con la paleta de referencia; botón primario azul claro con texto oscuro. Contraste de texto ≥ 4.5:1 en ambos temas (cálculo WCAG de los pares de tokens).
+- Accesibilidad: anillo de foco visible, objetivos táctiles ≥ 40 px fuera del instrumento, `prefers-reduced-motion`, textos alternativos de progreso, pasos con `aria-current="step"`, botones de selección con `aria-pressed`.
+- Fuentes formateadas con Prettier (`npm run format`) y `package-lock.json` versionado.
+
+Correcciones:
+- Completar «Fraseo y aplicación» registraba como practicado el primer estudio de aplicación; ahora registra su propio paso.
+- El progreso del capítulo cuenta pasos de introducción y estudios por separado.
+- Al recargar se retoma el capítulo, paso y estudio exactos.
+- Un bloque heredado del tema oscuro con colores fijos sobrescribía los tokens (acento verde); ahora usa tokens.
+- El objetivo ya no se repite en cabecera y panel; el título de la lección ya no aparece dos veces.
+
+Verificación efectivamente ejecutada: 59 pruebas unitarias, `tsc`, `vite build` y revisión en navegador (escritorio 1440×900, móvil 375×812, tema claro y oscuro, recorrido completo de la introducción, retomar tras recarga, Atlas → capítulo). No verificado: lector de pantalla, TV física, revisión musical humana de los textos nuevos, audio.
+
+Pendiente de diseño: aplicar el mismo lenguaje visual a Playground, FretJam, Atlas y Biblioteca; transporte del instrumento con la composición de referencia; modo práctica de pantalla grande.

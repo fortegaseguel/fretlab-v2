@@ -11,6 +11,7 @@ import "./style.css";
 import "./design-tokens.css";
 import "./studio-refinement.css";
 import "./components/instrument.css";
+import "./learn.css";
 const spaces = [
   ["study", "Aprender"],
   ["playground", "Playground"],
@@ -40,49 +41,63 @@ function App() {
     setMaterial(m);
     setSpace("jam");
   }
+  const go = (id: string) => {
+    setSpace(id);
+    window.scrollTo({ top: 0 });
+  };
   return (
-    <div className="shell studio-wide">
+    <div className="shell studio-wide app-shell">
+      <a className="skip-link" href="#contenido">
+        Saltar al contenido
+      </a>
       <header className="topbar">
         <a
           className="wordmark"
           href="#"
+          aria-label="FretLab, ir a Aprender"
           onClick={(e) => {
             e.preventDefault();
-            setSpace("study");
+            go("study");
           }}
         >
-          fretlab<span> / studio</span>
+          Fret<span>Lab</span>
         </a>
-        <nav>
+        <nav aria-label="Espacios">
           {spaces.map(([id, name]) => (
-            <button key={id} className={space === id ? "navactive" : ""} onClick={() => setSpace(id)}>
+            <button
+              key={id}
+              className={space === id ? "navactive" : ""}
+              aria-current={space === id ? "page" : undefined}
+              onClick={() => go(id)}
+            >
               {name}
             </button>
           ))}
         </nav>
-        <button className="theme-toggle" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
-          {theme === "dark" ? "☀ Claro" : "◐ Oscuro"}
-        </button>
-      </header>
-      <aside>
-        <small>ESPACIOS MUSICALES</small>
-        {spaces.map(([id, name], i) => (
-          <button key={id} className={space === id ? "selected" : ""} onClick={() => setSpace(id)}>
-            0{i + 1} &nbsp; {name}
+        <div className="topbar-tools">
+          {material && space !== "jam" && (
+            <button className="session-chip" onClick={() => go("jam")} title={material.title}>
+              <span aria-hidden="true">▶</span> Seguir practicando
+            </button>
+          )}
+          <button
+            className="theme-toggle"
+            aria-pressed={theme === "light"}
+            aria-label={theme === "dark" ? "Cambiar a tema claro" : "Cambiar a tema oscuro"}
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+          >
+            <span aria-hidden="true">{theme === "dark" ? "☀" : "◐"}</span>
+            <span className="theme-label">{theme === "dark" ? "Claro" : "Oscuro"}</span>
           </button>
-        ))}
-        <div className="sidecard">
-          <small>SESIÓN ACTIVA</small>
-          <p>{material?.title ?? "Explora o abre un material"}</p>
-          {material && <button onClick={() => setSpace("jam")}>Volver a practicar</button>}
         </div>
-        <footer>Laboratorio musical · v1.1-dev</footer>
-      </aside>
-      <main>
+      </header>
+      <main id="contenido" tabIndex={-1}>
         {notice && (
           <div className="notice" role="status">
             {notice}
-            <button onClick={() => setNotice("")}>×</button>
+            <button aria-label="Cerrar aviso" onClick={() => setNotice("")}>
+              ×
+            </button>
           </div>
         )}
         {space === "study" ? (
@@ -121,13 +136,18 @@ function App() {
           <Library onOpen={open} onSave={save} />
         )}
       </main>
-      <div className="bottomnav">
+      <nav className="bottomnav" aria-label="Espacios">
         {spaces.map(([id, label]) => (
-          <button key={id} className={space === id ? "selected" : ""} onClick={() => setSpace(id)}>
+          <button
+            key={id}
+            className={space === id ? "selected" : ""}
+            aria-current={space === id ? "page" : undefined}
+            onClick={() => go(id)}
+          >
             {label}
           </button>
         ))}
-      </div>
+      </nav>
     </div>
   );
 }

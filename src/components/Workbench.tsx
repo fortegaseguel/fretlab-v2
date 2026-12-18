@@ -1,5 +1,19 @@
 import { useState, useEffect, useRef, type ReactNode } from "react";
-export function Workbench({ left, center, right }: { left: ReactNode; center: ReactNode; right: ReactNode }) {
+export function Workbench({
+  left,
+  center,
+  right,
+  className = "",
+  leftLabel = "controles",
+  rightLabel = "guía",
+}: {
+  left: ReactNode;
+  center: ReactNode;
+  right: ReactNode;
+  className?: string;
+  leftLabel?: string;
+  rightLabel?: string;
+}) {
   const viewport = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(1200);
   useEffect(() => {
@@ -31,7 +45,7 @@ export function Workbench({ left, center, right }: { left: ReactNode; center: Re
     return (
       <button
         className="column-handle"
-        aria-label={"Redimensionar " + (i === 0 ? "controles" : "guía")}
+        aria-label={"Redimensionar " + (i === 0 ? leftLabel : rightLabel)}
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
         }}
@@ -53,11 +67,17 @@ export function Workbench({ left, center, right }: { left: ReactNode; center: Re
   const dockRight = showRight && !compact && !medium;
   const dockLeft = showLeft && !compact;
   return (
-    <div className="workspace-frame" ref={viewport}>
-      <div className="workspace-toolbar">
-        <button onClick={() => setLeft(!showLeft)}>{showLeft ? "Ocultar" : "Mostrar"} controles</button>
-        <button onClick={() => setRight(!showRight)}>{showRight ? "Ocultar" : "Mostrar"} guía</button>
+    <div className={"workspace-frame " + className} ref={viewport}>
+      <div className="workspace-toolbar" role="toolbar" aria-label="Paneles">
+        <span className="toolbar-label">Paneles</span>
+        <button aria-pressed={showLeft} onClick={() => setLeft(!showLeft)}>
+          {leftLabel[0].toUpperCase() + leftLabel.slice(1)}
+        </button>
+        <button aria-pressed={showRight} onClick={() => setRight(!showRight)}>
+          {rightLabel[0].toUpperCase() + rightLabel.slice(1)}
+        </button>
         <button
+          aria-label="Restaurar distribución de paneles"
           onClick={() => {
             setSizes([240, 280]);
             setLeft(true);
@@ -65,7 +85,7 @@ export function Workbench({ left, center, right }: { left: ReactNode; center: Re
             localStorage.removeItem("fretlab.columns");
           }}
         >
-          Restaurar layout
+          Restaurar
         </button>
       </div>
       <div

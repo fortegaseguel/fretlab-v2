@@ -1058,9 +1058,7 @@ h1 {
 /* Dark theme: score remains a readable paper surface; fretboard stays identical. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #101419;
-  --ink: #e4e9ec;
-  --accent: #a8c69d;
+  --paper: var(--desk);
   --muted: #9aa9ad;
 }
 .dark-placeholder {
@@ -1069,16 +1067,16 @@ h1 {
 [data-theme="dark"] body,
 [data-theme="dark"] .topbar,
 [data-theme="dark"] .bottomnav {
-  background: #101419;
-  color: #e4e9ec;
+  background: var(--desk);
+  color: var(--ink);
 }
 [data-theme="dark"] .topbar,
 [data-theme="dark"] .bottomnav {
-  border-color: #303940;
+  border-color: var(--line);
 }
 [data-theme="dark"] .wordmark,
 [data-theme="dark"] h1 {
-  color: #e4e9ec;
+  color: var(--ink);
 }
 [data-theme="dark"] .wordmark span,
 [data-theme="dark"] .topbar nav button,
@@ -1086,54 +1084,54 @@ h1 {
 [data-theme="dark"] .hint,
 [data-theme="dark"] .studio-heading > span,
 [data-theme="dark"] .region-control > small {
-  color: #a5b2b6;
+  color: var(--aux);
 }
 [data-theme="dark"] .topbar nav .navactive {
-  color: #e4e9ec;
-  border-color: #a8c69d;
+  color: var(--ink);
+  border-color: var(--accent);
 }
 [data-theme="dark"] .workbench-side,
 [data-theme="dark"] .workbench-center,
 [data-theme="dark"] .context,
 [data-theme="dark"] .librarycard {
-  background: #171d23;
-  border-color: #303940;
+  background: var(--surface);
+  border-color: var(--line);
 }
 [data-theme="dark"] .panel-heading,
 [data-theme="dark"] .guide,
 [data-theme="dark"] .metric-grid > div,
 [data-theme="dark"] .chordgrid button {
-  background: #222b31;
-  color: #e4e9ec;
-  border-color: #3a454c;
+  background: var(--control);
+  color: var(--ink);
+  border-color: var(--line);
 }
 [data-theme="dark"] .instrument-panel,
 [data-theme="dark"] .region-control,
 [data-theme="dark"] .transportbar,
 [data-theme="dark"] section,
 [data-theme="dark"] .library-row {
-  border-color: #303940;
+  border-color: var(--line);
 }
 [data-theme="dark"] button,
 [data-theme="dark"] select,
 [data-theme="dark"] input[type="number"] {
-  border-color: #46545c;
+  border-color: var(--control-line);
 }
 [data-theme="dark"] .selected,
 [data-theme="dark"] .primary {
-  background: #345448;
+  background: var(--selected);
   color: #fff;
-  border-color: #50705e;
+  border-color: var(--selected);
 }
 [data-theme="dark"] .notice {
-  background: #2a3c32;
-  color: #e4e9ec;
+  background: color-mix(in srgb, var(--success) 14%, var(--surface));
+  color: var(--ink);
 }
 [data-theme="dark"] .eyebrow {
-  color: #c9aa83;
+  color: var(--accent);
 }
 [data-theme="dark"] .chordgrid button:hover {
-  background: #345448;
+  background: var(--selected);
 }
 [data-theme="dark"] .study-notation {
   color: #171a1d;
@@ -1356,8 +1354,8 @@ h1 {
   gap: 3px;
 }
 .measure-tile.current-chord {
-  border-color: #a8c69d;
-  box-shadow: inset 0 0 0 1px #a8c69d;
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 .measure-tile > button {
   border: 0;
@@ -1391,5 +1389,5 @@ h1 {
   border-color: #46545c;
 }
 [data-theme="dark"] .measure-tile.current-chord {
-  border-color: #a8c69d;
+  border-color: var(--accent);
 }

@@ -7,7 +7,21 @@ import {
 import { ProgressionEditor } from "./components/ProgressionEditor";
 import { editChords, type ChordEdit } from "./progression-edit";
 import type { LessonContext } from "./lesson-transfer";
-import { curriculum, chapterLabels, chapterOrder, statusLabels } from "./curriculum";
+import { chapterLabels, chapterOrder } from "./curriculum";
+import {
+  structuredChapters,
+  introStepsFor,
+  levelsFor,
+  unitTitlesFor,
+  stepKey,
+  unitKey,
+  chapterProgress,
+  levelOf,
+  splitLevelTitle,
+  chapterNumber,
+} from "./course";
+import { stepGuides, phaseGuides } from "./lesson-steps";
+import { CourseHome, type ResumePoint } from "./components/CourseHome";
 import { cadenceStudies } from "./cadence-studies";
 import { ScaleFoundations } from "./components/ScaleFoundations";
 import { usePreference, fretValid } from "./preferences";
@@ -18,15 +32,7 @@ import { Workbench } from "./components/Workbench";
 import { Instrument } from "./components/Instrument";
 import { RegionSettings } from "./components/RegionSettings";
 import { EarTraining } from "./components/EarTraining";
-import {
-  originalLevels,
-  originalExample,
-  tunes,
-  tuneExample,
-  applyVariant,
-  realize,
-  type Example,
-} from "./guided-material";
+import { originalExample, tunes, tuneExample, applyVariant, realize, type Example } from "./guided-material";
 import { thirds, triads } from "./pilot-guides";
 import { intervalContext } from "./harmonic-map";
 import { noteName } from "./music";
@@ -226,14 +232,32 @@ export function Guided({
   onLab: (m?: Material) => void;
 }) {
   const [replay, setReplay] = useState(0);
-  const [intro, setIntro] = useState(0);
+  const [saved] = useState<ResumePoint | null>(() => {
+    try {
+      const atlas = localStorage.getItem("fretlab.atlas.chapter");
+      const r = JSON.parse(
+        localStorage.getItem("fretlab.pref.guided.resume") || "null",
+      ) as ResumePoint | null;
+      return !atlas && r && chapters.some(([id]) => id === r.chapter) ? r : null;
+    } catch {
+      return null;
+    }
+  });
+  const [intro, setIntro] = useState(saved?.intro ?? 0);
   const [foundationOpen, setFoundationOpen] = useState(false);
+  const [atlasChapter] = useState(() => {
+    const c = localStorage.getItem("fretlab.atlas.chapter");
+    localStorage.removeItem("fretlab.atlas.chapter");
+    return chapters.some(([id]) => id === c) ? c : null;
+  });
+  const [view, setView] = usePreference<"home" | "lesson">("guided.view", "home");
+  const [resume, setResume] = usePreference<ResumePoint | null>("guided.resume", null);
   const [chapter, setChapter] = useState(() => {
-      const c = localStorage.getItem("fretlab.atlas.chapter");
-      localStorage.removeItem("fretlab.atlas.chapter");
-      return chapters.some(([id]) => id === c) ? c! : "thirds";
+      if (atlasChapter) return atlasChapter;
+      const saved = resume?.chapter;
+      return saved && chapters.some(([id]) => id === saved) ? saved : "thirds";
     }),
-    [unit, setUnit] = useState(0),
+    [unit, setUnit] = useState(saved?.unit ?? 0),
     [phase, setPhase] = useState(0),
     [variation, setVariation] = useState("original"),
     [seed, setSeed] = useState(0),
@@ -259,33 +283,11 @@ export function Guided({
         return [];
       }
     });
-  const structured = ["thirds", "triads", "sevenths"].includes(chapter);
-  const introSteps =
-    chapter === "thirds"
-      ? [
-          "Qué son los intervalos",
-          "Escuchar la escala",
-          "Armonizar por intervalos",
-          "Progresiones básicas",
-          "Fraseo y aplicación",
-        ]
-      : chapter === "triads"
-        ? [
-            "Qué son las tríadas",
-            "Escuchar la escala",
-            "Armonizar en tríadas",
-            "Arpegios de tríadas",
-            "Progresiones básicas",
-            "Fraseo y aplicación",
-          ]
-        : [
-            "Qué son las tétradas",
-            "Escuchar la escala",
-            "Armonizar en tétradas",
-            "Arpegios de tétradas",
-            "Progresiones básicas",
-            "Fraseo y aplicación",
-          ];
+  useEffect(() => {
+    if (atlasChapter) setView("lesson");
+  }, [atlasChapter, setView]);
+  const structured = structuredChapters.includes(chapter);
+  const introSteps = introStepsFor(chapter);
   const progressionStep = introSteps.length - 2;
   const introActive = structured && intro < progressionStep;
   const foundationKind =
@@ -301,12 +303,7 @@ export function Guided({
   const advanced = advancedCatalog[chapter];
   const advancedUnit = advanced?.[unit];
   const guides = chapter === "thirds" ? thirds : chapter === "triads" ? triads : null;
-  const levels =
-    chapter === "voice"
-      ? originalLevels.filter((l) => /voice-leading|economy|bidirectional/.test(l.id))
-      : chapter === "pent"
-        ? originalLevels.filter((l) => /pent|transform|application|minor-context/.test(l.id))
-        : originalLevels;
+  const levels = levelsFor(chapter);
   const level = levels[Math.min(unit, levels.length - 1)],
     ex = level.examples[Math.min(exampleIndex, level.examples.length - 1)],
     guide = guides?.[unit];
@@ -462,30 +459,61 @@ export function Guided({
     setPlan(i === progressionStep ? "cadence" : "original");
     setResource(chapter === "thirds" ? "thirds" : chapter === "triads" ? "triads" : "sevenths");
   }
+  const units = unitTitlesFor(chapter);
+  const introCount = structured ? introSteps.length : 0;
+  const onIntroStep = structured && intro < introSteps.length;
+  const routeIndex = onIntroStep ? intro : introCount + unit;
+  const routeLength = introCount + units.length;
+  const hasPhases = !introActive && !(structured && intro === progressionStep);
+  function routeLabel(i: number) {
+    return i < introCount ? introSteps[i] : units[i - introCount];
+  }
+  function goRoute(i: number) {
+    if (i < introCount) openStep(i);
+    else if (i < routeLength) {
+      move(chapter, i - introCount, true);
+      if (chapter === "repertoire") setTune(i - introCount);
+    } else {
+      const following = chapters[chapters.findIndex(([id]) => id === chapter) + 1];
+      if (following) move(following[0]);
+    }
+    window.scrollTo({ top: 0 });
+  }
+  function complete(key: string) {
+    setDone((old) => {
+      const n = [...new Set([...old, key])];
+      localStorage.setItem("fretlab.guided.done", JSON.stringify(n));
+      return n;
+    });
+  }
+  function selectPhase(i: number) {
+    setPhase(i);
+    if (chapter === "cadences") setExampleIndex(Math.min(i, 2));
+    setVariation("original");
+  }
   function next() {
-    if (structured && intro === progressionStep) {
-      openStep(intro + 1);
+    if (hasPhases && phase < 3) {
+      selectPhase(phase + 1);
       return;
     }
-    if (phase < 3) {
-      setPhase(phase + 1);
-      if (chapter === "cadences") setExampleIndex(Math.min(phase + 1, 2));
-      setVariation("original");
-    } else {
-      setDone((old) => {
-        const n = [...new Set([...old, chapter + ":" + unit])];
-        localStorage.setItem("fretlab.guided.done", JSON.stringify(n));
-        return n;
-      });
-      const total =
-        advanced?.length ?? guides?.length ?? (chapter === "repertoire" ? tunes.length : levels.length);
-      if (unit + 1 < total) move(chapter, unit + 1, true);
-      else {
-        const following = chapters[chapters.findIndex(([id]) => id === chapter) + 1];
-        if (following) move(following[0]);
-      }
-    }
+    complete(onIntroStep ? stepKey(chapter, intro) : unitKey(chapter, unit));
+    goRoute(routeIndex + 1);
   }
+  function previous() {
+    if (hasPhases && phase > 0) selectPhase(phase - 1);
+    else if (routeIndex > 0) goRoute(routeIndex - 1);
+  }
+  const followingChapter = chapters[chapters.findIndex(([id]) => id === chapter) + 1];
+  const nextLabel =
+    hasPhases && phase < 3
+      ? "Siguiente: " + phases[phase + 1]
+      : routeIndex + 1 < routeLength
+        ? "Siguiente: " + routeLabel(routeIndex + 1)
+        : followingChapter
+          ? "Siguiente capítulo: " + followingChapter[1]
+          : "Terminar recorrido";
+  const prevLabel =
+    hasPhases && phase > 0 ? phases[phase - 1] : routeIndex > 0 ? routeLabel(routeIndex - 1) : null;
   const title =
     structured && intro < introSteps.length
       ? introSteps[intro]
@@ -498,200 +526,251 @@ export function Guided({
     (chapter === "repertoire"
       ? "Una melodía conocida permite oír cómo cambia su identidad cuando cambia la armonización."
       : ex.explanation);
-  return (
-    <>
-      <div className="guided-title">
-        <div>
-          <small>FRETLAB / APRENDIZAJE GUIADO</small>
-          <h1>{title}</h1>
-        </div>
-        <button onClick={() => onLab()}>Explorar en Playground</button>
+  const stepGuide = onIntroStep ? stepGuides[chapter]?.[intro] : undefined;
+  const { level: courseLevel } = levelOf(chapter);
+  const levelName = courseLevel ? splitLevelTitle(courseLevel.title) : null;
+  const progress = chapterProgress(chapter, done);
+  const position =
+    (onIntroStep
+      ? "Paso " + (intro + 1) + " de " + introSteps.length
+      : (chapter === "repertoire" ? "Pieza " : "Estudio ") + (unit + 1) + " de " + units.length) +
+    (hasPhases ? " · " + phases[phase] : "");
+  const lede = stepGuide?.objective ?? practiceSource.intention ?? phaseGuides[phase].objective;
+  useEffect(() => {
+    if (view === "lesson") setResume({ chapter, title: chapterLabels[chapter] + " · " + title, intro, unit });
+  }, [view, chapter, title, intro, unit, setResume]);
+  function openChapter(c: string) {
+    if (c !== chapter || view !== "lesson") move(c);
+    setView("lesson");
+    window.scrollTo({ top: 0 });
+  }
+  function goHome() {
+    setView("home");
+    window.scrollTo({ top: 0 });
+  }
+  if (view === "home")
+    return (
+      <CourseHome
+        done={done}
+        resume={resume}
+        onOpen={openChapter}
+        onResume={() => {
+          setView("lesson");
+          window.scrollTo({ top: 0 });
+        }}
+        onPlayground={() => onLab()}
+      />
+    );
+  const routeItem = (label: string, i: number, current: boolean, isDone: boolean, onClick: () => void) => (
+    <li key={i + ":" + label}>
+      <button
+        className={"route-item" + (current ? " current" : "") + (isDone ? " done" : "")}
+        aria-current={current ? "step" : undefined}
+        onClick={onClick}
+      >
+        <span className="route-mark" aria-hidden="true">
+          {isDone ? "✓" : i + 1}
+        </span>
+        <span className="route-label">{label}</span>
+        {isDone && <span className="sr-only"> (practicado)</span>}
+      </button>
+    </li>
+  );
+  const lessonNav = (
+    <nav className="lesson-nav" aria-label="Avanzar en la lección">
+      {prevLabel ? (
+        <button className="ghost nav-prev" onClick={previous} aria-label={"Anterior: " + prevLabel}>
+          <span aria-hidden="true">←</span> <span className="nav-label">{prevLabel}</span>
+        </button>
+      ) : (
+        <span />
+      )}
+      <button className="primary cta" onClick={next}>
+        {nextLabel} <span aria-hidden="true">→</span>
+      </button>
+    </nav>
+  );
+  const settings = (
+    <details className="region-settings instrument-settings">
+      <summary>Configuración instrumental</summary>
+      <label>
+        Transportar{" "}
+        <select value={delta} onChange={(e) => setDelta(+e.target.value)}>
+          {Array.from({ length: 12 }, (_, i) => (
+            <option key={i} value={i}>
+              {noteName((source.root + i) % 12)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        <input type="checkbox" checked={skip} onChange={(e) => setSkip(e.target.checked)} /> Exigir salto de
+        cuerda en dobles notas
+      </label>
+      <label>
+        Registro{" "}
+        <select
+          value={register}
+          onChange={(e) => setRegister(e.target.value === "auto" ? "auto" : +e.target.value)}
+        >
+          <option value="auto">Automático · priorizar región</option>
+          {[-24, -12, 0, 12, 24].map((n) => (
+            <option key={n} value={n}>
+              {n === 0 ? "Original" : (n > 0 ? "+" : "") + n / 12 + " oct."}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="string-selector" role="group" aria-label="Cuerdas habilitadas">
+        {[6, 5, 4, 3, 2, 1].map((n) => (
+          <button
+            key={n}
+            className={strings.includes(n) ? "selected" : ""}
+            aria-pressed={strings.includes(n)}
+            aria-label={"Cuerda " + n}
+            onClick={() => setStrings((old) => (old.includes(n) ? old.filter((x) => x !== n) : [...old, n]))}
+          >
+            {n}
+          </button>
+        ))}
       </div>
+      <RegionSettings
+        min={min}
+        max={max}
+        onChange={(a, b) => {
+          setMin(a);
+          setMax(b);
+        }}
+      />
+      {adjusted && (
+        <div className="region-adjustment">
+          <p>
+            Región solicitada: {min}–{max}. Región ejecutable: {actualMin}–{actualMax}.
+            {result.material?.registerShift
+              ? " Registro: " + result.material.registerShift + " semitonos."
+              : ""}
+          </p>
+          <button
+            onClick={() => {
+              setMin(actualMin);
+              setMax(actualMax);
+            }}
+          >
+            Adoptar región
+          </button>
+        </div>
+      )}
+    </details>
+  );
+  return (
+    <div className="lesson-view">
+      <nav className="breadcrumb" aria-label="Ruta">
+        <ol>
+          <li>
+            <button className="link" onClick={goHome}>
+              Aprender
+            </button>
+          </li>
+          {levelName && <li>{levelName.number}</li>}
+          <li aria-current="page">{chapterLabels[chapter]}</li>
+        </ol>
+      </nav>
+      <header className="lesson-head">
+        <div>
+          <p className="eyebrow">
+            {levelName ? levelName.name + " · " : ""}
+            {position}
+          </p>
+          <h1>{title}</h1>
+          {lede && <p className="lede">{lede}</p>}
+        </div>
+        <div className="lesson-actions">
+          <button onClick={() => onLab()}>
+            Explorar en Playground <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </header>
       <Workbench
+        className="lesson-workbench"
+        leftLabel="recorrido"
+        rightLabel="objetivo"
         left={
           <>
-            <h3>Biblioteca de aprendizaje</h3>
-            <input
-              className="course-search"
-              placeholder="Buscar unidad…"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-            {curriculum.map((l) => (
-              <div key={l.id} className="curriculum-level">
-                <h4>{l.title}</h4>
-                {l.chapters.map((c) => (
-                  <button
-                    key={c}
-                    className={"lesson-link " + (chapter === c ? "selected" : "")}
-                    onClick={() => move(c)}
-                  >
-                    {chapterLabels[c]}
-                  </button>
-                ))}
-                {l.playground && (
-                  <button className="lesson-link" onClick={() => onLab()}>
-                    Explorar en Playground
-                  </button>
-                )}
-                <details className="curriculum-topics">
-                  <summary>
-                    {l.topics.filter((t) => t.status === "ok").length} de {l.topics.length} temas disponibles
-                  </summary>
-                  <ul>
-                    {l.topics.map((t) => (
-                      <li key={t.title} className={"topic-" + t.status}>
-                        {t.chapter ? (
-                          <button onClick={() => move(t.chapter!)}>{t.title}</button>
-                        ) : (
-                          <span>{t.title}</span>
-                        )}
-                        <small>
-                          {statusLabels[t.status]}
-                          {t.where ? " · " + t.where : ""}
-                        </small>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              </div>
-            ))}
-            <h3>Recorrido</h3>
-            {structured &&
-              introSteps.map((label, i) => (
-                <button
-                  key={label}
-                  className={"lesson-link " + (intro === i ? "selected" : "")}
-                  onClick={() => openStep(i)}
+            <nav className="route" aria-label="Recorrido del capítulo">
+              <p className="eyebrow">Capítulo {chapterNumber(chapter)}</p>
+              <h2>{chapterLabels[chapter]}</h2>
+              <div className="route-progress">
+                <span
+                  className="progress"
+                  role="img"
+                  aria-label={"Progreso: " + progress.completed + " de " + progress.total}
                 >
-                  {i + 1}. {label}
-                </button>
-              ))}
-            {structured && <h3>Estudios de aplicación</h3>}
-            {(advanced
-              ? advanced.map((u) => u.title)
-              : guides
-                ? guides.map((g) => g.title)
-                : chapter === "repertoire"
-                  ? tunes.map((t) => t.title)
-                  : levels.map((l) => l.title)
-            ).map(
-              (name, i) =>
-                name.toLowerCase().includes(query.toLowerCase()) && (
-                  <button
-                    key={i}
-                    className={
-                      "lesson-link " + (unit === i && (!structured || intro === 99) ? "selected" : "")
-                    }
-                    onClick={() => {
-                      move(chapter, i, true);
-                      if (chapter === "repertoire") setTune(i);
+                  <span
+                    className="progress-fill"
+                    style={{
+                      width: Math.round((progress.completed / Math.max(1, progress.total)) * 100) + "%",
                     }}
-                  >
-                    {i + 1}. {name}
-                    {done.includes(chapter + ":" + i) ? " ✓" : ""}
-                  </button>
-                ),
-            )}
-            <details className="region-settings">
-              <summary>Configuración instrumental</summary>
-              <label>
-                Transportar{" "}
-                <select value={delta} onChange={(e) => setDelta(+e.target.value)}>
-                  {Array.from({ length: 12 }, (_, i) => (
-                    <option key={i} value={i}>
-                      {noteName((source.root + i) % 12)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                <input type="checkbox" checked={skip} onChange={(e) => setSkip(e.target.checked)} /> Exigir
-                salto de cuerda en dobles notas
-              </label>
-              <label>
-                Registro{" "}
-                <select
-                  value={register}
-                  onChange={(e) => setRegister(e.target.value === "auto" ? "auto" : +e.target.value)}
-                >
-                  <option value="auto">Automático · priorizar región</option>
-                  {[-24, -12, 0, 12, 24].map((n) => (
-                    <option key={n} value={n}>
-                      {n === 0 ? "Original" : (n > 0 ? "+" : "") + n / 12 + " oct."}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <div className="string-selector">
-                {[6, 5, 4, 3, 2, 1].map((n) => (
-                  <button
-                    key={n}
-                    className={strings.includes(n) ? "selected" : ""}
-                    onClick={() =>
-                      setStrings((old) => (old.includes(n) ? old.filter((x) => x !== n) : [...old, n]))
-                    }
-                  >
-                    {n}
-                  </button>
-                ))}
+                  />
+                </span>
+                <small>
+                  {progress.completed} de {progress.total} practicados
+                </small>
               </div>
-              <RegionSettings
-                min={min}
-                max={max}
-                onChange={(a, b) => {
-                  setMin(a);
-                  setMax(b);
-                }}
-              />
-              {adjusted && (
-                <div className="region-adjustment">
-                  <p>
-                    Región solicitada: {min}–{max}. Región ejecutable: {actualMin}–{actualMax}.
-                    {result.material?.registerShift
-                      ? " Registro: " + result.material.registerShift + " semitonos."
-                      : ""}
-                  </p>
-                  <button
-                    onClick={() => {
-                      setMin(actualMin);
-                      setMax(actualMax);
-                    }}
-                  >
-                    Adoptar región
-                  </button>
-                </div>
+              {structured && (
+                <>
+                  <h3>Introducción</h3>
+                  <ol className="route-list">
+                    {introSteps.map((label, i) =>
+                      routeItem(label, i, intro === i, done.includes(stepKey(chapter, i)), () => goRoute(i)),
+                    )}
+                  </ol>
+                </>
               )}
-            </details>
+              <h3>
+                {structured ? "Estudios de aplicación" : chapter === "repertoire" ? "Piezas" : "Estudios"}
+              </h3>
+              {units.length > 8 && (
+                <input
+                  className="course-search route-filter"
+                  type="search"
+                  aria-label="Filtrar estudios"
+                  placeholder="Filtrar estudios…"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              )}
+              <ol className="route-list">
+                {units.map(
+                  (name, i) =>
+                    name.toLowerCase().includes(query.toLowerCase()) &&
+                    routeItem(name, i, !onIntroStep && unit === i, done.includes(unitKey(chapter, i)), () =>
+                      goRoute(introCount + i),
+                    ),
+                )}
+              </ol>
+              <button className="link back-home" onClick={goHome}>
+                <span aria-hidden="true">←</span> Ver todo el temario
+              </button>
+            </nav>
+            {settings}
           </>
         }
         center={
           <>
             {introActive ? (
-              <>
-                <div className="guided-example">
-                  <small>
-                    ETAPA {intro + 1} / {introSteps.length}
-                  </small>
-                  <h2>{introSteps[intro]}</h2>
-                  <p>
-                    {intro === 0
-                      ? chapter === "thirds"
-                        ? "Un intervalo es la distancia entre dos alturas. Cuenta los grados incluyendo ambos extremos y los semitonos para distinguir su cualidad. Una tercera puede ser menor (3 semitonos) o mayor (4)."
-                        : chapter === "triads"
-                          ? "Una tríada apila dos terceras: fundamental, tercera y quinta. Mayor: 0,4,7; menor: 0,3,7; disminuida: 0,3,6; aumentada: 0,4,8."
-                          : "Una tétrada apila tres terceras: fundamental, tercera, quinta y séptima. Compara maj7, m7, dominante 7 y semidisminuida."
-                      : "Escucha el material y relaciona cada sonido con la escala de origen."}
-                  </p>
-                </div>
+              <section className="lesson-card" aria-label="Contenido del paso">
+                <p className="lesson-text">
+                  {stepGuide?.explain ??
+                    "Escucha el material y relaciona cada sonido con la escala de origen."}
+                </p>
                 {intro === 0 ? (
                   <>
                     <ConceptDiagram
                       kind={chapter as "thirds" | "triads" | "sevenths"}
                       root={(source.root + delta) % 12}
                     />
-                    <details className="region-settings">
-                      <summary>Escuchar y ver en el instrumento (opcional)</summary>
+                    <details className="region-settings listen-toggle">
+                      <summary>Escuchar y ver en el instrumento</summary>
                       {result.material && <Instrument key={result.material.id} material={result.material} />}
                     </details>
                   </>
@@ -707,357 +786,297 @@ export function Guided({
                     externalRegion={{ min, max, register, strings, skip }}
                   />
                 )}
-                <button className="primary" onClick={() => openStep(intro + 1)}>
-                  Continuar · {introSteps[intro + 1]}
-                </button>
-              </>
-            ) : (
-              <>
-                <div className="controls">
-                  <button
-                    className={foundationOpen ? "selected" : ""}
-                    onClick={() => setFoundationOpen((v) => !v)}
-                  >
-                    {foundationOpen ? "Volver al ejemplo" : "Fundamentos de esta lección"}
+                {lessonNav}
+              </section>
+            ) : foundationOpen ? (
+              <section className="lesson-card" aria-label="Fundamentos de la lección">
+                <div className="example-head">
+                  <div>
+                    <p className="eyebrow">Repaso</p>
+                    <h2>Fundamentos de esta lección</h2>
+                  </div>
+                  <button onClick={() => setFoundationOpen(false)}>
+                    <span aria-hidden="true">←</span> Volver al ejemplo
                   </button>
                 </div>
-                {foundationOpen ? (
-                  <ScaleFoundations
-                    key={chapter}
-                    initialRoot={(source.root + delta) % 12}
-                    initialKind={
-                      chapter === "thirds"
-                        ? "intervals"
-                        : chapter === "triads"
-                          ? "triads"
-                          : chapter === "sevenths"
-                            ? "sevenths"
-                            : "scale"
-                    }
-                    onSave={onSave}
-                    onJam={onJam}
-                    externalRegion={{ min, max, register, strings, skip }}
-                  />
-                ) : (
-                  <>
-                    <details className="region-settings">
-                      <summary>Etapa · {phases[phase]}</summary>
-                      <div className="guided-phase">
-                        {phases.map((p, i) => (
-                          <button
-                            key={p}
-                            className={phase === i ? "selected" : ""}
-                            onClick={() => {
-                              setPhase(i);
-                              if (chapter === "cadences") setExampleIndex(Math.min(i, 2));
-                              setVariation("original");
-                            }}
-                          >
-                            <small>0{i + 1}</small>
-                            {p}
-                          </button>
-                        ))}
-                      </div>
-                    </details>
-                    <div className="guided-example">
-                      <small>{phase === 3 ? "APLICACIÓN" : "EJEMPLO MUSICAL"}</small>
-                      <h2>{practiceSource.title}</h2>
-                      {result.material && (
-                        <small>
+                <ScaleFoundations
+                  key={chapter}
+                  initialRoot={(source.root + delta) % 12}
+                  initialKind={
+                    chapter === "thirds"
+                      ? "intervals"
+                      : chapter === "triads"
+                        ? "triads"
+                        : chapter === "sevenths"
+                          ? "sevenths"
+                          : "scale"
+                  }
+                  onSave={onSave}
+                  onJam={onJam}
+                  externalRegion={{ min, max, register, strings, skip }}
+                />
+              </section>
+            ) : (
+              <section className="lesson-card" aria-label="Ejemplo musical">
+                {hasPhases && (
+                  <ol className="phase-stepper" aria-label="Etapas del estudio">
+                    {phases.map((p, i) => (
+                      <li key={p}>
+                        <button
+                          className={(phase === i ? "current" : "") + (i < phase ? " passed" : "")}
+                          aria-current={phase === i ? "step" : undefined}
+                          onClick={() => selectPhase(i)}
+                        >
+                          <span className="phase-num" aria-hidden="true">
+                            {i < phase ? "✓" : i + 1}
+                          </span>
+                          <span>{p}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                <div className="example-head">
+                  <div>
+                    <p className="eyebrow">{phase === 3 && hasPhases ? "Aplicación" : "Escucha y toca"}</p>
+                    <h2>{practiceSource.title}</h2>
+                    {result.material && (
+                      <p className="meta">
+                        <span className="pill">
                           {Math.ceil(
                             result.material.score.durationTicks / (480 * result.material.score.beatsPerBar),
                           )}{" "}
-                          compases · trastes {actualMin}–{actualMax}
+                          compases
+                        </span>
+                        <span className="pill">
+                          Trastes {actualMin}–{actualMax}
                           {adjusted ? " · región adaptada" : ""}
-                        </small>
-                      )}
-                    </div>
-                    <details className="progression-lab region-settings">
-                      <summary>
-                        Práctica contextual · {plan === "original" ? "Original" : plans[plan]?.label}
-                      </summary>
-                      <div className="controls">
-                        <label>
-                          Progresión{" "}
-                          <select
-                            value={plan}
-                            onChange={(e) => {
-                              setPlan(e.target.value);
-                              setSeed(0);
-                              if (
-                                resource === "designed" &&
-                                !cadenceStudies.some((s) => s.id === e.target.value)
-                              )
-                                setResource("motif");
-                            }}
-                          >
-                            <option value="original">Original de la unidad</option>
-                            <optgroup label="Cuatro progresiones de referencia">
-                              {cadenceStudies.map((p) => (
-                                <option key={p.id} value={p.id}>
+                        </span>
+                        <span className="pill">Tonalidad {noteName((source.root + delta) % 12)}</span>
+                      </p>
+                    )}
+                  </div>
+                  <button onClick={() => setFoundationOpen(true)}>Repasar fundamentos</button>
+                </div>
+                {result.material ? (
+                  <Instrument
+                    key={result.material.id + ":" + auto + ":" + replay}
+                    material={result.material}
+                    compact
+                    demonstrate
+                    autoPlay={auto}
+                    panelKey={"guided." + chapter}
+                  />
+                ) : (
+                  <p role="status" className="error">
+                    {result.error}
+                  </p>
+                )}
+                {chapter === "phrasing" && <RhythmDiagram example={practiceSource} />}
+                {chapter === "modes" && <ScaleComparison root={(source.root + delta) % 12} />}
+                {(chapter === "voice" ||
+                  chapter === "cadences" ||
+                  chapter === "sevenths" ||
+                  effectivePlan !== "original") && (
+                  <ResolutionDiagram
+                    key={practiceSource.title + ":" + JSON.stringify(progEdits)}
+                    harmony={practiceSource.chords.map((h) => ({ ...h, root: (h.root + delta) % 12 }))}
+                  />
+                )}
+                <div className="change-example">
+                  <h3>Cambia el ejemplo</h3>
+                  <details className="progression-lab region-settings">
+                    <summary>
+                      Práctica contextual · {plan === "original" ? "Original" : plans[plan]?.label}
+                    </summary>
+                    <div className="controls">
+                      <label>
+                        Progresión{" "}
+                        <select
+                          value={plan}
+                          onChange={(e) => {
+                            setPlan(e.target.value);
+                            setSeed(0);
+                            if (
+                              resource === "designed" &&
+                              !cadenceStudies.some((s) => s.id === e.target.value)
+                            )
+                              setResource("motif");
+                          }}
+                        >
+                          <option value="original">Original de la unidad</option>
+                          <optgroup label="Cuatro progresiones de referencia">
+                            {cadenceStudies.map((p) => (
+                              <option key={p.id} value={p.id}>
+                                {p.label}
+                              </option>
+                            ))}
+                          </optgroup>
+                          <optgroup label="Otras progresiones">
+                            {Object.entries(plans)
+                              .filter(([k]) => !cadenceStudies.some((s) => s.id === k))
+                              .map(([k, p]) => (
+                                <option key={k} value={k}>
                                   {p.label}
                                 </option>
                               ))}
-                            </optgroup>
-                            <optgroup label="Otras progresiones">
-                              {Object.entries(plans)
-                                .filter(([k]) => !cadenceStudies.some((s) => s.id === k))
-                                .map(([k, p]) => (
+                          </optgroup>
+                        </select>
+                      </label>
+                      {plan !== "original" && (
+                        <>
+                          <label>
+                            Recurso{" "}
+                            <select
+                              value={resource}
+                              onChange={(e) => setResource(e.target.value as Resource)}
+                            >
+                              {resources
+                                .filter((k) => k !== "designed" || cadenceStudies.some((s) => s.id === plan))
+                                .map((k) => (
                                   <option key={k} value={k}>
-                                    {p.label}
+                                    {resourceLabels[k]}
                                   </option>
                                 ))}
-                            </optgroup>
-                          </select>
-                        </label>
-                        {plan !== "original" && (
-                          <>
+                            </select>
+                          </label>
+                          {resource === "designed" ? (
                             <label>
-                              Recurso{" "}
-                              <select
-                                value={resource}
-                                onChange={(e) => setResource(e.target.value as Resource)}
-                              >
-                                {resources
-                                  .filter(
-                                    (k) => k !== "designed" || cadenceStudies.some((s) => s.id === plan),
-                                  )
-                                  .map((k) => (
-                                    <option key={k} value={k}>
-                                      {resourceLabels[k]}
+                              Interpretación{" "}
+                              <select value={seed % 3} onChange={(e) => setSeed(+e.target.value)}>
+                                {cadenceStudies
+                                  .find((s) => s.id === plan)
+                                  ?.variants.map((v, i) => (
+                                    <option key={i} value={i}>
+                                      {i + 1}. {v.title}
                                     </option>
                                   ))}
                               </select>
                             </label>
-                            {resource === "designed" ? (
-                              <label>
-                                Interpretación{" "}
-                                <select value={seed % 3} onChange={(e) => setSeed(+e.target.value)}>
-                                  {cadenceStudies
-                                    .find((s) => s.id === plan)
-                                    ?.variants.map((v, i) => (
-                                      <option key={i} value={i}>
-                                        {i + 1}. {v.title}
-                                      </option>
-                                    ))}
-                                </select>
-                              </label>
-                            ) : (
-                              <button onClick={() => setSeed((s) => s + 1)}>Otra combinación</button>
-                            )}
-                          </>
-                        )}
-                      </div>
-                    </details>
-                    {progKey && plans[progKey] && (
-                      <ProgressionEditor
-                        key={progKey}
-                        original={plans[progKey].chords}
-                        edits={progEdits}
-                        keyRoot={(source.root + delta) % 12}
-                        designed={effectivePlan === "original" || resource === "designed"}
-                        onChange={(e) => setEdits((old) => ({ ...old, [progKey]: e }))}
-                      />
-                    )}
-                    {chapter === "phrasing" && <RhythmDiagram example={practiceSource} />}
-                    {chapter === "modes" && <ScaleComparison root={(source.root + delta) % 12} />}
-                    {(chapter === "voice" ||
-                      chapter === "cadences" ||
-                      chapter === "sevenths" ||
-                      effectivePlan !== "original") && (
-                      <ResolutionDiagram
-                        key={practiceSource.title + ":" + JSON.stringify(progEdits)}
-                        harmony={practiceSource.chords.map((h) => ({ ...h, root: (h.root + delta) % 12 }))}
-                      />
-                    )}
-                    {result.material ? (
-                      <Instrument
-                        key={result.material.id + ":" + auto + ":" + replay}
-                        material={result.material}
-                        compact
-                        demonstrate
-                        autoPlay={auto}
-                        panelKey={"guided." + chapter}
-                      />
-                    ) : (
-                      <p role="status">{result.error}</p>
-                    )}
-                    <details className="region-settings">
-                      <summary>Variantes del ejemplo original</summary>
-                      <div className="controls">
-                        {modes.map(([v, n]) => (
-                          <button
-                            key={v}
-                            className={mode === v ? "selected" : ""}
-                            onClick={() => {
-                              setVariation(v);
-                              setAuto(false);
-                            }}
-                          >
-                            {n}
-                          </button>
-                        ))}
+                          ) : (
+                            <button onClick={() => setSeed((s) => s + 1)}>Otra combinación</button>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </details>
+                  {progKey && plans[progKey] && (
+                    <ProgressionEditor
+                      key={progKey}
+                      original={plans[progKey].chords}
+                      edits={progEdits}
+                      keyRoot={(source.root + delta) % 12}
+                      designed={effectivePlan === "original" || resource === "designed"}
+                      onChange={(e) => setEdits((old) => ({ ...old, [progKey]: e }))}
+                    />
+                  )}
+                  <details className="region-settings">
+                    <summary>Variantes del ejemplo original</summary>
+                    <div className="controls">
+                      {modes.map(([v, n]) => (
                         <button
+                          key={v}
+                          className={mode === v ? "selected" : ""}
+                          aria-pressed={mode === v}
                           onClick={() => {
-                            setVariation("mixed");
-                            setSeed((s) => s + 1);
+                            setVariation(v);
+                            setAuto(false);
                           }}
                         >
-                          Generar combinación
+                          {n}
                         </button>
-                      </div>
-                    </details>
-                    {result.material && (
-                      <div className="controls">
-                        <button onClick={() => onSave(result.material!)}>Guardar interpretación</button>
-                        <button onClick={() => onLab({ ...result.material!, lesson: lessonContext() })}>
-                          Abrir ejemplo en Playground
-                        </button>
-                        <button onClick={() => onJam(result.material!)}>Abrir en FretJam</button>
-                      </div>
-                    )}
-                  </>
+                      ))}
+                      <button
+                        onClick={() => {
+                          setVariation("mixed");
+                          setSeed((s) => s + 1);
+                        }}
+                      >
+                        Generar combinación
+                      </button>
+                    </div>
+                  </details>
+                </div>
+                {result.material && (
+                  <div className="controls secondary-actions">
+                    <button onClick={() => onSave(result.material!)}>Guardar interpretación</button>
+                    <button onClick={() => onLab({ ...result.material!, lesson: lessonContext() })}>
+                      Abrir ejemplo en Playground
+                    </button>
+                    <button onClick={() => onJam(result.material!)}>Abrir en FretJam</button>
+                  </div>
                 )}
-              </>
+                {lessonNav}
+              </section>
             )}
           </>
         }
         right={
-          introActive || foundationOpen ? (
-            <div className="guided-narrator">
-              <small>FUNDAMENTOS</small>
-              <h2>Escuchar, construir, relacionar</h2>
-              <p>
-                Empieza por la escala completa. Después escucha cada grado armonizado, compara sus intervalos
-                y despliega sus acordes como arpegios.
-              </p>
-              <p>
-                La escala es la fuente de las alturas. La función de cada acorde se entiende al relacionarlo
-                con la tónica y sus vecinos.
-              </p>
-              <button
-                className="primary"
-                onClick={() => {
-                  if (introActive) openStep(intro + 1);
-                  else setFoundationOpen(false);
-                }}
-              >
-                Continuar al estudio musical
-              </button>
+          introActive && stepGuide ? (
+            <div className="guided-narrator objective-panel">
+              <p className="eyebrow">Cómo estudiar este paso</p>
+              <section className="first">
+                <h3>Escucha</h3>
+                <p>{stepGuide.listen}</p>
+              </section>
+              <section>
+                <h3>Practica</h3>
+                <p>{stepGuide.practice}</p>
+              </section>
+              <section>
+                <h3>Después</h3>
+                <p>{stepGuide.next}</p>
+              </section>
             </div>
           ) : (
-            <div className="guided-narrator">
-              <small>GUÍA · {phases[phase]}</small>
+            <div className="guided-narrator objective-panel">
+              <p className="eyebrow">Tu objetivo{hasPhases ? " · " + phases[phase] : ""}</p>
               <h2>
-                {phase === 0
-                  ? "Escucha y observa"
-                  : phase === 1
-                    ? "Comprende el recurso"
-                    : phase === 2
-                      ? "Construye tu variante"
-                      : chapter === "cadences"
-                        ? "Aplica el recurso en el laboratorio"
-                        : "Lleva el recurso a una canción"}
+                {!hasPhases
+                  ? (stepGuide?.objective ?? "Escucha y observa")
+                  : phase === 3 && chapter === "cadences"
+                    ? "Aplica el recurso en el laboratorio"
+                    : phaseGuides[phase].title}
               </h2>
-              <p>{theory}</p>
-              <p>{practiceSource.intention}</p>
-              {(chapter === "cadences" || (resource === "designed" && effectivePlan !== "original")) &&
-                (source.root + delta) % 12 !== 0 && (
-                  <p className="hint">
-                    Las notas nombradas en la explicación corresponden al modelo en Do; el diagrama y la
-                    interpretación muestran la tonalidad transportada.
+              <section>
+                <h3>Escucha</h3>
+                <p>{theory}</p>
+                {stepGuide && <p>{stepGuide.listen}</p>}
+                {(chapter === "cadences" || (resource === "designed" && effectivePlan !== "original")) &&
+                  (source.root + delta) % 12 !== 0 && (
+                    <p className="hint">
+                      Las notas nombradas en la explicación corresponden al modelo en Do; el diagrama y la
+                      interpretación muestran la tonalidad transportada.
+                    </p>
+                  )}
+              </section>
+              <section>
+                <h3>Practica</h3>
+                {advancedUnit && (
+                  <p>
+                    {phase === 0
+                      ? advancedUnit.discover
+                      : phase === 3
+                        ? advancedUnit.application
+                        : advancedUnit.practice}
                   </p>
                 )}
-              {advancedUnit && (
-                <p>
-                  {phase === 0
-                    ? advancedUnit.discover
-                    : phase === 3
-                      ? advancedUnit.application
-                      : advancedUnit.practice}
+                {guide && (
+                  <ol>
+                    {guide.tasks.map((t) => (
+                      <li key={t}>{t}</li>
+                    ))}
+                  </ol>
+                )}
+                {stepGuide && <p>{stepGuide.practice}</p>}
+                {!advanced && !guide && ex.caution && chapter !== "repertoire" && <p>{ex.caution}</p>}
+                <p className="muted">
+                  {played
+                    ? "Repite la demostración y luego toca a menor tempo."
+                    : "Activa la demostración para observar el ejemplo en el instrumento."}{" "}
+                  Selecciona un compás y repítelo antes de avanzar.
                 </p>
-              )}
-              {guide && (
-                <ol>
-                  {guide.tasks.map((t) => (
-                    <li key={t}>{t}</li>
-                  ))}
-                </ol>
-              )}
-              {!advanced && !guide && ex.caution && chapter !== "repertoire" && <p>{ex.caution}</p>}
-              <h3>Ejemplos y demostración</h3>
-              <div className="guide-actions">
-                {advancedUnit && (phase !== 3 || chapter === "cadences") && (
-                  <div className="controls">
-                    {advancedUnit.examples.map((e, i) => (
-                      <button
-                        key={e.title}
-                        className={exampleIndex === i ? "selected" : ""}
-                        onClick={() => {
-                          setExampleIndex(i);
-                          setPhase(0);
-                          setPlan("original");
-                          setAuto(true);
-                          setReplay((n) => n + 1);
-                        }}
-                      >
-                        {e.title}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                {!advanced && !guides && chapter !== "repertoire" && phase !== 3 && (
-                  <div className="controls">
-                    <select
-                      value={exampleIndex}
-                      onChange={(e) => {
-                        setExampleIndex(+e.target.value);
-                        setVariantKey("A");
-                        setPlan("original");
-                        setAuto(true);
-                        setReplay((n) => n + 1);
-                      }}
-                    >
-                      {level.examples.map((x, i) => (
-                        <option key={x.id} value={i}>
-                          {x.title}
-                        </option>
-                      ))}
-                    </select>
-                    <select
-                      value={key}
-                      onChange={(e) => {
-                        setVariantKey(e.target.value);
-                        setPlan("original");
-                        setAuto(true);
-                        setReplay((n) => n + 1);
-                      }}
-                    >
-                      {keys.map((k) => (
-                        <option key={k} value={k}>
-                          {ex.variants[k].title}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-                {phase === 3 && chapter !== "cadences" && (
-                  <select
-                    value={tune}
-                    onChange={(e) => {
-                      setTune(+e.target.value);
-                      setAuto(true);
-                      setReplay((n) => n + 1);
-                    }}
-                  >
-                    {tunes.map((t, i) => (
-                      <option key={i} value={i}>
-                        {t.title}
-                      </option>
-                    ))}
-                  </select>
-                )}
-                <div className="controls">
+                <div className="controls demo-controls">
                   <button
                     className="primary"
                     onClick={() => {
@@ -1066,12 +1085,8 @@ export function Guided({
                       setReplay((n) => n + 1);
                     }}
                   >
-                    Demostrar automáticamente
+                    <span aria-hidden="true">▶</span> Demostrar
                   </button>
-                  <label>
-                    <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} /> Auto
-                    al cambiar ejemplo
-                  </label>
                   <button
                     onClick={() => {
                       setAuto(false);
@@ -1081,22 +1096,105 @@ export function Guided({
                     Modo práctica
                   </button>
                 </div>
-              </div>
-              <h3>Qué debes descubrir</h3>
-              <p>
-                {guide?.check ??
-                  "Identifica la nota de llegada, el acorde que la sostiene y el movimiento de la mano."}
-              </p>
-              <h3>Práctica</h3>
-              <p>
-                {played
-                  ? "Repite la demostración y luego toca a menor tempo."
-                  : "Activa la demostración para observar el ejemplo en el instrumento."}{" "}
-                Selecciona un compás y repítelo antes de avanzar.
-              </p>
-              <button className="primary" onClick={next}>
-                {phase === 3 ? "Registrar práctica y continuar" : "Siguiente etapa"}
-              </button>
+                <label className="check">
+                  <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />{" "}
+                  Reproducir al cambiar de ejemplo
+                </label>
+              </section>
+              {(advancedUnit && (phase !== 3 || chapter === "cadences")) ||
+              (!advanced && !guides && chapter !== "repertoire" && phase !== 3) ||
+              (phase === 3 && chapter !== "cadences") ? (
+                <section>
+                  <h3>Otros ejemplos</h3>
+                  {advancedUnit && (phase !== 3 || chapter === "cadences") && (
+                    <div className="example-list" role="group" aria-label="Ejemplos">
+                      {advancedUnit.examples.map((e, i) => (
+                        <button
+                          key={e.title}
+                          className={exampleIndex === i ? "selected" : ""}
+                          aria-pressed={exampleIndex === i}
+                          onClick={() => {
+                            setExampleIndex(i);
+                            setPhase(0);
+                            setPlan("original");
+                            setAuto(true);
+                            setReplay((n) => n + 1);
+                          }}
+                        >
+                          {e.title}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {!advanced && !guides && chapter !== "repertoire" && phase !== 3 && (
+                    <div className="stack">
+                      <label>
+                        Ejemplo
+                        <select
+                          value={exampleIndex}
+                          onChange={(e) => {
+                            setExampleIndex(+e.target.value);
+                            setVariantKey("A");
+                            setPlan("original");
+                            setAuto(true);
+                            setReplay((n) => n + 1);
+                          }}
+                        >
+                          {level.examples.map((x, i) => (
+                            <option key={x.id} value={i}>
+                              {x.title}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        Versión
+                        <select
+                          value={key}
+                          onChange={(e) => {
+                            setVariantKey(e.target.value);
+                            setPlan("original");
+                            setAuto(true);
+                            setReplay((n) => n + 1);
+                          }}
+                        >
+                          {keys.map((k) => (
+                            <option key={k} value={k}>
+                              {ex.variants[k].title}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+                  )}
+                  {phase === 3 && chapter !== "cadences" && (
+                    <label className="stack">
+                      Canción
+                      <select
+                        value={tune}
+                        onChange={(e) => {
+                          setTune(+e.target.value);
+                          setAuto(true);
+                          setReplay((n) => n + 1);
+                        }}
+                      >
+                        {tunes.map((t, i) => (
+                          <option key={i} value={i}>
+                            {t.title}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                </section>
+              ) : null}
+              <section>
+                <h3>Comprueba</h3>
+                <p>
+                  {guide?.check ??
+                    "Identifica la nota de llegada, el acorde que la sostiene y el movimiento de la mano."}
+                </p>
+              </section>
               <p className="pilot-note">
                 El registro indica práctica declarada, no evaluación de tu ejecución.
               </p>
@@ -1104,6 +1202,6 @@ export function Guided({
           )
         }
       />
-    </>
+    </div>
   );
 }

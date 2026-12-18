@@ -11,26 +11,41 @@ export function ConceptDiagram({ kind, root }: { kind: "thirds" | "triads" | "se
     return (
       <section className="lesson-diagram">
         <h3>Intervalos e inversiones</h3>
-        <p>Los semitonos determinan la cualidad. Una inversión completa la octava.</p>
-        <div className="diagram-grid">
-          {[
-            [3, 9, "♭3", "6"],
-            [4, 8, "3", "♭6"],
-            [5, 7, "4", "5"],
-          ].map(([n, m, d, e]) => (
-            <div className="diagram-cell" key={n}>
-              <strong>
-                {spell(root, 0, "1")} ↔ {spell(root, Number(n), String(d))}
-              </strong>
-              <div className="interval-track">
-                <i style={{ flex: Number(n) }} />
-                <i style={{ flex: Number(m) }} />
+        <p>
+          Los semitonos deciden la cualidad. Al invertir un intervalo, ambos suman una octava: 12 semitonos, y
+          sus números suman 9.
+        </p>
+        <div className="diagram-grid interval-grid">
+          {(
+            [
+              [3, "♭3", "Tercera menor", "6", "sexta mayor"],
+              [4, "3", "Tercera mayor", "♭6", "sexta menor"],
+              [5, "4", "Cuarta justa", "5", "quinta justa"],
+            ] as const
+          ).map(([n, d, name, e, inverse]) => {
+            const low = spell(root, 0, "1"),
+              high = spell(root, n, d);
+            return (
+              <div className="diagram-cell interval-cell" key={n}>
+                <small className="interval-name">{name}</small>
+                <strong className="interval-notes">
+                  {low} <span aria-hidden="true">→</span>
+                  <span className="sr-only"> a </span> {high}
+                </strong>
+                <div className="semitone-track" aria-hidden="true">
+                  {Array.from({ length: 12 }, (_, i) => (
+                    <i key={i} className={i < n ? "on" : ""} />
+                  ))}
+                </div>
+                <p className="interval-count">
+                  <b>{n}</b> semitonos
+                </p>
+                <p className="interval-inverse">
+                  Invertida: {high} → {low} es una {inverse} ({e}) de <b>{12 - n}</b> semitonos.
+                </p>
               </div>
-              <p>
-                {d}: {n} semitonos · inversión {e}: {m}
-              </p>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
     );
