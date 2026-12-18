@@ -4,6 +4,7 @@ import { advancedCatalog } from "./advanced-catalog";
 import { curriculum, chapterLabels, chapterOrder } from "./curriculum";
 import { originalLevels, tunes } from "./guided-material";
 import { thirds, triads } from "./pilot-guides";
+import { legacyStudies } from "./legacy-studies";
 
 export const structuredChapters = ["thirds", "triads", "sevenths"];
 
@@ -43,6 +44,22 @@ export function levelsFor(chapter: string) {
     : chapter === "pent"
       ? originalLevels.filter((l) => /pent|transform|application|minor-context/.test(l.id))
       : originalLevels;
+}
+
+/** Example index that selects the complete study of a unit. */
+export const STUDY = -1;
+/** Complete study of a unit inherited from V1, if it has one. */
+export function studyFor(chapter: string, unit: number) {
+  const units =
+    chapter === "thirds"
+      ? thirds
+      : chapter === "triads"
+        ? triads
+        : chapter === "pent" || chapter === "voice"
+          ? levelsFor(chapter)
+          : [];
+  const id = units[unit]?.id;
+  return id === undefined ? undefined : legacyStudies[id];
 }
 
 export function unitTitlesFor(chapter: string): string[] {

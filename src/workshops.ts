@@ -100,10 +100,21 @@ function study(
     application: examples[3].intention,
   };
 }
+const letters = ["C", "D", "E", "F", "G", "A", "B"];
+// Letters travelled by each transposition: minor second, major second, minor third…
+const letterSteps = [0, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 6];
+/** Keeps the written interval, so F in A minor becomes E♭ in G minor and not D♯. */
+function moved(key: string, delta: number) {
+  const steps = ((delta % 12) + 12) % 12,
+    target = (pcs[key] + steps) % 12,
+    letter = letters[(letters.indexOf(key[0]) + letterSteps[steps]) % 7],
+    diff = (target - pcs[letter] + 12) % 12;
+  return diff === 0 ? letter : diff === 1 ? letter + "♯" : diff === 11 ? letter + "♭" : noteName(target);
+}
 // Braced names in instructional text follow the user's transposition.
 export function localStudy(text: string, delta: number) {
   return text.replace(/\{([A-G][b#]?)\}/g, (_, key: string) =>
-    delta % 12 ? noteName((pcs[key] + delta + 12) % 12) : key.replace("#", "♯").replace("b", "♭"),
+    delta % 12 ? moved(key, delta) : key.replace("#", "♯").replace("b", "♭"),
   );
 }
 const ii = "Dm7 G7 CM7 CM7",

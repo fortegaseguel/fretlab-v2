@@ -298,3 +298,17 @@ En los estudios instrumentales de cuatro compases, «Practicar enlaces» calcula
 
 - 134 pruebas, tipos y compilación de producción. En Chromium a 1440 × 900, con la cabecera de la lección desplazada, el mástil completo queda visible sobre el reproductor flotante. Se comprobó el cambio de vista durante la reproducción, el turno de respuesta de un taller y el ancho de 375 px sin desborde.
 - En el móvil el mástil sigue por debajo de la primera pantalla. Falta probar en tablet física y con guitarra si las herramientas están en la vista esperada.
+
+## 0.20 · Estudios completos en los capítulos de V1
+
+- Veinte estudios originales de ocho compases, con tempo, estilo y consigna propios. Cubren las cuatro unidades de Pentatónicas y fraseo, las cuatro de Conducción de voces, seis de Intervalos y segunda voz y seis de Tríadas. Las tres unidades restantes de cada uno de estos dos últimos capítulos son de oído, conexión en el mástil o canciones.
+- En cada unidad, «Otros ejemplos» permite elegir entre Ejemplo breve y Estudio completo. Los ejemplos originales de V1 no se modifican y siguen siendo el material de las etapas Comprender y Experimentar. Aplicar mantiene las canciones.
+- Con el estudio elegido, «Ahora tú» muestra su consigna y no la del ejemplo breve.
+- Las notas citadas en las consignas siguen la transposición y conservan el intervalo escrito (F en La menor pasa a E♭ en Sol menor). También en los talleres y en los ocho estudios de 0.18.
+
+### Verificación y pendientes
+
+- Cada estudio se realiza en 12 tonalidades sin cambiar sus voicings ni superar cuatro trastes de extensión, y todos sus compases se representan en la partitura. Una prueba exige que los acordes de tres notas y las llegadas largas pertenezcan al acorde cifrado.
+- Los veinte se abrieron en Chromium sin errores. Se comprobó la reproducción, el cambio a Ejemplo breve, las etapas y la transposición de la consigna.
+- Falta validarlos con guitarra: tempo, comodidad de las digitaciones e interés musical.
+- Varios ejemplos originales de conducción bidireccional usan duraciones como 0,65 pulsos, sin figura convencional. En ellos la partitura remite a la tablatura.

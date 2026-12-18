@@ -84,7 +84,7 @@ export const masterworks: Record<string, Example[]> = {
     ),
     work(
       "Línea de ocho compases: mayor y su relativa menor",
-      "Los arpegios suben en tresillo y la bajada busca el acorde siguiente. Canta A♭→G al entrar en Do y F→E al entrar en La menor: son las novenas bemoles de cada dominante.",
+      "Los arpegios suben en tresillo y la bajada busca el acorde siguiente. Canta {Ab}→{G} al entrar en {C} y {F}→{E} al entrar en {A} menor: son las novenas bemoles de cada dominante.",
       "C",
       "swing",
       132,
@@ -103,7 +103,7 @@ export const masterworks: Record<string, Example[]> = {
   modes: [
     work(
       "Dórico en semicorcheas",
-      "El groove manda. Deja que los silencios pesen tanto como las notas y apoya B, que es la sexta de Re menor y la tercera de Sol.",
+      "El groove manda. Deja que los silencios pesen tanto como las notas y apoya {B}, que es la sexta de {D} menor y la tercera de {G}.",
       "D",
       "funk",
       92,
@@ -116,7 +116,7 @@ export const masterworks: Record<string, Example[]> = {
     ),
     work(
       "Menor armónica con fraseo vocal",
-      "G♯ aparece solo sobre el dominante. El tresillo adorna la nota principal, así que tócalo ligero y sostén la llegada.",
+      "{G#} aparece solo sobre el dominante. El tresillo adorna la nota principal, así que tócalo ligero y sostén la llegada.",
       "A",
       "ballad",
       76,
@@ -162,8 +162,8 @@ export const masterworks: Record<string, Example[]> = {
   ],
   styles: [
     work(
-      "Blues de doce compases en La",
-      "La forma completa, con vuelta por F♯7 y Si menor. La línea pasa de C a C♯ sobre A7, baja a C natural sobre D7 y deja aire para que la base responda.",
+      "Blues de doce compases",
+      "La forma completa, con vuelta por {F#}7 y {B} menor. La línea pasa de {C} a {C#} sobre {A}7, baja a {C} sobre {D}7 y deja aire para que la base responda.",
       "A",
       "blues",
       108,

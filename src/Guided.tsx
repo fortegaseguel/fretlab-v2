@@ -20,6 +20,8 @@ import {
   levelOf,
   splitLevelTitle,
   chapterNumber,
+  STUDY,
+  studyFor,
 } from "./course";
 import { stepGuides, phaseGuides, stepQuestions, localizeStep } from "./lesson-steps";
 import { CourseHome, type ResumePoint } from "./components/CourseHome";
@@ -356,13 +358,17 @@ export function Guided({
   const guides = chapter === "thirds" ? thirds : chapter === "triads" ? triads : null;
   const levels = levelsFor(chapter);
   const level = levels[Math.min(unit, levels.length - 1)],
-    ex = level.examples[Math.min(exampleIndex, level.examples.length - 1)],
+    ex = level.examples[Math.max(0, Math.min(exampleIndex, level.examples.length - 1))],
     guide = guides?.[unit];
   const keys = Object.keys(ex.variants),
     key = keys.includes(variantKey) ? variantKey : keys[0];
+  const offered = songStage ? undefined : studyFor(chapter, unit);
+  const study = exampleIndex === STUDY ? offered : undefined;
   const source = useMemo(() => {
+    if (study) return study;
     if (chapter === "repertoire" || songStage) return tuneExample(tunes[tune]);
-    if (advancedUnit) return advancedUnit.examples[Math.min(exampleIndex, advancedUnit.examples.length - 1)];
+    if (advancedUnit)
+      return advancedUnit.examples[Math.max(0, Math.min(exampleIndex, advancedUnit.examples.length - 1))];
     if (guides) {
       const e = (chapter === "thirds" ? intervalDemos : triadDemos)[unit];
       if (phase === 1)
@@ -381,7 +387,7 @@ export function Guided({
     }
     const selected = phase === 1 && keys.length > 1 && key === "A" ? keys[1] : key;
     return originalExample(level, ex, selected);
-  }, [chapter, phase, tune, guides, unit, level, ex, key, advancedUnit, exampleIndex]);
+  }, [chapter, phase, tune, guides, unit, level, ex, key, advancedUnit, exampleIndex, study]);
   const effectivePlan = structured && intro === 0 ? "original" : plan;
   const cadenceId =
     chapter === "cadences" && advancedUnit
@@ -397,7 +403,7 @@ export function Guided({
     [effectivePlan, resource, source, seed, progEdits],
   );
   const mode =
-    !workshop && chapter !== "cadences" && variation === "original" && (phase === 2 || phase === 3)
+    !study && !workshop && chapter !== "cadences" && variation === "original" && (phase === 2 || phase === 3)
       ? chapter === "thirds"
         ? "mixed"
         : chapter === "triads"
@@ -623,6 +629,8 @@ export function Guided({
       setPlan("original");
     } else if (chapter === "cadences") setExampleIndex(Math.min(i, 2));
     else if (advancedUnit) setExampleIndex(i === 0 ? 0 : 1);
+    // The stages work on the short example.
+    else if (exampleIndex === STUDY) setExampleIndex(0);
     setVariation("original");
   }
   function next() {
@@ -664,7 +672,9 @@ export function Guided({
     guide?.concept ??
     (chapter === "repertoire"
       ? "Una melodía conocida permite oír cómo cambia su identidad cuando cambia la armonización."
-      : ex.explanation);
+      : study
+        ? level.intro
+        : ex.explanation);
   const stepTonic = (source.root + delta) % 12;
   const rawStepGuide = onIntroStep ? stepGuides[chapter]?.[intro] : undefined;
   const stepGuide = rawStepGuide
@@ -680,7 +690,11 @@ export function Guided({
       ? "Paso " + (intro + 1) + " de " + introSteps.length
       : (chapter === "repertoire" ? "Pieza " : "Estudio ") + (unit + 1) + " de " + units.length) +
     (hasPhases ? " · " + phases[phase] : "");
-  const lede = instruction(stepGuide?.objective ?? practiceSource.intention ?? phaseGuides[phase].objective);
+  const lede = instruction(
+    stepGuide?.objective ??
+      (study ? (guide?.concept ?? level.objective) : practiceSource.intention) ??
+      phaseGuides[phase].objective,
+  );
   useEffect(() => {
     if (view === "lesson") setResume({ chapter, title: chapterLabels[chapter] + " · " + title, intro, unit });
   }, [view, chapter, title, intro, unit, setResume]);
@@ -752,7 +766,8 @@ export function Guided({
       root: source.root,
       planLabel: plans[plan]?.label,
       resourceLabel: resourceLabels[resource as Resource],
-      exampleTitle: advancedUnit?.examples[exampleIndex]?.title ?? level.examples[exampleIndex]?.title,
+      exampleTitle:
+        study?.title ?? advancedUnit?.examples[exampleIndex]?.title ?? level.examples[exampleIndex]?.title,
       versionTitle: ex.variants[key]?.title,
       separated: !!guides,
     });
@@ -1038,7 +1053,9 @@ export function Guided({
   }
   const onExample = !introActive && !foundationOpen;
   const practising = onExample && focus === "practice";
-  const tutorTask = (
+  const tutorTask = study ? (
+    <p>{instruction(study.intention)}</p>
+  ) : (
     <>
       {workshop && effectivePlan === "original" && (
         <p>
@@ -1069,7 +1086,7 @@ export function Guided({
         </ol>
       )}
       {stepGuide && <p>{stepGuide.practice}</p>}
-      {!advanced && !guide && ex.caution && chapter !== "repertoire" && <p>{ex.caution}</p>}
+      {!advanced && !guide && !study && ex.caution && chapter !== "repertoire" && <p>{ex.caution}</p>}
     </>
   );
   const tutorDoNow =
@@ -1139,7 +1156,7 @@ export function Guided({
           </p>
         )}
         <p>{theory}</p>
-        {!workshop && practiceSource.intention && <p>{practiceSource.intention}</p>}
+        {!workshop && !study && practiceSource.intention && <p>{instruction(practiceSource.intention)}</p>}
         {(chapter === "cadences" || (resource === "designed" && effectivePlan !== "original")) &&
           (source.root + delta) % 12 !== 0 && (
             <p className="hint">
@@ -1173,7 +1190,7 @@ export function Guided({
         texturesAvailable,
         separable: !!guides && hasPhases,
         versions:
-          !advanced && !guides && chapter !== "repertoire" && hasPhases && phase !== 3
+          !study && !advanced && !guides && chapter !== "repertoire" && hasPhases && phase !== 3
             ? keys.map((k) => ({ key: k, title: ex.variants[k].title }))
             : undefined,
         version: key,
@@ -1184,6 +1201,7 @@ export function Guided({
     !introActive &&
     !foundationOpen &&
     ((advancedUnit && !songStage) ||
+      offered ||
       (!advanced && !guides && chapter !== "repertoire" && phase !== 3) ||
       (phase === 3 && chapter !== "cadences")) ? (
       <section>
@@ -1209,7 +1227,36 @@ export function Guided({
             ))}
           </div>
         )}
-        {!advanced && !guides && chapter !== "repertoire" && phase !== 3 && (
+        {offered && (
+          <div className="example-list" role="group" aria-label="Extensión del ejemplo">
+            {(
+              [
+                [0, "Ejemplo breve"],
+                [STUDY, "Estudio completo · " + offered.title],
+              ] as const
+            ).map(([index, label]) => {
+              const selected = (index === STUDY) === !!study;
+              return (
+                <button
+                  key={index}
+                  className={selected ? "selected" : ""}
+                  aria-pressed={selected}
+                  onClick={() => {
+                    setExampleIndex(index);
+                    setPhase(0);
+                    setVariation("original");
+                    setPlan("original");
+                    setAuto(true);
+                    setReplay((n) => n + 1);
+                  }}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        {!study && !advanced && !guides && chapter !== "repertoire" && phase !== 3 && (
           <div className="stack">
             <label>
               Ejemplo
@@ -1771,9 +1818,11 @@ export function Guided({
                     .map((id) =>
                       id.startsWith("version:")
                         ? "Versión " + (ex.variants[id.slice(8)]?.title ?? "")
-                        : id.startsWith("example:") && advancedUnit
-                          ? "Ejemplo " + (advancedUnit.examples[+id.slice(8)]?.title ?? "")
-                          : triedLabel(id, source.root),
+                        : id === "example:" + STUDY
+                          ? "Estudio completo"
+                          : id.startsWith("example:") && advancedUnit
+                            ? "Ejemplo " + (advancedUnit.examples[+id.slice(8)]?.title ?? "")
+                            : triedLabel(id, source.root),
                     )
                     .filter((x): x is string => !!x),
                 ),
