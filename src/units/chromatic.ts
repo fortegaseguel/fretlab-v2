@@ -215,7 +215,7 @@ export const chromatic = [
     "Porque cumple la misma función que una nota de aproximación: dura poco, está en la parte débil y cada voz llega por semitono a su sitio.",
     "Toma un vamp de un acorde y desliza desde abajo en un compás y desde arriba en el siguiente.",
     [
-      "Desde abajo",
+      "Desde el semitono inferior",
       "La forma de tres cuerdas sube un traste y descansa. La mano izquierda afloja entre los golpes.",
       "Em7 | r:e F#4+A#4+C#5:e G4+B4+D5:q r:q G4+B4+D5:q; Em7 | r:e F#4+A#4+C#5:e G4+B4+D5:q r:h; A7 | r:e F#4+A#4+D#5:e G4+B4+E5:q r:q G4+B4+E5:q; Em7 | r:e F#4+A#4+C#5:e G4+B4+D5:h.",
     ],

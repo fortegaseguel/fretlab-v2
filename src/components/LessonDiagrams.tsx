@@ -103,7 +103,7 @@ export function ScaleComparison({ root }: { root: number }) {
     </section>
   );
 }
-export function ResolutionDiagram({ harmony }: { harmony: HarmonySpan[] }) {
+export function ResolutionDiagram({ harmony, tonic }: { harmony: HarmonySpan[]; tonic?: number }) {
   const pairs = harmony
     .slice(0, -1)
     .map((a, i) => ({ a, b: harmony[i + 1], index: i }))
@@ -115,14 +115,14 @@ export function ResolutionDiagram({ harmony }: { harmony: HarmonySpan[] }) {
   const { a, b } = pairs[Math.min(selected, pairs.length - 1)],
     from = reverse ? b : a,
     to = reverse ? a : b;
-  const options = resolutionOptions(from, to);
+  const options = resolutionOptions(from, to, tonic);
   return (
     <section className="lesson-diagram">
       <h3>Conexiones y resoluciones</h3>
       <div className="controls">
         {pairs.map((p, i) => (
           <button key={p.index} className={selected === i ? "selected" : ""} onClick={() => setSelected(i)}>
-            {chordName(p.a)} → {chordName(p.b)}
+            {chordName(p.a, tonic)} → {chordName(p.b, tonic)}
           </button>
         ))}
         <button onClick={() => setReverse((v) => !v)} aria-pressed={reverse}>
@@ -134,9 +134,9 @@ export function ResolutionDiagram({ harmony }: { harmony: HarmonySpan[] }) {
         posibilidades melódicas, no voces simultáneas obligatorias.
       </p>
       <div className="resolution-header">
-        <strong>{chordName(from)}</strong>
+        <strong>{chordName(from, tonic)}</strong>
         <span>Distancia</span>
-        <strong>{chordName(to)}</strong>
+        <strong>{chordName(to, tonic)}</strong>
       </div>
       {options.slice(0, expanded ? options.length : 4).map((r, i) => (
         <div className="resolution-row" key={r.fromDegree + ":" + r.toDegree + ":" + i}>

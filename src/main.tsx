@@ -3,6 +3,7 @@ import { usePreference } from "./preferences";
 import { useHistoryPlace } from "./history";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { ReferencePanel } from "./components/ReferencePanel";
 import { openReference } from "./reference";
 import { Guided } from "./Guided";
@@ -131,44 +132,46 @@ function App() {
             </button>
           </div>
         )}
-        {space === "study" ? (
-          <Guided
-            key={visit}
-            onSave={save}
-            onJam={open}
-            onLab={(m) => {
-              setLabMaterial(m ?? null);
-              setSpace("playground");
-            }}
-          />
-        ) : space === "playground" ? (
-          <Playground
-            key={labMaterial?.id ?? "free"}
-            initialMaterial={labMaterial}
-            onCloseExample={() => setLabMaterial(null)}
-            onStudy={() => setSpace("study")}
-            onSave={save}
-            onJam={open}
-          />
-        ) : space === "jam" ? (
-          <Jam
-            key={material?.id ?? "empty"}
-            material={material}
-            onSave={save}
-            onLibrary={() => setSpace("library")}
-          />
-        ) : space === "atlas" ? (
-          <Atlas
-            onSave={save}
-            onJam={open}
-            onOpen={(chapter) => {
-              localStorage.setItem("fretlab.atlas.chapter", chapter);
-              setSpace("study");
-            }}
-          />
-        ) : (
-          <Library onOpen={open} onSave={save} />
-        )}
+        <ErrorBoundary key={space} onHome={goIndex}>
+          {space === "study" ? (
+            <Guided
+              key={visit}
+              onSave={save}
+              onJam={open}
+              onLab={(m) => {
+                setLabMaterial(m ?? null);
+                setSpace("playground");
+              }}
+            />
+          ) : space === "playground" ? (
+            <Playground
+              key={labMaterial?.id ?? "free"}
+              initialMaterial={labMaterial}
+              onCloseExample={() => setLabMaterial(null)}
+              onStudy={() => setSpace("study")}
+              onSave={save}
+              onJam={open}
+            />
+          ) : space === "jam" ? (
+            <Jam
+              key={material?.id ?? "empty"}
+              material={material}
+              onSave={save}
+              onLibrary={() => setSpace("library")}
+            />
+          ) : space === "atlas" ? (
+            <Atlas
+              onSave={save}
+              onJam={open}
+              onOpen={(chapter) => {
+                localStorage.setItem("fretlab.atlas.chapter", chapter);
+                setSpace("study");
+              }}
+            />
+          ) : (
+            <Library onOpen={open} onSave={save} />
+          )}
+        </ErrorBoundary>
       </main>
       <nav className="bottomnav" aria-label="Espacios">
         {spaces.map(([id, label]) => (

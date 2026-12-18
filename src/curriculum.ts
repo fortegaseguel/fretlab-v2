@@ -10,6 +10,7 @@ export const chapterLabels: Record<string, string> = {
   chromatic: "Cromatismos y disminuidos de paso",
   colors: "Escalas sobre el dominante",
   timing: "El momento de resolver",
+  interchange: "Intercambio modal",
   harmony: "Estructuras superiores y voicings",
   solos: "Del motivo al solo",
   thirds: "Intervalos y segunda voz",
@@ -171,13 +172,13 @@ export const curriculum: Level[] = [
   {
     id: "n6",
     title: "Nivel 6 · Expansión del vocabulario armónico",
-    chapters: ["original", "harmony"],
+    chapters: ["original", "interchange", "harmony"],
     topics: [
       { title: "Dominantes secundarios", status: "ok", chapter: "original" },
       { title: "Sustituciones tritonales", status: "ok", chapter: "harmony" },
       { title: "Dominantes alterados", status: "partial", chapter: "original" },
       { title: "Disminuidos sobre dominantes", status: "ok", chapter: "cadences" },
-      { title: "Intercambio modal", status: "ok", chapter: "original" },
+      { title: "Intercambio modal", status: "ok", chapter: "interchange" },
       { title: "Superposición de tríadas y arpegios", status: "partial", chapter: "original" },
       { title: "Estructuras superiores", status: "ok", chapter: "harmony" },
       {

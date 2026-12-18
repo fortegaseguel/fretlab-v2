@@ -87,6 +87,11 @@ export function MoreAbout({ text, root, harmony }: { text: string; root: number;
                 {s.name}
               </button>
             ))}
+            {ideas.some((c) => c.id === "interchange") && (
+              <button onClick={() => openReference({ tab: "borrow", root })}>
+                Mapa de acordes prestados
+              </button>
+            )}
             {ideas.map((c) => (
               <button key={c.id} onClick={() => openReference({ tab: "concepts", concept: c.id, root })}>
                 {c.name}

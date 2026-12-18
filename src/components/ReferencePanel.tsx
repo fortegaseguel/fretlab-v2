@@ -5,12 +5,14 @@ import { onReference } from "../reference";
 import { scaleById } from "../scale-lore";
 import { noteName } from "../music";
 import { localStudy } from "../workshops";
+import { BorrowMap } from "./BorrowMap";
 import { ChordLibrary } from "./ChordLibrary";
 import { ScaleReference } from "./ScaleReference";
 
 const tabs = [
   ["scales", "Escalas y su origen"],
   ["chords", "Acordes"],
+  ["borrow", "Acordes prestados"],
   ["concepts", "Conceptos"],
 ] as const;
 type Tab = (typeof tabs)[number][0];
@@ -78,7 +80,7 @@ export function ReferencePanel({ onChapter }: { onChapter: (chapter: string) => 
         setTab(r.tab);
         if (r.root !== undefined) setRoot(r.root);
         if (r.tab === "concepts") setConcept(r.concept);
-        else if (r.scale) setScale(r.scale);
+        else if ("scale" in r && r.scale) setScale(r.scale);
         setOpen(true);
       }),
     [setRoot, setScale],
@@ -125,6 +127,21 @@ export function ReferencePanel({ onChapter }: { onChapter: (chapter: string) => 
               onScale={setScale}
               onScaleInfo={() => setTab("scales")}
             />
+          ) : tab === "borrow" ? (
+            <>
+              <BorrowMap root={root} onRoot={setRoot} />
+              <p>
+                <button
+                  className="link"
+                  onClick={() => {
+                    setOpen(false);
+                    onChapter("interchange");
+                  }}
+                >
+                  Ir al capítulo de intercambio modal
+                </button>
+              </p>
+            </>
           ) : (
             <ConceptList
               key={concept}

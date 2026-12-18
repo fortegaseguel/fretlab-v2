@@ -191,6 +191,8 @@ export function applyTexture(
           .filter((p) => p <= ceiling - 7 && p >= 40);
         const cost = (p: number) =>
           (previousBass === undefined ? Math.abs(p - 45) : Math.abs(p - previousBass)) +
+          // A bass that follows its nearest neighbour must not climb into the voices above.
+          Math.max(0, p - 50) +
           (pc(p) === pcs[0] ? 0 : 2.5);
         bass = options.sort((a, b) => cost(a) - cost(b))[0];
         if (bass !== undefined) {

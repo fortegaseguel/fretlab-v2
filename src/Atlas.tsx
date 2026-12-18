@@ -125,7 +125,14 @@ const skills = [
     title: "Armonía avanzada",
     chapter: "original",
     requires: ["modes", "sevenths", "phrasing"],
-    concept: "Dominantes alterados, intercambio modal y sustituciones.",
+    concept: "Dominantes secundarios, alterados y sustituciones.",
+  },
+  {
+    id: "interchange",
+    title: "Intercambio modal",
+    chapter: "interchange",
+    requires: ["modes", "cadences"],
+    concept: "Acordes prestados del modo paralelo y sus escalas.",
   },
   {
     id: "repertoire",

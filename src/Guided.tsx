@@ -66,6 +66,7 @@ import { useMemo, useState, useEffect, useRef } from "react";
 import { Workbench } from "./components/Workbench";
 import { Instrument, type LessonFocus } from "./components/Instrument";
 import { useHistoryPlace } from "./history";
+import { BorrowMap } from "./components/BorrowMap";
 import { MoreAbout } from "./components/MoreAbout";
 import { RegionBar } from "./components/RegionBar";
 import { EarTraining } from "./components/EarTraining";
@@ -322,7 +323,7 @@ export function Guided({
     [seed, setSeed] = useState(0),
     [variantKey, setVariantKey] = useState("A"),
     [exampleIndex, setExampleIndex] = useState(0),
-    [tune, setTune] = useState(chapter === "repertoire" && tunes[unit] ? unit : 0),
+    [tune, setTune] = useState(0),
     [min, setMin] = usePreference<number>("guided.min", 0, fretValid),
     [max, setMax] = usePreference<number>("guided.max", 12, fretValid),
     [delta, setDelta] = usePreference("guided.delta", 0),
@@ -411,7 +412,7 @@ export function Guided({
     if (study && passage && opened)
       return opened.take === "study" ? excerptOf(study, passage) : comparison(study, passage[opened.take]);
     if (study) return study;
-    if (chapter === "repertoire" || songStage) return tuneExample(tunes[tune]);
+    if (songStage) return tuneExample(tunes[tune]);
     if (advancedUnit)
       return advancedUnit.examples[Math.max(0, Math.min(exampleIndex, advancedUnit.examples.length - 1))];
     if (guides) {
@@ -712,7 +713,6 @@ export function Guided({
                   ? "thirds"
                   : "motif",
     );
-    if (c === "repertoire") setTune(u);
     setPhase(0);
     setExampleIndex(0);
     setVariantKey("A");
@@ -747,10 +747,8 @@ export function Guided({
   }
   function goRoute(i: number) {
     if (i < introCount) openStep(i);
-    else if (i < routeLength) {
-      move(chapter, i - introCount, true);
-      if (chapter === "repertoire") setTune(i - introCount);
-    } else {
+    else if (i < routeLength) move(chapter, i - introCount, true);
+    else {
       const following = chapters[chapters.findIndex(([id]) => id === chapter) + 1];
       if (following) move(following[0]);
       else goHome();
@@ -802,7 +800,6 @@ export function Guided({
     const before = precedingChapter[0];
     const last = unitTitlesFor(before).length - 1;
     move(before, last, true);
-    if (before === "repertoire") setTune(last);
     window.scrollTo({ top: 0 });
   }
   function previous() {
@@ -833,17 +830,11 @@ export function Guided({
   const title =
     structured && intro < introSteps.length
       ? introSteps[intro]
-      : chapter === "repertoire"
-        ? tunes[tune].title
-        : (advancedUnit?.title ?? guide?.title ?? level.title);
+      : (advancedUnit?.title ?? guide?.title ?? level.title);
   const theory =
     (advancedUnit && instruction(advancedUnit.theory)) ??
     guide?.concept ??
-    (chapter === "repertoire"
-      ? "Una melodía conocida permite oír cómo cambia su identidad cuando cambia la armonización."
-      : study
-        ? level.intro
-        : readable(ex.explanation));
+    (study ? level.intro : readable(ex.explanation));
   const stepTonic = (source.root + delta) % 12;
   const rawStepGuide = onIntroStep ? stepGuides[chapter]?.[intro] : undefined;
   const stepGuide = rawStepGuide
@@ -1030,6 +1021,18 @@ export function Guided({
     setView("home");
     window.scrollTo({ top: 0 });
   }
+  const colorInfo = useMemo(() => {
+    const resource = colorResources.find(([id]) => id === color)!;
+    if (color === "none") return null;
+    const played =
+      activeTexture !== "original"
+        ? extendExample(practiceSource)
+        : effectivePlan !== "original"
+          ? practiceSource
+          : editChords(mode === "original" ? source : applyVariant(source, mode, seed), progEdits);
+    return { added: addColor(played, color).added, about: resource[2], concept: resource[3] };
+  }, [color, activeTexture, practiceSource, effectivePlan, mode, source, seed, progEdits]);
+  // Every hook runs before this point: the index and the lessons share the component.
   if (view === "home")
     return (
       <CourseHome
@@ -1135,17 +1138,6 @@ export function Guided({
       </label>
     </details>
   );
-  const colorInfo = useMemo(() => {
-    const resource = colorResources.find(([id]) => id === color)!;
-    if (color === "none") return null;
-    const played =
-      activeTexture !== "original"
-        ? extendExample(practiceSource)
-        : effectivePlan !== "original"
-          ? practiceSource
-          : editChords(mode === "original" ? source : applyVariant(source, mode, seed), progEdits);
-    return { added: addColor(played, color).added, about: resource[2], concept: resource[3] };
-  }, [color, activeTexture, practiceSource, effectivePlan, mode, source, seed, progEdits]);
   const regionBar = (
     <RegionBar
       min={min}
@@ -1388,7 +1380,7 @@ export function Guided({
         </ol>
       )}
       {stepGuide && <p>{stepGuide.practice}</p>}
-      {!advancedUnit && !guide && !study && ex.caution && chapter !== "repertoire" && <p>{ex.caution}</p>}
+      {!advancedUnit && !guide && !study && ex.caution && <p>{ex.caution}</p>}
     </>
   );
   const tutorDoNow =
@@ -1469,11 +1461,7 @@ export function Guided({
           )}
       </>
     );
-  const exampleCount = advancedUnit
-    ? advancedUnit.examples.length
-    : !guides && chapter !== "repertoire"
-      ? level.examples.length
-      : 1;
+  const exampleCount = advancedUnit ? advancedUnit.examples.length : !guides ? level.examples.length : 1;
   const tutorSuggestions = foundationOpen
     ? []
     : suggestFor({
@@ -1493,7 +1481,7 @@ export function Guided({
         texturesAvailable,
         separable: !!guides && hasPhases,
         versions:
-          !study && !advancedUnit && !guides && chapter !== "repertoire" && hasPhases && phase !== 3
+          !study && !advancedUnit && !guides && hasPhases && phase !== 3
             ? keys.map((k) => ({ key: k, title: ex.variants[k].title }))
             : undefined,
         version: key,
@@ -1505,7 +1493,7 @@ export function Guided({
     !foundationOpen &&
     ((advancedUnit && !songStage) ||
       offered ||
-      (!advancedUnit && !guides && chapter !== "repertoire" && phase !== 3) ||
+      (!advancedUnit && !guides && phase !== 3) ||
       (phase === 3 && chapter !== "cadences")) ? (
       <section>
         <h3>Otros ejemplos</h3>
@@ -1525,7 +1513,7 @@ export function Guided({
                   setReplay((n) => n + 1);
                 }}
               >
-                {e.title}
+                {instruction(e.title)}
               </button>
             ))}
           </div>
@@ -1563,7 +1551,7 @@ export function Guided({
             })}
           </div>
         )}
-        {!study && !advancedUnit && !guides && chapter !== "repertoire" && phase !== 3 && (
+        {!study && !advancedUnit && !guides && phase !== 3 && (
           <div className="stack">
             <label>
               Ejemplo
@@ -1978,7 +1966,7 @@ export function Guided({
                     compact
                     demonstrate
                     autoPlay={auto}
-                    workshop={hasPhases && chapter !== "repertoire" && !songStage && !passage}
+                    workshop={hasPhases && !songStage && !passage}
                     repeat={!!passage}
                     panelKey={"guided." + chapter}
                     focus={focus}
@@ -2001,11 +1989,13 @@ export function Guided({
                       chapter === "harmony" ||
                       chapter === "timing" ||
                       chapter === "cadences" ||
+                      chapter === "interchange" ||
                       chapter === "chromatic" ||
                       chapter === "sevenths" ||
                       effectivePlan !== "original") && (
                       <ResolutionDiagram
                         key={practiceSource.title + ":" + JSON.stringify(progEdits)}
+                        tonic={(source.root + delta) % 12}
                         harmony={practiceSource.chords.map((h) => ({ ...h, root: (h.root + delta) % 12 }))}
                       />
                     )}
@@ -2128,6 +2118,17 @@ export function Guided({
                       </details>
                     </div>
                   </>
+                )}
+                {chapter === "interchange" && (
+                  <details className="more-about" key={"borrow:" + focus} open={!practising}>
+                    <summary>Mapa de acordes prestados y sus escalas</summary>
+                    <BorrowMap
+                      key={unit}
+                      root={(source.root + delta) % 12}
+                      unit={unit}
+                      onStudy={(u) => goRoute(introCount + u)}
+                    />
+                  </details>
                 )}
                 {moreAbout}
                 {result.material && (

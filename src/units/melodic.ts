@@ -158,7 +158,7 @@ export const phrasing = [
       "D | A4:q. B4:e D5:q A4; Bm | F#4:q. G4:e B4:q F#4; G | B4:q. C#5:e D5:q B4; A D | A4:q. E4:e F#4:h",
     ],
     [
-      "Respuesta corta",
+      "Una respuesta más corta",
       "Pregunta larga y respuesta de tres notas. La desproporción también convence.",
       "D | A4:e B4 D5 E5 F#5:q E5; G | D5:e B4 G4 A4 B4:h; A | r:h C#5:e B4 A4:q; D | F#4:w",
     ],

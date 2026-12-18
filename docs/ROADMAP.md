@@ -405,3 +405,26 @@ En los estudios instrumentales de cuatro compases, «Practicar enlaces» calcula
 - Falta validar de oído y con guitarra los 99 estudios: música, tempos y posturas.
 - Los estudios nuevos no tienen la lectura guiada por pasajes de 0.22 y 0.23.
 - Falta probar en un teléfono físico.
+
+## 0.26 · Intercambio modal, repertorio rehecho y navegación
+
+### Corregido
+
+- **Pantalla en blanco:** en 0.25, abrir un capítulo desde el índice podía vaciar la app, porque un hook se llamaba después de un `return`. `hooks.test.ts` impide que vuelva a ocurrir. Si una pantalla falla, el menú sigue visible y ofrece volver al índice.
+- **Repertorio aplicado:** las cuatro etapas mostraban lo mismo, «Ahora tú» estaba vacío y muchos datos heredados de V1 eran erróneos: acordes corridos un compás por la anacrusa, melodías incompletas o repetidas. Se reescribió como 19 piezas de dominio público con cuatro etapas: melodía, llegadas, melodía con acordes y rearmonización. Se retiraron `pilot-repertoire.json`, los duplicados y los motivos de dos a cuatro compases.
+- **Digitación:** dentro de un acorde, las cuerdas al aire ya no se mezclan con trastes agudos si hay otra forma.
+- **Bajo de las texturas:** ya no sube hasta las voces superiores.
+- **Nombres:** el diagrama de resoluciones sigue la tonalidad (A♭maj7, no G♯maj7) y los títulos de los ejemplos se transportan.
+- **Tempo:** dos ejemplos con el mismo título compartían el tempo guardado.
+
+### Nuevo
+
+- **Intercambio modal**, capítulo del nivel 6: 14 estudios con cuatro ejemplos, de la idea de «una tónica, dos familias» a un solo con cuatro préstamos. Los tres primeros tienen estudio completo y lectura guiada (10 pasajes).
+- **Mapa de acordes prestados**, en el capítulo y en Consulta: 14 préstamos desde mayor y desde menor, en cualquier tonalidad. Muestra de qué modo viene cada uno, qué notas cambian, cómo se usa, con qué escalas tocar y cómo suena en contexto.
+
+### Verificación y pendientes
+
+- Pruebas: 12 tonalidades para todos los ejemplos, acordes contra notas largas en el repertorio, y origen y escalas de cada préstamo.
+- Navegador: todos los capítulos, estudios y etapas, y los accesos desde índice, objetivos, temas y Consulta, en escritorio y en ancho de móvil.
+- Falta validar de oído y con guitarra las rearmonizaciones y los estudios nuevos.
+- El progreso se guarda por posición: en Repertorio, las piezas cambiadas heredan la marca de la que ocupaba su lugar.

@@ -3,7 +3,7 @@
 import { advancedCatalog } from "./advanced-catalog";
 import { moreUnits } from "./units";
 import { curriculum, chapterLabels, chapterOrder } from "./curriculum";
-import { originalLevels, tunes } from "./guided-material";
+import { originalLevels } from "./guided-material";
 import { thirds, triads } from "./pilot-guides";
 import { legacyStudies } from "./legacy-studies";
 import { advancedStudies } from "./advanced-studies";
@@ -77,7 +77,6 @@ export function unitTitlesFor(chapter: string): string[] {
   if (advanced) return advanced.map((u) => u.title);
   if (chapter === "thirds") return thirds.map((g) => g.title);
   if (chapter === "triads") return triads.map((g) => g.title);
-  if (chapter === "repertoire") return tunes.map((t) => t.title);
   const more = chapter === "pent" || chapter === "voice" ? moreUnits[chapter] : [];
   return [...levelsFor(chapter), ...more].map((l) => l.title);
 }
@@ -126,7 +125,8 @@ export const chapterSummaries: Record<string, string> = {
   modes: "Menor natural, armónica y melódica; color modal sin cambiar de posición.",
   voice: "Notas guía y movimientos mínimos entre acordes.",
   cadences: "I–IV–V7–I, i–V7–i, ii–V7–I y iiø–V7–i con frases graduadas.",
-  original: "Dominantes secundarios, intercambio modal y lenguaje armónico.",
+  original: "Dominantes secundarios, dominantes alterados y lenguaje armónico.",
+  interchange: "Acordes prestados del modo paralelo: de dónde nacen, cómo se usan y qué escala tocar.",
   styles: "Blues, neo soul, rock, funk, bossa, swing, balada y fusión: vocabulario y textura.",
   repertoire: "Melodías conocidas para aplicar y rearmonizar lo aprendido.",
 };
@@ -152,6 +152,7 @@ export const goals: { label: string; chapter: string }[] = [
   { label: "Quiero explorar modos", chapter: "modes" },
   { label: "Quiero resolver dominantes", chapter: "cadences" },
   { label: "Quiero enlazar posiciones", chapter: "navigation" },
+  { label: "Quiero entender los acordes prestados", chapter: "interchange" },
   { label: "Quiero rearmonizar", chapter: "harmony" },
   { label: "Quiero construir un solo", chapter: "solos" },
   { label: "Quiero tocar blues, funk o bossa", chapter: "styles" },
