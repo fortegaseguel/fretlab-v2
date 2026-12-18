@@ -1,3 +1,174 @@
-import {useState} from "react";import {usePreference} from "./preferences";
-const skills=[{id:"intervals",title:"Intervalos y segunda voz",chapter:"thirds",requires:[],concept:"Distancias, cualidades, inversiones y movimiento de voces."},{id:"triads",title:"Tríadas e inversiones",chapter:"triads",requires:["intervals"],concept:"Construcción por terceras, cualidades, disposición y armonización."},{id:"pent",title:"Pentatónica contextual",chapter:"pent",requires:["intervals"],concept:"Motivos, notas objetivo y color sobre acordes."},{id:"voice",title:"Conducción de voces",chapter:"voice",requires:["intervals","triads"],concept:"Notas comunes, movimiento contrario y resolución."},{id:"sevenths",title:"Tétradas y arpegios",chapter:"sevenths",requires:["triads","voice"],concept:"Séptimas, extensiones y notas guía."},{id:"modes",title:"Modos y escalas madres",chapter:"modes",requires:["triads","sevenths"],concept:"Colecciones, grados, funciones y colores."},{id:"phrasing",title:"Construcción de frases",chapter:"phrasing",requires:["pent","voice"],concept:"Aproximaciones, enclosures, ritmo y motivos."},{id:"styles",title:"Lenguaje estilístico",chapter:"styles",requires:["phrasing","sevenths"],concept:"Blues, neo soul y aplicación armónica."},{id:"language",title:"Armonía avanzada",chapter:"original",requires:["modes","sevenths","phrasing"],concept:"Dominantes alterados, intercambio modal y sustituciones."},{id:"repertoire",title:"Aplicación al repertorio",chapter:"repertoire",requires:["voice","phrasing"],concept:"Melodía, acompañamiento y arreglos propios."}];
-export function Atlas({onOpen}:{onOpen:(chapter:string)=>void}){const [status,setStatus]=usePreference<Record<string,string>>("atlas",{}),[filter,setFilter]=useState("");return <><div className="eyebrow">ATLAS / MAPA DE CONOCIMIENTO</div><h1>Lenguaje musical</h1><p>Recorre las relaciones entre recursos. Los estados son declarados por ti: no son resultados de evaluaciones.</p><input className="course-search" placeholder="Buscar habilidad" value={filter} onChange={e=>setFilter(e.target.value)}/><div className="atlas-grid">{skills.filter(s=>(s.title+" "+s.concept).toLowerCase().includes(filter.toLowerCase())).map(s=><article className="atlas-card" key={s.id}><small>{s.requires.length?"DESARROLLO":"FUNDAMENTO"}</small><h2>{s.title}</h2><p>{s.concept}</p><div className="atlas-deps">{s.requires.map(id=><span key={id}>{skills.find(x=>x.id===id)?.title}</span>)}</div><label>Estado <select value={status[s.id]??"pending"} onChange={e=>setStatus(old=>({...old,[s.id]:e.target.value}))}><option value="pending">Por explorar</option><option value="practice">En práctica</option><option value="known">Comprendido (declarado)</option></select></label><button className="primary" onClick={()=>onOpen(s.chapter)}>Explorar habilidad</button></article>)}</div></>}
+import { useState } from "react";
+import { usePreference } from "./preferences";
+const skills = [
+  {
+    id: "navigation",
+    title: "Rutas y posiciones",
+    chapter: "navigation",
+    requires: ["triads"],
+    concept: "CAGED, arpegios en una cuerda, diagonales y enlaces entre posiciones.",
+  },
+  {
+    id: "development",
+    title: "Desarrollo melódico y ritmo",
+    chapter: "development",
+    requires: ["phrasing"],
+    concept: "Secuencias, enclosures y desplazamiento de acentos sobre una base.",
+  },
+  {
+    id: "colors",
+    title: "Escalas sobre el dominante",
+    chapter: "colors",
+    requires: ["modes"],
+    concept: "Menores paralelas, frigio dominante, lidio dominante y escala alterada.",
+  },
+  {
+    id: "timing",
+    title: "El momento de resolver",
+    chapter: "timing",
+    requires: ["cadences"],
+    concept: "Anticipaciones, retardos, cadencia rota y resolución en menor.",
+  },
+  {
+    id: "harmony",
+    title: "Estructuras superiores y voicings",
+    chapter: "harmony",
+    requires: ["sevenths"],
+    concept: "Tríadas sobre dominantes, disminuidos, sustitución tritonal, drop 2 y drop 3.",
+  },
+  {
+    id: "solos",
+    title: "Del motivo al solo",
+    chapter: "solos",
+    requires: ["language"],
+    concept: "Desarrollo de un solo, diálogo de blues y funk y rearmonización de una melodía.",
+  },
+
+  {
+    id: "intervals",
+    title: "Intervalos y segunda voz",
+    chapter: "thirds",
+    requires: [],
+    concept: "Distancias, cualidades, inversiones y movimiento de voces.",
+  },
+  {
+    id: "triads",
+    title: "Tríadas e inversiones",
+    chapter: "triads",
+    requires: ["intervals"],
+    concept: "Construcción por terceras, cualidades, disposición y armonización.",
+  },
+  {
+    id: "pent",
+    title: "Pentatónica contextual",
+    chapter: "pent",
+    requires: ["intervals"],
+    concept: "Motivos, notas objetivo y color sobre acordes.",
+  },
+  {
+    id: "voice",
+    title: "Conducción de voces",
+    chapter: "voice",
+    requires: ["intervals", "triads"],
+    concept: "Notas comunes, movimiento contrario y resolución.",
+  },
+  {
+    id: "sevenths",
+    title: "Tétradas y arpegios",
+    chapter: "sevenths",
+    requires: ["triads", "voice"],
+    concept: "Séptimas, extensiones y notas guía.",
+  },
+  {
+    id: "cadences",
+    title: "Cuatro progresiones de referencia",
+    chapter: "cadences",
+    requires: ["voice", "triads"],
+    concept: "I–IV–V7–I, i–V7–i y las dos cadencias ii–V–I.",
+  },
+  {
+    id: "modes",
+    title: "Modos y escalas madres",
+    chapter: "modes",
+    requires: ["triads", "sevenths"],
+    concept: "Colecciones, grados, funciones y colores.",
+  },
+  {
+    id: "phrasing",
+    title: "Construcción de frases",
+    chapter: "phrasing",
+    requires: ["pent", "voice"],
+    concept: "Aproximaciones, enclosures, ritmo y motivos.",
+  },
+  {
+    id: "styles",
+    title: "Lenguaje estilístico",
+    chapter: "styles",
+    requires: ["phrasing", "sevenths"],
+    concept: "Blues, neo soul y aplicación armónica.",
+  },
+  {
+    id: "language",
+    title: "Armonía avanzada",
+    chapter: "original",
+    requires: ["modes", "sevenths", "phrasing"],
+    concept: "Dominantes alterados, intercambio modal y sustituciones.",
+  },
+  {
+    id: "repertoire",
+    title: "Aplicación al repertorio",
+    chapter: "repertoire",
+    requires: ["voice", "phrasing"],
+    concept: "Melodía, acompañamiento y arreglos propios.",
+  },
+];
+export function Atlas({ onOpen }: { onOpen: (chapter: string) => void }) {
+  const [status, setStatus] = usePreference<Record<string, string>>("atlas", {}),
+    [filter, setFilter] = useState("");
+  return (
+    <>
+      <div className="eyebrow">ATLAS / MAPA DE CONOCIMIENTO</div>
+      <h1>Lenguaje musical</h1>
+      <p>
+        Recorre las relaciones entre recursos. Los estados son declarados por ti: no son resultados de
+        evaluaciones.
+      </p>
+      <input
+        className="course-search"
+        placeholder="Buscar habilidad"
+        value={filter}
+        onChange={(e) => setFilter(e.target.value)}
+      />
+      <div className="atlas-grid">
+        {skills
+          .filter((s) => (s.title + " " + s.concept).toLowerCase().includes(filter.toLowerCase()))
+          .map((s) => (
+            <article className="atlas-card" key={s.id}>
+              <small>{s.requires.length ? "DESARROLLO" : "FUNDAMENTO"}</small>
+              <h2>{s.title}</h2>
+              <p>{s.concept}</p>
+              <div className="atlas-deps">
+                {s.requires.map((id) => (
+                  <span key={id}>{skills.find((x) => x.id === id)?.title}</span>
+                ))}
+              </div>
+              <label>
+                Estado{" "}
+                <select
+                  value={status[s.id] ?? "pending"}
+                  onChange={(e) => setStatus((old) => ({ ...old, [s.id]: e.target.value }))}
+                >
+                  <option value="pending">Por explorar</option>
+                  <option value="practice">En práctica</option>
+                  <option value="known">Comprendido (declarado)</option>
+                </select>
+              </label>
+              <button className="primary" onClick={() => onOpen(s.chapter)}>
+                Explorar habilidad
+              </button>
+            </article>
+          ))}
+      </div>
+    </>
+  );
+}

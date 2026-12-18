@@ -1,90 +1,3 @@
-
-.fretboard-scroll {
-  padding: 16px 20px 26px;
-  overflow-x: auto;
-}
-
-.fretboard {
-  display: grid;
-  min-width: max-content;
-}
-
-.string-row {
-  display: contents;
-}
-
-.fret-number {
-  text-align: center;
-  color: var(--faint);
-  font-family: ui-monospace, monospace;
-  font-size: 10px;
-  line-height: 26px;
-}
-
-.string-label {
-  align-self: center;
-  color: var(--faint);
-  font-size: 11px;
-}
-
-.fret-cell {
-  height: 46px;
-  min-width: 48px;
-  border-radius: 0;
-  border-width: 0 2px 1px 0;
-  border-color: var(--neck-line);
-  background: var(--neck);
-  position: relative;
-  display: grid;
-  place-items: center;
-  padding: 0;
-}
-
-.fret-cell:before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: var(--neck-string);
-  opacity: 0.5;
-}
-
-.fret-cell span {
-  z-index: 1;
-  width: 27px;
-  height: 27px;
-  border-radius: 100%;
-  display: grid;
-  place-items: center;
-  color: var(--neck-string);
-  font-size: 11px;
-  font-weight: 600;
-  background: transparent;
-}
-
-.fret-cell.in-scale span {
-  background: var(--scale-note);
-  color: var(--ink);
-}
-
-.fret-cell.tonic.in-scale span {
-  background: var(--fundamental);
-  color: var(--desk);
-}
-
-.fret-cell.playing span {
-  background: var(--accent);
-  color: var(--desk);
-  outline: 2px solid var(--finger-ring);
-  transform: scale(1.15);
-}
-
-.fret-cell.target span {
-  outline: 2px dashed var(--accent);
-}
-
 .tab-tuning,
 .tab-event {
   display: flex;
@@ -132,35 +45,6 @@
   color: var(--accent);
 }
 
-.engraved-tab {
-  overflow: auto;
-  max-height: 450px;
-  margin: 20px 0;
-}
-
-  .fretboard-scroll {
-    padding: 14px 12px 20px;
-  }
-
-  .fret-cell {
-    height: 48px;
-    min-width: 47px;
-  }
-
-.instrument-surface .fretboard-scroll {
-  padding: 3px 14px 9px;
-}
-
-.instrument-surface .fret-cell {
-  height: 29px;
-  min-width: 40px;
-}
-
-.instrument-surface .fret-cell span {
-  width: 23px;
-  height: 23px;
-}
-
 .instrument-surface .tab-tuning > span,
 .instrument-surface .tab-event > span {
   height: 17px;
@@ -195,117 +79,19 @@
   min-height: 28px;
 }
 
-.engraved-tab {
-  margin: 0;
-}
-
-  .instrument-surface .fret-cell {
-    height: 25px;
-  }
-
-
-/* Open strings share the boundary before fret 1, without consuming a fret. */
-.fretboard .fret-cell.open-string {
-  width: 32px;
-  min-width: 0;
-  justify-self: center;
-  background: transparent;
-  border: 0;
-  padding: 0;
-  z-index: 2;
-}
-
-.fretboard .fret-cell.open-string::before {
-  top: 0;
-  left: 50%;
-  right: auto;
-  width: 2px;
-  height: 100%;
-  background: var(--neck-string);
-}
-
-.fret-cell.expected-note span {
-  outline: 2px dashed var(--accent);
-}
-
-
 .tab-event.tab-expected {
   outline: 2px dashed var(--accent);
   outline-offset: -2px;
 }
 
-
-.fretboard .string-switch {
-  position: relative;
-  z-index: 3;
-  justify-self: start;
-  width: 23px;
-  min-height: 24px;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-
-.fretboard .string-switch[aria-pressed='false'] {
-  opacity: 0.55;
-}
-
-
-.fretboard .string-reset {
-  width: 24px;
-  min-height: 24px;
-  border: 0;
-  padding: 0;
-}
-
-.fretboard .string-row[data-string-active='false'] > .fret-cell {
-  opacity: 0.36;
-}
-
-
-.study-notation,
-.jam-score .study-notation,
-.jam-notation-systems {
+.study-notation {
   color: #171a1d;
   background: #fff;
 }
-
-.study-notation svg {
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
-
-.jam-notation-systems {
-  resize: vertical;
-  min-height: 100px;
-  max-height: min(680px, 75vh);
-}
-
-.jam-notation-measure > button,
-.jam-notation-measure > button span,
-.jam-notation-measure p {
-  color: #171a1d;
-}
-
-.jam-notation-measure[data-active='true'] > button,
-.jam-notation-measure > button[aria-current='step'] {
-  background: #e4edf6;
-}
-
 
 .study-notation [data-sounding] {
   fill: #184986;
   stroke: #184986;
-}
-
-
-.notation-scroll {
-  max-height: 55vh;
-  min-width: 0;
-  overflow: auto;
-  background: #fff;
 }
 
 .harmony-section button:not(.fret-cell, .harmonic-progression button),
@@ -318,51 +104,6 @@
   border-radius: 6px;
   font-size: 12px;
   line-height: 1.4;
-}
-
-.harmony-section .fretboard-scroll {
-  margin: 22px 0;
-  padding-inline: 0;
-  width: 100%;
-}
-
-.harmony-section .fretboard {
-  min-width: max-content;
-}
-
-.harmony-section .fret-cell span {
-  position: relative;
-}
-
-.workbench-dock .fret-cell {
-  height: 32px;
-  min-width: 40px;
-}
-
-.workbench-dock .fretboard-scroll {
-  padding: 4px 0 10px;
-}
-
-.studio-app #shared-board .fretboard-scroll {
-  margin: 5px 0;
-  padding: 3px 0 7px;
-}
-
-.studio-app #shared-board .fretboard {
-  --fret-min: 21px;
-  min-width: calc(26px + var(--fret-count) * var(--fret-min));
-}
-
-.studio-app #shared-board .fret-cell {
-  min-width: 0;
-  height: clamp(20px, 8cqh, 39px);
-}
-
-.studio-app #shared-board .fret-cell span {
-  width: min(90%, clamp(16px, 7cqh, 28px));
-  height: auto;
-  aspect-ratio: 1;
-  font-size: clamp(8px, calc((100cqi - 80px) / var(--fret-count) * 0.36), 12px);
 }
 
 .engraved-tablature {
@@ -437,12 +178,7 @@
   padding: 0;
   border: 0;
   color: var(--tab-ink);
-  background: linear-gradient(
-    to bottom,
-    transparent 10px,
-    var(--tab-line) 10px 11px,
-    transparent 11px
-  );
+  background: linear-gradient(to bottom, transparent 10px, var(--tab-line) 10px 11px, transparent 11px);
 }
 
 .tab-staff-string b {
@@ -455,10 +191,8 @@
 
 .tab-measure .staff-event .tab-staff-string:has(b) {
   background:
-    linear-gradient(var(--tab-line), var(--tab-line)) left center /
-      max(0px, calc(50% - 10px)) 1px no-repeat,
-    linear-gradient(var(--tab-line), var(--tab-line)) right center /
-      max(0px, calc(50% - 10px)) 1px no-repeat;
+    linear-gradient(var(--tab-line), var(--tab-line)) left center / max(0px, calc(50% - 10px)) 1px no-repeat,
+    linear-gradient(var(--tab-line), var(--tab-line)) right center / max(0px, calc(50% - 10px)) 1px no-repeat;
 }
 
 .tab-measure .staff-event.sounding {
@@ -480,7 +214,7 @@
   outline-offset: -2px;
 }
 
-.studio-app[data-theme='paper']
+.studio-app[data-theme="paper"]
   :is(
     .workspace-panel-slot,
     .instrument-surface,
@@ -499,118 +233,43 @@
   color: var(--ink);
 }
 
-.studio-app[data-theme='paper'] .fret-cell.in-scale span {
-  color: #fff;
-  background: var(--scale-note);
-}
-
-.studio-app[data-theme='paper'] .fret-cell.tonic.in-scale span {
-  color: #302b1d;
-  background: var(--fundamental);
-}
-
-.fret-cell.playing span {
-  color: #202615;
-  background: #d2dfaa;
-}
-
-.fretboard :is(.fret-number, .string-label) {
-  color: var(--neck-text);
-}
-
-  .studio-app #shared-board .fret-cell {
-    height: 26px;
-  }
-
-  .studio-app #shared-board .fret-cell span {
-    width: min(90%, 23px);
-  }
-
 .engraved-tablature {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr));
 }
 
-.learn-example .fretboard-scroll,
 .learn-example .tab-scroll {
   min-width: 0;
   overflow-x: auto;
 }
 
-
-.studio-app[data-theme='dark'] :is(.fret-cell, .fret-cell:hover) {
-  border-color: var(--neck-line);
+.engraved-tablature {
+  --tab-ink: #32251d;
+  --tab-muted: #605244;
+  --tab-line: #9b8975;
+  --tab-playing: #dee7cb;
+  --tab-playing-ink: #2d4030;
+  --tab-next: #874221;
+  --surface: #fff;
+  --ink: #32251d;
+  --control-line: #9b8975;
+  --faint: #605244;
+  display: grid;
+  max-height: none;
+  background: white;
+  padding: 12px;
+  border: 1px solid #d9d6c9;
+  border-radius: 6px;
+  margin: 12px 0;
 }
-
-
-.studio-app[data-theme='dark'] .fret-cell.chosen-fingering span {
-  background: var(--accent);
-  color: var(--desk);
-  outline: 1px solid var(--finger-ring);
-  outline-offset: 2px;
+.study-notation {
+  --control-line: #bcbdb2;
+  --ink: #171a1d;
+  background: #fff;
+  margin: 12px 0;
+  border: 1px solid #d9d6c9;
+  border-radius: 6px;
+  padding: 10px;
 }
-
-.studio-app[data-theme='dark'] .fret-cell.chosen-fingering.tonic span {
-  background: var(--fundamental);
+.notation-navigation button {
+  padding: 4px 10px;
 }
-
-.studio-app[data-theme='dark'] .fret-cell.chosen-fingering.playing span {
-  outline-width: 2px;
-}
-
-
-.guided-unit .fretboard-scroll {
-  padding: 5px 4px 10px;
-}
-
-
-.guided-unit .fretboard {
-  --fret-min: 24px;
-}
-
-
-.studio-app .guided-unit .fret-cell {
-  min-width: 0;
-  height: clamp(26px, 4vh, 40px);
-  padding: 0;
-}
-
-
-.guided-unit .fret-cell span {
-  width: clamp(16px, 3vw, 24px);
-  height: clamp(16px, 3vw, 24px);
-}
-
-
-.guided-unit .lesson-performance > .fretboard-scroll {
-  order: -1;
-}
-
-.resolution-instrument .fretboard {
-  --fret-min: 26px;
-}
-
-.resolution-instrument .fret-cell {
-  min-width: 0;
-  padding: 0;
-  height: 36px;
-}
-
-.studio-app[data-theme='dark']
-  .resolution-instrument
-  .fret-cell.cadence-tension.in-scale
-  span {
-  background: var(--fundamental);
-  color: var(--desk);
-}
-.fretboard-scroll{--neck:#262629;--neck-line:#666770;--neck-string:#bab5aa;--neck-text:#ead4bc;--scale-note:#795c44;--fundamental:#f3b583;--finger-ring:#fff6e8;--ink:#f4f2eb;--desk:#202615;--faint:#ead4bc;--accent:#d2dfaa;--fret-min:38px;background:#262629;border-radius:6px;padding:14px 16px 20px;margin:12px 0}
-.fretboard .fret-cell{height:38px;min-width:0;border-style:solid;border-radius:0;padding:0}.fretboard .fret-number,.fretboard .string-label{color:var(--neck-text)}.fretboard .fret-cell.open-string{width:30px;min-width:0;background:transparent;border:0;position:relative;justify-self:end;transform:translateX(15px)}.fretboard .fret-cell.open-string:before{height:100%;width:2px;left:50%;top:0}.fretboard .fret-cell.layer-a.in-scale span{background:#769982;color:#fff}.fretboard .fret-cell.layer-b.in-scale span{background:#8c779f;color:white}.fretboard .fret-cell.layer-common.in-scale span{background:#c4b880;color:#27382c}.fretboard .fret-cell.tonic.in-scale span{background:var(--fundamental);color:var(--desk)}.fretboard .fret-cell.chosen-fingering span,.fretboard .fret-cell.playing span{outline:2px solid var(--finger-ring);background:var(--accent);color:var(--desk)}
-.engraved-tablature{--tab-ink:#32251d;--tab-muted:#605244;--tab-line:#9b8975;--tab-playing:#dee7cb;--tab-playing-ink:#2d4030;--tab-next:#874221;--surface:#fff;--ink:#32251d;--control-line:#9b8975;--faint:#605244;display:grid;max-height:none;background:white;padding:12px;border:1px solid #d9d6c9;border-radius:6px;margin:12px 0}.study-notation{--control-line:#bcbdb2;--ink:#171a1d;background:#fff;margin:12px 0;border:1px solid #d9d6c9;border-radius:6px;padding:10px}.notation-navigation button{padding:4px 10px}.study-notation .engraved-tab{max-width:100%}
-
-/* Upcoming attack: hollow marker, never a pressed note. */
-.fretboard .fret-cell.expected-note:not(.playing) span{background:transparent!important;color:#c6dbe9!important;border:2px dashed #9abfd7;outline:none!important;opacity:.95;box-shadow:none}.fretboard .fret-cell.expected-note.playing span{border:2px dashed #9abfd7;outline-offset:2px}
-
-
-/* Preview the hand's next working area without sequence badges. */
-.fretboard .fret-cell.future-region{background-color:rgba(104,166,204,.13);box-shadow:inset 0 0 0 1px rgba(104,166,204,.28)}
-.fretboard .fret-cell.future-position:not(.playing):not(.expected-note) span{color:inherit;background:transparent;box-shadow:none;outline:none;}
-.fretboard .fret-cell.future-position:not(.playing):not(.expected-note){box-shadow:inset 0 0 0 1px rgba(104,166,204,.65)}

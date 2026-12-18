@@ -1,0 +1,18 @@
+[Unit]
+Description=Publish fretlab.local on the local network
+Requires=avahi-daemon.service
+After=avahi-daemon.service network-online.target
+Wants=network-online.target
+
+[Service]
+User=hermes
+ExecStart=/usr/bin/python3 /data/Projects/fretlab-v2/deploy/publish.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

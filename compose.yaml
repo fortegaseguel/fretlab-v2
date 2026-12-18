@@ -1,0 +1,24 @@
+name: fretlab-v2
+services:
+  web:
+    build:
+      context: .
+      args:
+        FRETLAB_REVISION: "${FRETLAB_REVISION:-development}"
+    image: "${FRETLAB_IMAGE:-fretlab-v2:local}"
+    container_name: fretlab-v2
+    restart: unless-stopped
+    ports:
+      - "${FRETLAB_BIND_IP:-127.0.0.1}:${FRETLAB_PORT:-8090}:80"
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

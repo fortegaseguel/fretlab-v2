@@ -1,306 +1,219 @@
-import type { ScoreMeasure } from './model';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import {
-  PPQ,
-  type MusicalEvent,
-} from './model';
+import { useEffect, useMemo, useRef, useState } from "react";
+import { PPQ, type MusicalEvent, type ScoreMeasure } from "./model";
+import { barVoices, signature, staffKey, type Figure } from "./notation-figures";
+import { chordName, type HarmonySpan } from "../harmonic-map";
 
-export function NotationDisclosure({ children }: { children: ReactNode }) {
-  const key = 'fretlab-notation-expanded';
-  const heightKey = 'fretlab-notation-height';
-  const [open, setOpen] = useState(() => {
-    try {
-      return localStorage.getItem(key) === 'true';
-    } catch {
-      return false;
-    }
-  });
-  const [height, setHeight] = useState(() => {
-    try {
-      const raw = Number(localStorage.getItem(heightKey));
-      return raw >= 100 && raw <= 500 ? raw : 200;
-    } catch {
-      return 200;
-    }
-  });
-  return (
-    <details
-      open={open}
-      onToggle={(event) => {
-        const expanded = event.currentTarget.open;
-        setOpen(expanded);
-        try {
-          localStorage.setItem(key, String(expanded));
-        } catch {
-          /* In-memory preference remains available. */
-        }
-      }}
-    >
-      <summary>Partitura</summary>
-      {open && (
-        <>
-          <label>
-            Altura de la partitura
-            <input
-              type="range"
-              min="100"
-              max="500"
-              step="20"
-              value={height}
-              onChange={(event) => {
-                const value = Number(event.target.value);
-                setHeight(value);
-                try {
-                  localStorage.setItem(heightKey, String(value));
-                } catch {
-                  /* The current adjustment still applies. */
-                }
-              }}
-            />
-          </label>
-          <div className="notation-scroll" style={{ height }}>
-            {children}
-          </div>
-        </>
-      )}
-    </details>
-  );
+type Bar = {
+  index: number;
+  start: number;
+  end: number;
+  numerator: number;
+  denominator: number;
+  voices: Figure[][] | null;
+};
+
+const CLEF = 78;
+const NARROW = 130;
+/** Four bars read as one phrase; narrower panels fold them in halves. */
+export function barsPerRow(width: number, bars: Pick<Bar, "voices">[]) {
+  const densest = Math.max(1, ...bars.map((b) => Math.max(1, ...(b.voices?.map((v) => v.length) ?? []))));
+  const need = Math.max(NARROW, 26 * densest + 40);
+  return [4, 2].find((n) => bars.length >= n && n * need + CLEF <= width) ?? 1;
 }
 
-const durations = [
-  [1920, 'w', false],
-  [1440, 'h', true],
-  [960, 'h', false],
-  [720, 'q', true],
-  [480, 'q', false],
-  [360, '8', true],
-  [240, '8', false],
-  [180, '16', true],
-  [120, '16', false],
-  [60, '32', false],
-] as const;
-const pitchNames = [
-  'c',
-  'c#',
-  'd',
-  'eb',
-  'e',
-  'f',
-  'f#',
-  'g',
-  'g#',
-  'a',
-  'bb',
-  'b',
-];
-
-function measure(
-  events: MusicalEvent[],
-  bar: number,
-  barTicks = 4 * PPQ,
-  start = bar * barTicks,
+async function draw(
+  host: HTMLElement,
+  bars: Bar[],
+  width: number,
+  harmony: HarmonySpan[],
+  root: number,
+  cancelled: () => boolean,
 ) {
-  const end = start + barTicks;
-  const lead = events.filter(
-    (e) =>
-      e.track === 'lead' &&
-      e.startTick < end &&
-      e.startTick + e.durationTicks > start,
-  );
-  const notes: {
-    duration: string;
-    dotted: boolean;
-    pitches?: number[];
-    tick?: number;
-    endTick?: number;
-  }[] = [];
-  const rest = (ticks: number) => {
-    for (const [length, duration, dotted] of durations) {
-      while (ticks >= length) {
-        notes.push({ duration, dotted });
-        ticks -= length;
-      }
-    }
-    return ticks === 0;
-  };
-  let cursor = start;
-  for (const event of lead) {
-    const previous = notes.at(-1);
-    if (
-      event.pitch !== undefined &&
-      previous?.pitches &&
-      event.startTick < cursor &&
-      event.startTick + event.durationTicks === cursor &&
-      event.startTick ===
-        cursor -
-          (durations.find(
-            ([, duration, dotted]) =>
-              duration === previous.duration && dotted === previous.dotted,
-          )?.[0] ?? 0)
-    ) {
-      if (!previous.pitches.includes(event.pitch))
-        previous.pitches.push(event.pitch);
-      continue;
-    }
-    const figure = durations.find(([ticks]) => ticks === event.durationTicks);
-    if (
-      !figure ||
-      event.pitch === undefined ||
-      event.startTick < cursor ||
-      event.startTick + event.durationTicks > end ||
-      !rest(event.startTick - cursor)
-    )
-      return null;
-    notes.push({
-      duration: figure[1],
-      dotted: figure[2],
-      pitches: [event.pitch],
-      tick: event.startTick,
-      endTick: event.startTick + event.durationTicks,
-    });
-    cursor = event.startTick + event.durationTicks;
-  }
-  return rest(end - cursor) ? notes : null;
-}
-
-function StaffMeasure({
-  notes,
-  bar,
-  clef,
-  concertPitch = false,
-  cursorTick,
-  onSeek,
-  beatsPerBar = 4,
-}: {
-  notes: ReturnType<typeof measure>;
-  bar: number;
-  clef: 'treble' | 'bass';
-  concertPitch?: boolean;
-  cursorTick?: number;
-  onSeek?: (tick: number) => void;
-  beatsPerBar?: number;
-}) {
-  const host = useRef<HTMLDivElement>(null);
-  const [error, setError] = useState(false);
-  useEffect(() => {
-    const element = host.current;
-    if (!element || !notes) return;
-    let disposed = false;
-    void import('vexflow')
-      .then(
-        ({ Renderer, Stave, StaveNote, Dot, Accidental, Voice, Formatter }) => {
-          if (disposed) return;
-          element.replaceChildren();
-          const renderer = new Renderer(element, Renderer.Backends.SVG);
-          renderer.resize(concertPitch ? 476 : 460, concertPitch ? 148 : 112);
-          const context = renderer.getContext();
-          context.setFillStyle('currentColor').setStrokeStyle('currentColor');
-          const stave = new Stave(5, concertPitch ? 10 : 2, 450)
-            .addClef(clef)
-            .addTimeSignature(`${beatsPerBar}/4`);
-          stave.setContext(context).draw();
-          const tickables = notes.map(({ duration, dotted, pitches }) => {
+  const vex = await import("vexflow");
+  // VexFlow measures glyphs while laying out. Without its font, stems land away from the heads.
+  await document.fonts.load("30pt Bravura");
+  if (cancelled()) return;
+  const { Renderer, Stave, StaveNote, StaveTie, Dot, Accidental, Voice, Formatter, Beam, Tuplet, Barline } =
+    vex;
+  host.replaceChildren();
+  const home = harmony.find((h) => h.root === root);
+  const key = signature(root, !!home && ["minor", "m7", "mMaj7", "m6"].includes(home.quality));
+  const perRow = barsPerRow(width, bars);
+  for (let r = 0; r < bars.length; r += perRow) {
+    const row = bars.slice(r, r + perRow);
+    const element = document.createElement("div");
+    host.append(element);
+    const lead = r ? CLEF - 20 : CLEF;
+    // Short examples keep a readable size instead of stretching to the panel.
+    const each = Math.min(330, (width - lead - 4) / Math.max(row.length, r ? perRow : 1));
+    const total = lead + each * row.length + 2;
+    const renderer = new Renderer(element as HTMLDivElement, Renderer.Backends.SVG);
+    renderer.resize(total, 150);
+    const context = renderer.getContext();
+    const svg = element.querySelector("svg")!;
+    let x = 1;
+    const joins: { x: number; y: number; text: string }[] = [];
+    const marks: { x: number; text: string }[] = [];
+    const lines: { note: InstanceType<typeof StaveNote>; figure: Figure }[][] = [[], []];
+    for (const bar of row) {
+      const first = bar === row[0];
+      const size = first ? each + lead : each;
+      const backdrop = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      backdrop.setAttribute("class", "staff-bar");
+      backdrop.setAttribute("data-bar", String(bar.index));
+      for (const [k, v] of Object.entries({ x, y: 40, width: size, height: 40, rx: 3 }))
+        backdrop.setAttribute(k, String(v));
+      svg.append(backdrop);
+      const stave = new Stave(x, 0, size);
+      if (first) stave.addClef("treble").addKeySignature(key);
+      const previous = bars[bars.indexOf(bar) - 1];
+      if (!bar.index || bar.numerator !== previous?.numerator || bar.denominator !== previous?.denominator)
+        stave.addTimeSignature(bar.numerator + "/" + bar.denominator);
+      if (bar === bars.at(-1)) stave.setEndBarType(Barline.type.END);
+      stave.setContext(context).draw();
+      const anchors: { at: number; note: InstanceType<typeof StaveNote> }[] = [];
+      if (bar.voices) {
+        const two = bar.voices.length > 1;
+        const beams: InstanceType<typeof Beam>[] = [];
+        const tuplets: InstanceType<typeof Tuplet>[] = [];
+        const voices = bar.voices.map((figures, part) => {
+          const stem = two ? (part ? -1 : 1) : undefined;
+          const notes = figures.map((f) => {
+            const chord = harmony.find((h) => h.start <= f.at && f.at < h.end);
             const note = new StaveNote({
-              keys: pitches
-                ?.sort((a, b) => a - b)
-                .map(
-                  (pitch) =>
-                    `${pitchNames[pitch % 12]}/${Math.floor(pitch / 12) - (concertPitch ? 1 : 0)}`,
-                ) ?? ['b/4'],
-              duration,
-              clef,
-              type: pitches ? 'n' : 'r',
-              dots: dotted ? 1 : 0,
+              keys: f.pitches?.map((p) => staffKey(p, root, chord)) ?? [stem === -1 ? "d/4" : "b/4"],
+              duration: f.duration + (f.pitches ? "" : "r"),
+              dots: f.dotted ? 1 : 0,
+              ...(stem ? { stemDirection: stem } : { autoStem: true }),
             });
-            if (dotted) Dot.buildAndAttach([note]);
+            if (f.dotted) Dot.buildAndAttach([note], { all: true });
+            lines[part].push({ note, figure: f });
+            if (!part) anchors.push({ at: f.at, note });
             return note;
           });
-          const voice = new Voice({
-            numBeats: beatsPerBar,
-            beatValue: 4,
-          }).addTickables(tickables);
-          Accidental.applyAccidentals([voice], 'C');
-          new Formatter().joinVoices([voice]).formatToStave([voice], stave);
-          voice.draw(context, stave);
-          {
-            const svg = element.querySelector('svg');
-            if (svg) {
-              const ink = svg.getBBox();
-              const top = Math.min(0, Math.floor(ink.y - 6));
-              const bottom = Math.max(
-                concertPitch ? 148 : 112,
-                Math.ceil(ink.y + ink.height + 6),
-              );
-              svg.setAttribute(
-                'viewBox',
-                `0 ${top} ${concertPitch ? 476 : 460} ${bottom - top}`,
-              );
-              svg.style.width = '100%';
-              svg.style.height = 'auto';
-              svg.style.display = 'block';
-            }
+          for (let i = 0; i < figures.length; i++) {
+            if (!figures[i].triplet) continue;
+            const beat = Math.floor((figures[i].at - bar.start) / PPQ);
+            let j = i;
+            while (figures[j]?.triplet && Math.floor((figures[j].at - bar.start) / PPQ) === beat) j++;
+            tuplets.push(new Tuplet(notes.slice(i, j), { numNotes: 3, notesOccupied: 2 }));
+            i = j - 1;
           }
-          tickables.forEach((tickable, index) => {
-            const onset = notes[index];
-            if (onset.tick === undefined || onset.endTick === undefined) return;
-            const element = tickable.getSVGElement();
-            element?.setAttribute('data-onset', String(onset.tick));
-            element?.setAttribute('data-release', String(onset.endTick));
+          beams.push(
+            ...Beam.generateBeams(notes, {
+              ...(stem ? { stemDirection: stem } : { maintainStemDirections: false }),
+              ...(bar.denominator === 8 && {
+                groups: Beam.getDefaultBeamGroups(bar.numerator + "/8"),
+              }),
+            }),
+          );
+          return new Voice({ numBeats: bar.numerator, beatValue: bar.denominator })
+            .setStrict(false)
+            .addTickables(notes);
+        });
+        Accidental.applyAccidentals(voices, key);
+        new Formatter().joinVoices(voices).formatToStave(voices, stave);
+        voices.forEach((v) => v.draw(context, stave));
+        beams.forEach((b) => b.setContext(context).draw());
+        tuplets.forEach((t) => t.setContext(context).draw());
+      } else marks.push({ x: stave.getNoteStartX(), text: "Ver tablatura" });
+      harmony
+        .filter((h) => h.start >= bar.start && h.start < bar.end)
+        .filter((h) => {
+          // Write a chord where it changes, as in a lead sheet.
+          const before = harmony[harmony.indexOf(h) - 1];
+          return !before || h.start === bars[0].start || chordName(before, root) !== chordName(h, root);
+        })
+        .forEach((h) => {
+          const note = anchors.find((a) => a.at >= h.start)?.note;
+          marks.push({
+            x: h.start === bar.start || !note ? stave.getNoteStartX() : note.getAbsoluteX(),
+            text: chordName(h, root),
           });
-          setError(false);
-        },
-      )
-      .catch(() => {
-        if (!disposed) {
-          element.replaceChildren();
-          setError(true);
+        });
+      x += size;
+    }
+    for (const line of lines)
+      line.forEach(({ note, figure }, i) => {
+        const next = line[i + 1];
+        const indexes = note.getKeys().map((_, n) => n);
+        if (figure.tieNext)
+          new StaveTie({
+            firstNote: note,
+            lastNote: next?.note ?? null,
+            firstIndexes: indexes,
+            lastIndexes: indexes,
+          })
+            .setContext(context)
+            .draw();
+        if (figure.join && line[i - 1]?.figure.pitches) {
+          const first = line[i - 1].note;
+          new StaveTie({ firstNote: first, lastNote: note }).setContext(context).draw();
+          // The letter goes outside the slur, clear of heads and accidentals.
+          const ys = [...first.getYs(), ...note.getYs()];
+          const y = first.getStemDirection() < 0 ? Math.min(...ys) - 15 : Math.max(...ys) + 24;
+          joins.push({ x: (first.getAbsoluteX() + note.getAbsoluteX()) / 2 + 6, y, text: figure.join });
         }
+        if (figure.mark) {
+          const stem = note.hasStem() ? Object.values(note.getStemExtents()) : [];
+          const y = Math.min(...note.getYs(), ...stem) - (figure.join ? 24 : 11);
+          joins.push({ x: note.getAbsoluteX() + 6, y, text: figure.mark });
+        }
+        if (figure.onset === undefined) return;
+        const group = note.getSVGElement();
+        group?.setAttribute("data-onset", String(figure.onset));
+        group?.setAttribute("data-release", String(figure.release));
       });
-    return () => {
-      disposed = true;
-      element.replaceChildren();
-    };
-  }, [notes, clef, concertPitch, beatsPerBar]);
-  useEffect(() => {
-    host.current?.querySelectorAll('[data-onset]').forEach((element) => {
-      const sounding =
-        cursorTick !== undefined &&
-        Number(element.getAttribute('data-onset')) <= cursorTick &&
-        cursorTick < Number(element.getAttribute('data-release'));
-      element.toggleAttribute('data-sounding', sounding);
+    // VexFlow writes fixed blacks and greys. Let the theme decide the ink.
+    svg.querySelectorAll("[fill],[stroke]").forEach((n) => {
+      for (const name of ["fill", "stroke"])
+        if (n.hasAttribute(name) && n.getAttribute(name) !== "none") n.setAttribute(name, "currentColor");
     });
-  }, [cursorTick]);
-
-  return (
-    <>
-      {!notes ? (
-        <p role="status">
-          Este compás requiere figuras o ligaduras que la partitura todavía no
-          representa. La tablatura conserva los pulsos exactos.
-        </p>
-      ) : (
-        <div
-          className="engraved-tab"
-          ref={host}
-          role="img"
-          onClick={(event) => {
-            if (!(event.target instanceof Element)) return;
-            const onset = event.target
-              .closest('[data-onset]')
-              ?.getAttribute('data-onset');
-            if (onset !== null && onset !== undefined) onSeek?.(Number(onset));
-          }}
-          aria-label={`Pentagrama${concertPitch ? '' : ' para guitarra'}, compás ${bar + 1}`}
-        />
-      )}
-      {error ? (
-        <p role="status">
-          No se pudo dibujar la partitura. Puedes seguir con la tablatura
-          interactiva.
-        </p>
-      ) : null}
-    </>
-  );
+    svg.setAttribute("fill", "currentColor");
+    svg.setAttribute("stroke", "currentColor");
+    svg.removeAttribute("pointer-events");
+    // Glyph boxes span the whole font height, so measure heads and stems instead.
+    const extents = lines.flat().flatMap(({ note, figure }) => {
+      if (!figure.pitches) return [];
+      const ys = note.getYs();
+      const stem = note.hasStem() ? Object.values(note.getStemExtents()) : [];
+      return [
+        ...ys.map((y) => y - 8),
+        ...ys.map((y) => y + 8 + (figure.triplet ? 34 : 0)),
+        ...stem,
+        // Room for the number of the triplet, beyond the beam.
+        ...(figure.triplet ? stem.map((y) => y + (note.getStemDirection() < 0 ? 34 : -30)) : []),
+      ];
+    });
+    for (const { x, y, text } of joins) {
+      const letter = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      letter.setAttribute("class", "staff-join");
+      letter.setAttribute("x", String(x));
+      letter.setAttribute("y", String(y));
+      letter.textContent = text;
+      svg.append(letter);
+      extents.push(y - 9, y + 2);
+    }
+    const highest = Math.min(40, ...extents),
+      lowest = Math.max(96, ...extents);
+    const baseline = highest - 10;
+    let edge = 0;
+    for (const mark of marks) {
+      const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      label.setAttribute("class", "staff-chord");
+      label.setAttribute("x", String(Math.max(mark.x, edge)));
+      label.setAttribute("y", String(baseline));
+      label.textContent = mark.text;
+      svg.append(label);
+      edge = Math.max(mark.x, edge) + label.getComputedTextLength() + 8;
+    }
+    const top = Math.floor(baseline - 16),
+      height = Math.ceil(lowest + 10) - top;
+    svg.setAttribute("viewBox", `0 ${top} ${total} ${height}`);
+    svg.setAttribute("width", String(total));
+    svg.setAttribute("height", String(height));
+    svg.removeAttribute("style");
+  }
 }
 
 export function Notation({
@@ -308,152 +221,124 @@ export function Notation({
   activeBar,
   cursorTick,
   onSeek,
-  clef = 'treble',
-  beatsPerBar = 4,
   measures,
+  harmony,
+  root,
 }: {
   events: MusicalEvent[];
   activeBar: number;
-  cursorTick?: number;
+  cursorTick: number;
   onSeek: (tick: number) => void;
-  clef?: 'treble' | 'bass';
-  beatsPerBar?: number;
-  measures?: ScoreMeasure[];
-}) {
-  const barTicks = beatsPerBar * PPQ;
-  const bars = useMemo(() => {
-    const lead = events.filter((e) => e.track === 'lead');
-    return lead.length
-      ? [
-          Math.floor(lead[0].startTick / barTicks),
-          Math.ceil(
-            Math.max(...lead.map((e) => e.startTick + e.durationTicks)) /
-              barTicks,
-          ) - 1,
-        ]
-      : [0, 0];
-  }, [events, barTicks]);
-  const bounds = measures ? [0, measures.length - 1] : bars;
-  const bar = Math.min(bounds[1], Math.max(bounds[0], activeBar));
-  const item = measures?.[bar];
-  const measureKey = JSON.stringify(
-    measure(events, bar, item ? item.end - item.start : barTicks, item?.start),
-  );
-  const notes = useMemo(
-    () => JSON.parse(measureKey) as ReturnType<typeof measure>,
-    [measureKey],
-  );
-
-  return (
-    <div className="study-notation">
-      <div className="notation-navigation">
-        <button
-          aria-label="Compás anterior"
-          disabled={bar <= bounds[0]}
-          onClick={() =>
-            onSeek(measures?.[bar - 1]?.start ?? (bar - 1) * barTicks)
-          }
-        >
-          ←
-        </button>
-        <span>
-          Compás {bar - bounds[0] + 1} de {bounds[1] - bounds[0] + 1}
-        </span>
-        <button
-          aria-label="Compás siguiente"
-          disabled={bar >= bounds[1]}
-          onClick={() =>
-            onSeek(measures?.[bar + 1]?.start ?? (bar + 1) * barTicks)
-          }
-        >
-          →
-        </button>
-      </div>
-      <StaffMeasure
-        notes={notes}
-        bar={bar}
-        clef={clef}
-        cursorTick={cursorTick}
-        onSeek={onSeek}
-        beatsPerBar={item?.numerator ?? beatsPerBar}
-      />
-    </div>
-  );
-}
-
-export function NotationSystems({
-  events,
-  labels,
-  layout,
-  activeBar,
-  cursorBar,
-  cursorTick,
-  follow,
-  onMeasure,
-  clef = 'treble',
-}: {
-  events: MusicalEvent[];
-  labels: string[];
-  layout: readonly ScoreMeasure[];
-  activeBar: number;
-  cursorBar?: number;
-  cursorTick?: number;
-  follow: boolean;
-  onMeasure: (bar: number, extend: boolean) => void;
-  clef?: 'treble' | 'bass';
+  measures: ScoreMeasure[];
+  harmony: HarmonySpan[];
+  root: number;
 }) {
   const host = useRef<HTMLDivElement>(null);
-  const measures = useMemo(
-    () =>
-      layout.map(({ start, end }, bar) =>
-        measure(events, bar, end - start, start),
-      ),
-    [events, layout],
-  );
+  const [width, setWidth] = useState(0);
+  const [error, setError] = useState(false);
+  const [drawn, setDrawn] = useState(0);
+  // Long songs show eight bars at a time. The page turns with the music.
+  const page = measures.length > 12 ? Math.floor(activeBar / 8) : 0;
+  const bars = useMemo(() => {
+    const shown = measures.length > 12 ? measures.slice(page * 8, page * 8 + 8) : measures;
+    return shown.map((m, i): Bar => ({
+      index: page * 8 + i,
+      start: m.start,
+      end: m.end,
+      numerator: m.numerator,
+      denominator: m.denominator ?? 4,
+      voices: barVoices(events, m.start, m.end),
+    }));
+  }, [events, measures, page]);
   useEffect(() => {
-    if (!follow || cursorBar === undefined) return;
-    const scroll = host.current;
-    const node = scroll?.querySelector(`[data-notation-bar="${cursorBar}"]`);
-    if (!scroll || !node) return;
-    const bounds = scroll.getBoundingClientRect();
-    const item = node.getBoundingClientRect();
-    if (item.top < bounds.top) scroll.scrollTop -= bounds.top - item.top;
-    if (item.bottom > bounds.bottom)
-      scroll.scrollTop += item.bottom - bounds.bottom;
-    if (item.left < bounds.left) scroll.scrollLeft -= bounds.left - item.left;
-    if (item.right > bounds.right)
-      scroll.scrollLeft += item.right - bounds.right;
-  }, [cursorBar, follow]);
+    const node = host.current?.parentElement;
+    if (!node) return;
+    const observer = new ResizeObserver(() => setWidth(Math.floor(host.current?.clientWidth ?? 0)));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    const element = host.current;
+    if (!element || width < 120) return;
+    let disposed = false;
+    draw(element, bars, width, harmony, root, () => disposed)
+      .then(() => {
+        if (disposed) return;
+        setError(false);
+        setDrawn((n) => n + 1);
+      })
+      .catch((e) => {
+        if (disposed) return;
+        console.error("Partitura", e);
+        element.replaceChildren();
+        setError(true);
+      });
+    return () => {
+      disposed = true;
+    };
+  }, [bars, width, harmony, root]);
+  useEffect(() => {
+    host.current?.querySelectorAll("[data-onset]").forEach((n) => {
+      const sounding =
+        Number(n.getAttribute("data-onset")) <= cursorTick &&
+        cursorTick < Number(n.getAttribute("data-release"));
+      n.toggleAttribute("data-sounding", sounding);
+    });
+    host.current
+      ?.querySelectorAll("[data-bar]")
+      .forEach((n) => n.toggleAttribute("data-current", Number(n.getAttribute("data-bar")) === activeBar));
+  }, [cursorTick, activeBar, drawn]);
+  const missing = bars.filter((b) => !b.voices).length;
   return (
-    <div
-      ref={host}
-      className="jam-notation-systems"
-      aria-label="Partitura por compases"
-    >
-      {labels.map((label, bar) => (
-        <div
-          key={bar}
-          data-notation-bar={bar}
-          data-active={cursorBar === bar}
-          className="jam-notation-measure"
-        >
+    <div className="study-notation">
+      {measures.length > 1 && (
+        <div className="notation-navigation">
           <button
-            type="button"
-            aria-current={activeBar === bar ? 'step' : undefined}
-            onClick={(event) => onMeasure(bar, event.shiftKey)}
+            aria-label="Compás anterior"
+            disabled={activeBar <= 0}
+            onClick={() => onSeek(measures[activeBar - 1].start)}
           >
-            <span>{bar + 1}</span> {label}
+            ←
           </button>
-          <StaffMeasure
-            notes={measures[bar]}
-            bar={bar}
-            clef={clef}
-            concertPitch
-            beatsPerBar={layout[bar].numerator}
-            cursorTick={cursorBar === bar ? cursorTick : undefined}
-          />
+          <span>
+            Compás {activeBar + 1} de {measures.length}
+          </span>
+          <button
+            aria-label="Compás siguiente"
+            disabled={activeBar >= measures.length - 1}
+            onClick={() => onSeek(measures[activeBar + 1].start)}
+          >
+            →
+          </button>
         </div>
-      ))}
+      )}
+      <div
+        ref={host}
+        className="staff-systems"
+        role="img"
+        aria-label={
+          "Pentagrama para guitarra, compases " +
+          (bars[0]?.index + 1) +
+          " a " +
+          ((bars.at(-1)?.index ?? 0) + 1)
+        }
+        onClick={(event) => {
+          if (!(event.target instanceof Element)) return;
+          const onset = event.target.closest("[data-onset]")?.getAttribute("data-onset");
+          if (onset) return onSeek(Number(onset));
+          const bar = event.target.closest("[data-bar]")?.getAttribute("data-bar");
+          if (bar) onSeek(measures[Number(bar)].start);
+        }}
+      />
+      {missing > 0 && (
+        <p role="status">
+          {missing === 1 ? "Un compás usa" : missing + " compases usan"} voces superpuestas o figuras que el
+          pentagrama no representa. La tablatura conserva los pulsos exactos.
+        </p>
+      )}
+      {error && (
+        <p role="status">No se pudo dibujar la partitura. Puedes seguir con la tablatura interactiva.</p>
+      )}
     </div>
   );
 }

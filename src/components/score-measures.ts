@@ -1,24 +1,17 @@
-import {
-  PPQ,
-  type Score,
-  type ScoreMeasure,
-} from './model';
+import { PPQ, type Score, type ScoreMeasure } from "./model";
 
 export function scoreMeasures(
-  score: Pick<Score, 'durationTicks' | 'measures' | 'beatsPerBar'>,
+  score: Pick<Score, "durationTicks" | "measures" | "beatsPerBar">,
 ): ScoreMeasure[] {
   const width = score.beatsPerBar * PPQ;
   return (
     score.measures ??
-    Array.from(
-      { length: Math.ceil(score.durationTicks / width) },
-      (_, index) => ({
-        number: index + 1,
-        start: index * width,
-        end: Math.min((index + 1) * width, score.durationTicks),
-        numerator: score.beatsPerBar,
-      }),
-    )
+    Array.from({ length: Math.ceil(score.durationTicks / width) }, (_, index) => ({
+      number: index + 1,
+      start: index * width,
+      end: Math.min((index + 1) * width, score.durationTicks),
+      numerator: score.beatsPerBar,
+    }))
   );
 }
 
