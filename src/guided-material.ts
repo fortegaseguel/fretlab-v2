@@ -1,3 +1,4 @@
+import type { StyleId } from "./style-backing";
 import repertoire from "./pilot-repertoire.json";
 import original from "./original-studies.json";
 import { fingerPhraseWithAnchors, voicings, harmony, type FingeringOptions, type Position } from "./music";
@@ -15,6 +16,9 @@ export type Example = {
   root: number;
   beats: number;
   suggestedStrings?: number[];
+  /** Feel the phrase was written for. */
+  style?: StyleId;
+  tempo?: number;
 };
 const pc = (n: number) => ((n % 12) + 12) % 12;
 const quality: Record<string, HarmonySpan["quality"]> = {
@@ -464,10 +468,11 @@ export function realize(
     id: crypto.randomUUID(),
     title: e.title,
     source: "study",
+    style: e.style,
     score: {
       events,
       durationTicks: Math.round(e.beats * 480),
-      tempo: [{ tick: 0, bpm: 84 }],
+      tempo: [{ tick: 0, bpm: e.tempo ?? 84 }],
       beatsPerBar: e.meter,
     },
     harmony: e.chords.map((h) => ({ ...h, root: pc(h.root + delta) })),
@@ -556,7 +561,7 @@ export function realizeVoiced(
       score: {
         events,
         durationTicks: Math.round(e.beats * 480),
-        tempo: [{ tick: 0, bpm: 84 }],
+        tempo: [{ tick: 0, bpm: e.tempo ?? 84 }],
         beatsPerBar: e.meter,
       },
       harmony: e.chords.map((h) => ({ ...h, root: pc(h.root + delta) })),

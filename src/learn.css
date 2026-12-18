@@ -1313,9 +1313,7 @@ label.stack {
 /* ---------- Dark score surfaces ---------- */
 /* In dark mode the tablature and staff are drawn on the dark page instead of a white card. */
 :root[data-theme="dark"] .engraved-tablature,
-:root[data-theme="dark"] .study-notation,
-:root[data-theme="dark"] .notation-scroll,
-:root[data-theme="dark"] .jam-notation-systems {
+:root[data-theme="dark"] .study-notation {
   --tab-ink: #f4f2eb;
   --tab-muted: #c0c2cb;
   --tab-line: #6f6a70;
@@ -1330,15 +1328,6 @@ label.stack {
   color-scheme: dark;
   background: #141a21;
   border-color: var(--line);
-}
-:root[data-theme="dark"] .jam-notation-measure > button,
-:root[data-theme="dark"] .jam-notation-measure > button span,
-:root[data-theme="dark"] .jam-notation-measure p {
-  color: var(--tab-ink);
-}
-:root[data-theme="dark"] .jam-notation-measure[data-active="true"] > button,
-:root[data-theme="dark"] .jam-notation-measure > button[aria-current="step"] {
-  background: var(--tab-playing);
 }
 :root[data-theme="dark"] .study-notation [data-sounding] {
   fill: var(--accent);
@@ -2037,17 +2026,25 @@ body:has(.floating-transport) .app-shell > main {
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
-.ft-mix-docked summary { cursor: pointer; font-size: 13px; }
-.ft-mix-docked[open] summary { margin-bottom: 8px; }
+.ft-mix-docked summary {
+  cursor: pointer;
+  font-size: 13px;
+}
+.ft-mix-docked[open] summary {
+  margin-bottom: 8px;
+}
 .passage-lab {
   border-block: 1px solid var(--line);
   padding-block: 10px;
   margin-bottom: 12px;
 }
-.passage-lab summary { cursor: pointer; font-weight: 600; }
+.passage-lab summary {
+  cursor: pointer;
+  font-weight: 600;
+}
 .passage-links {
   display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(min(100%,155px),1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
   gap: 10px;
 }
 .passage-links button {
@@ -2057,8 +2054,13 @@ body:has(.floating-transport) .app-shell > main {
   padding: 12px;
   white-space: normal;
 }
-.passage-links strong { font-size: 18px; }
-.passage-links small, .passage-links span { font-size: 12px; }
+.passage-links strong {
+  font-size: 18px;
+}
+.passage-links small,
+.passage-links span {
+  font-size: 12px;
+}
 :root .transportbar {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -2069,5 +2071,77 @@ body:has(.floating-transport) .app-shell > main {
 }
 :root .ft-mixer .mix-grid {
   gap: 12px;
-  grid-template-columns: repeat(auto-fit,minmax(min(100%,110px),1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr));
+}
+
+/* ---------- Staff systems ---------- */
+.staff-systems {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  overflow-x: auto;
+}
+.staff-systems svg {
+  display: block;
+}
+.staff-systems .staff-bar {
+  fill: transparent;
+  stroke: none;
+  cursor: pointer;
+}
+.staff-systems .staff-bar[data-current] {
+  fill: color-mix(in srgb, var(--accent) 13%, transparent);
+}
+.staff-systems .staff-chord {
+  fill: var(--ink);
+  stroke: none;
+  font:
+    650 13px/1 system-ui,
+    sans-serif;
+}
+.staff-systems .staff-join {
+  fill: var(--ink);
+  stroke: none;
+  font:
+    600 10px/1 system-ui,
+    sans-serif;
+  text-anchor: middle;
+}
+.staff-systems [data-onset] {
+  cursor: pointer;
+}
+.staff-systems [data-sounding] :is([fill], path, text) {
+  fill: var(--accent);
+}
+.staff-systems [data-sounding] [stroke]:not([stroke="none"]) {
+  stroke: var(--accent);
+}
+
+/* ---------- Performer's reading ---------- */
+.interpretation {
+  display: grid;
+  gap: 8px;
+  margin-block: 10px;
+}
+.interpretation ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.interpretation li button {
+  min-height: 28px;
+  padding: 2px 8px;
+  margin-right: 6px;
+}
+
+:root .app-shell .interpretation button[aria-pressed="true"] {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  border-color: var(--accent);
+}
+/* One type family for headings inside the instrument. */
+:root .app-shell .instrument-workspace :is(h1, h2, h3, h4, summary, b, strong, button) {
+  font-family: system-ui, sans-serif;
 }

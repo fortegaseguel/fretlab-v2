@@ -98,6 +98,22 @@ function groupBars(
   return bars;
 }
 
+/** Usual tablature signs. The full name stays in the tooltip. */
+const tabSymbols: Record<string, string> = {
+  "hammer-on": "H",
+  "pull-off": "P",
+  "slide-up": "sl. ↗",
+  "slide-down": "sl. ↘",
+  "slide-out": "sl. ↘",
+  bend: "B ↑",
+  "bend-release": "B ↑↓",
+  vibrato: "∿∿",
+  "palm-mute": "P.M.",
+  dead: "×",
+  ghost: "( )",
+  staccato: "•",
+  tie: "⁀",
+};
 export const Tablature = memo(function Tablature({
   events,
   active,
@@ -277,7 +293,7 @@ export const Tablature = memo(function Tablature({
               >
                 <small>
                   {articulations.length
-                    ? articulations.join(" · ")
+                    ? articulations.map((name) => tabSymbols[name] ?? name).join(" ")
                     : onMeasure
                       ? durationFigure(duration, !events.length)
                       : ""}

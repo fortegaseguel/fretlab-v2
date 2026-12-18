@@ -42,10 +42,19 @@ function App() {
     setMaterial(m);
     setSpace("jam");
   }
+  const [visit, setVisit] = useState(0);
   const go = (id: string) => {
     setSpace(id);
     window.scrollTo({ top: 0 });
   };
+  // The logo, and Aprender when already there, lead to the index of contents.
+  // The open lesson stays available from its Continuar card.
+  const goIndex = () => {
+    localStorage.setItem("fretlab.pref.guided.view", JSON.stringify("home"));
+    setVisit((n) => n + 1);
+    go("study");
+  };
+  const visitSpace = (id: string) => (id === "study" && space === "study" ? goIndex() : go(id));
   return (
     <div className="shell studio-wide app-shell">
       <a className="skip-link" href="#contenido">
@@ -55,10 +64,10 @@ function App() {
         <a
           className="wordmark"
           href="#"
-          aria-label="FretLab, ir a Aprender"
+          aria-label="FretLab, ir al índice de contenidos"
           onClick={(e) => {
             e.preventDefault();
-            go("study");
+            goIndex();
           }}
         >
           Fret<span>Lab</span>
@@ -69,7 +78,7 @@ function App() {
               key={id}
               className={space === id ? "navactive" : ""}
               aria-current={space === id ? "page" : undefined}
-              onClick={() => go(id)}
+              onClick={() => visitSpace(id)}
             >
               {name}
             </button>
@@ -110,6 +119,7 @@ function App() {
         )}
         {space === "study" ? (
           <Guided
+            key={visit}
             onSave={save}
             onJam={open}
             onLab={(m) => {
@@ -150,7 +160,7 @@ function App() {
             key={id}
             className={space === id ? "selected" : ""}
             aria-current={space === id ? "page" : undefined}
-            onClick={() => go(id)}
+            onClick={() => visitSpace(id)}
           >
             {label}
           </button>

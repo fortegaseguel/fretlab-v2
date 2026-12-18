@@ -1,4 +1,4 @@
-import { formulas, type HarmonySpan } from "./harmonic-map";
+import { formulas, spellIn, type HarmonySpan } from "./harmonic-map";
 export const pc = (n: number) => ((n % 12) + 12) % 12;
 export const collections = [
   {
@@ -59,6 +59,18 @@ export function spell(root: number, interval: number, degree: string, rootName =
   const diff = pc(root + interval - natural[letter]);
   const accidental = diff <= 6 ? "♯".repeat(diff) : "♭".repeat(12 - diff);
   return letters[letter] + accidental;
+}
+/** Chord tones take their name from the chord (A♯ over F♯7). Other notes follow the key. */
+export function spellOver(pitch: number, h: HarmonySpan | undefined, tonic?: number) {
+  const index = h ? formulas[h.quality].map(pc).indexOf(pc(pitch - h.root)) : -1;
+  if (!h || index < 0) return spellIn(pitch, tonic);
+  const name = spell(
+    h.root,
+    formulas[h.quality][index],
+    chordDegrees[h.quality][index],
+    spellIn(h.root, tonic),
+  );
+  return name.length > 2 ? spellIn(pitch, tonic) : name;
 }
 export function chordOrigins(h: HarmonySpan, tonic: number) {
   const intervals = formulas[h.quality].map(pc);

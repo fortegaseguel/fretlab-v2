@@ -1,5 +1,7 @@
 import { PassageLab } from "./PassageLab";
 import { neutral } from "../expression";
+import { canSwing, interpret, swing, swingStyles, swungBeats, unswung } from "../interpretation";
+import { compVoicings } from "../voicing";
 import { TheoryDesk } from "./TheoryDesk";
 import { usePreference } from "../preferences";
 import { upcomingAttacks } from "../next-attack";
@@ -50,7 +52,11 @@ export function Instrument({
   panelKey?: string;
 }) {
   const { score, tuning, root, min, max } = material;
-  const [bpm, setBpm] = usePreference("tempo." + material.source, score.tempo[0]?.bpm ?? 90),
+  const [bpm, setBpm] = usePreference(
+      // A study written for a tempo keeps its own setting.
+      "tempo." + material.source + (material.style ? "." + material.title : ""),
+      score.tempo[0]?.bpm ?? 90,
+    ),
     [loop, setLoop] = useState(improvising),
     [first, setFirst] = useState(1),
     [last, setLast] = useState(Math.max(1, scoreMeasures(score).length)),
@@ -62,8 +68,9 @@ export function Instrument({
     [tone, setTone] = usePreference<Tone>("tone." + material.source, "clean"),
     [countIn, setCountIn] = usePreference("countIn." + material.source, 0),
     [forecast, setForecast] = usePreference("forecast", 3),
-    [style, setStyle] = usePreference<StyleId | "plain">("style." + material.source, "plain"),
+    [chosenStyle, setStyle] = usePreference<StyleId | "plain" | "auto">("feel." + material.source, "auto"),
     [showRoles, setShowRoles] = usePreference("roles", true);
+  const style = chosenStyle === "auto" ? (material.style ?? "plain") : chosenStyle;
   const measures = useMemo(() => scoreMeasures(score), [score]);
   const bars = Math.max(1, measures.length);
   const harmony = useMemo(() => material.harmony ?? inferHarmony(score), [material, score]);
@@ -78,29 +85,52 @@ export function Instrument({
     () => score.events.some((e) => !e.muted && e.articulation && !["normal", "tie"].includes(e.articulation)),
     [score],
   );
+  // Lessons are written plain. The performer's reading is added here and can be switched off.
+  const reading = useMemo(
+    () =>
+      hasEffects || material.source === "import" ? null : interpret(score.events, measures, harmony, root),
+    [hasEffects, material.source, score, measures, harmony, root],
+  );
+  const written = reading && expressive ? reading.events : score.events;
+  const swinging = useMemo(
+    () => backing && swingStyles.has(style) && canSwing(score.events),
+    [backing, style, score],
+  );
+  const swingGrid = useMemo(() => swungBeats(score.events), [score]);
   const melody = useMemo(() => {
-    if (score.events.some((e) => e.voice === "melody"))
-      return score.events.filter((e) => e.voice === "melody");
-    const top = new Map<number, (typeof score.events)[number]>();
-    for (const e of score.events)
+    if (written.some((e) => e.voice === "melody")) return written.filter((e) => e.voice === "melody");
+    const top = new Map<number, (typeof written)[number]>();
+    for (const e of written)
       if ((top.get(e.startTick)?.pitch ?? -1) < (e.pitch ?? -1)) top.set(e.startTick, e);
     return [...top.values()];
-  }, [score]);
+  }, [written]);
   const [respond, setRespond] = useState(false);
   const [request, setRequest] = useState(0);
+  const voicings = useMemo(
+    () => compVoicings(harmony.map((h) => ({ root: h.root, intervals: formulas[h.quality] }))),
+    [harmony],
+  );
   const audible = useMemo(
     () => ({
       ...score,
       events: [
-        ...(muted ? melody : score.events)
-          .filter((e) => !respond || e.startTick < measures[2].start)
+        ...[(muted ? melody : written).filter((e) => !respond || e.startTick < measures[2].start)]
+          .map((events) => (swinging ? swing(events) : events))[0]
           .map((e) => (expressive ? e : neutral(e))),
         ...(backing
           ? style === "plain"
             ? backingEvents(harmony)
-            : harmony.flatMap((h) =>
+            : harmony.flatMap((h, i) =>
                 styledBacking(
-                  [{ root: h.root, intervals: formulas[h.quality], duration: (h.end - h.start) / 480 }],
+                  [
+                    {
+                      root: h.root,
+                      intervals: formulas[h.quality],
+                      duration: (h.end - h.start) / 480,
+                      voicing: voicings[i],
+                      next: harmony[(i + 1) % harmony.length].root,
+                    },
+                  ],
                   style,
                 ).map((e) => ({ ...e, id: h.start + ":" + e.id, startTick: e.startTick + h.start })),
               )
@@ -119,9 +149,25 @@ export function Instrument({
           : []),
       ],
     }),
-    [respond, expressive, melody, score, muted, backing, harmony, click, measures, style],
+    [
+      respond,
+      expressive,
+      melody,
+      written,
+      swinging,
+      score,
+      muted,
+      backing,
+      harmony,
+      voicings,
+      click,
+      measures,
+      style,
+    ],
   );
   const t = useTransport(audible, bpm, loop, range, mix, tone, countIn);
+  // Views follow the written rhythm even when the sound is swung.
+  const tick = swinging ? unswung(t.tick, swingGrid) : t.tick;
   function practice(start: number, end: number, reply: boolean, repeat: boolean) {
     setFirst(start);
     setLast(end);
@@ -158,8 +204,8 @@ export function Instrument({
     }
   }, [autoPlay]);
   const workspace = useRef<HTMLDivElement>(null);
-  const current = measureIndex(measures, Math.min(t.tick, Math.max(0, score.durationTicks - 1)));
-  const chord = harmony.find((h) => h.start <= t.tick && h.end > t.tick);
+  const current = measureIndex(measures, Math.min(tick, Math.max(0, score.durationTicks - 1)));
+  const chord = harmony.find((h) => h.start <= tick && h.end > tick);
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (!workspace.current || !workspace.current.getClientRects().length) return;
@@ -180,10 +226,10 @@ export function Instrument({
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [t]);
-  const active = score.events.filter(
-    (e) => e.track === "lead" && e.startTick <= t.tick && e.startTick + e.durationTicks > t.tick,
+  const active = written.filter(
+    (e) => e.track === "lead" && e.startTick <= tick && e.startTick + e.durationTicks > tick,
   );
-  const upcoming = upcomingAttacks(score.events, t.tick, range, loop, forecast);
+  const upcoming = upcomingAttacks(score.events, tick, range, loop, forecast);
   const expected = upcoming[0] ?? [];
   const mixer = (
     <div className="ft-mixer" role="group" aria-label="Sonido, acompañamiento y mezcla">
@@ -201,12 +247,15 @@ export function Instrument({
         <label>
           Estilo{" "}
           <select
-            value={style}
+            value={chosenStyle}
             onChange={(e) => {
-              setStyle(e.target.value as StyleId | "plain");
+              setStyle(e.target.value as StyleId | "plain" | "auto");
               setBacking(true);
             }}
           >
+            <option value="auto">
+              Según el ejemplo{material.style ? " · " + STYLES[material.style] : ""}
+            </option>
             <option value="plain">Acordes sostenidos</option>
             {Object.entries(STYLES).map(([id, label]) => (
               <option key={id} value={id}>
@@ -407,6 +456,42 @@ export function Instrument({
           </button>
         </div>
       )}
+      {reading && (
+        <div className="interpretation">
+          <div className="controls" role="group" aria-label="Interpretación">
+            <button aria-pressed={!expressive} onClick={() => hear(false)}>
+              A · Como está escrito
+            </button>
+            <button aria-pressed={expressive} onClick={() => hear(true)}>
+              B · Interpretado
+            </button>
+          </div>
+          {expressive && (
+            <details>
+              <summary>
+                {reading.choices.length
+                  ? "Qué hace el intérprete · " +
+                    reading.choices.length +
+                    (reading.choices.length === 1 ? " decisión" : " decisiones")
+                  : "Qué hace el intérprete · solo acentos"}
+              </summary>
+              <p>
+                El primer tiempo manda, los contratiempos ceden y la nota más aguda del acorde canta. Las
+                notas y el ritmo son los escritos.
+              </p>
+              {reading.choices.length > 0 && (
+                <ol>
+                  {reading.choices.map((c) => (
+                    <li key={c.tick + c.text}>
+                      <button onClick={() => t.seek(c.tick)}>Compás {c.bar + 1}</button> {c.text}
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </details>
+          )}
+        </div>
+      )}
       {t.count > 0 && (
         <div className="count-in" role="status">
           Preparación · {t.count}
@@ -451,13 +536,13 @@ export function Instrument({
           <button onClick={() => practice(1, 4, false, false)}>Volver al ejemplo completo</button>
         </div>
       )}
-      <ChordStrip measures={measures} harmony={harmony} tonic={root} tick={t.tick} onSeek={t.seek} />
+      <ChordStrip measures={measures} harmony={harmony} tonic={root} tick={tick} onSeek={t.seek} />
       {showRoles && harmony.length > 0 && (
         <NoteRoleStrip
           events={score.events}
           roles={roles}
           measure={measures[current]}
-          tick={t.tick}
+          tick={tick}
           root={root}
           onSeek={t.seek}
         />
@@ -505,24 +590,25 @@ export function Instrument({
         }
         tab={
           <Tablature
-            events={score.events}
+            events={written}
             active={new Set(active.map((e) => e.id))}
             tuning={tuning}
             durationTicks={score.durationTicks}
             beatsPerBar={score.beatsPerBar}
             measures={score.measures}
-            cursorTick={Math.min(t.tick, Math.max(0, score.durationTicks - 1))}
+            cursorTick={Math.min(tick, Math.max(0, score.durationTicks - 1))}
             onSeek={t.seek}
             onAudition={t.audition}
           />
         }
         score={
           <Notation
-            events={score.events}
+            events={written}
             activeBar={current}
-            cursorTick={t.tick}
-            beatsPerBar={score.beatsPerBar}
-            measures={score.measures}
+            cursorTick={tick}
+            measures={measures}
+            harmony={harmony}
+            root={root}
             onSeek={t.seek}
           />
         }

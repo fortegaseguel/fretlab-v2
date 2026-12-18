@@ -45,12 +45,6 @@
   color: var(--accent);
 }
 
-.engraved-tab {
-  overflow: auto;
-  max-height: 450px;
-  margin: 20px 0;
-}
-
 .instrument-surface .tab-tuning > span,
 .instrument-surface .tab-event > span {
   height: 17px;
@@ -85,55 +79,19 @@
   min-height: 28px;
 }
 
-.engraved-tab {
-  margin: 0;
-}
-
 .tab-event.tab-expected {
   outline: 2px dashed var(--accent);
   outline-offset: -2px;
 }
 
-.study-notation,
-.jam-score .study-notation,
-.jam-notation-systems {
+.study-notation {
   color: #171a1d;
   background: #fff;
-}
-
-.study-notation svg {
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
-
-.jam-notation-systems {
-  resize: vertical;
-  min-height: 100px;
-  max-height: min(680px, 75vh);
-}
-
-.jam-notation-measure > button,
-.jam-notation-measure > button span,
-.jam-notation-measure p {
-  color: #171a1d;
-}
-
-.jam-notation-measure[data-active="true"] > button,
-.jam-notation-measure > button[aria-current="step"] {
-  background: #e4edf6;
 }
 
 .study-notation [data-sounding] {
   fill: #184986;
   stroke: #184986;
-}
-
-.notation-scroll {
-  max-height: 55vh;
-  min-width: 0;
-  overflow: auto;
-  background: #fff;
 }
 
 .harmony-section button:not(.fret-cell, .harmonic-progression button),
@@ -314,7 +272,4 @@
 }
 .notation-navigation button {
   padding: 4px 10px;
-}
-.study-notation .engraved-tab {
-  max-width: 100%;
 }

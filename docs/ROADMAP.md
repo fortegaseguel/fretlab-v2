@@ -256,3 +256,32 @@ En los estudios instrumentales de cuatro compases, «Practicar enlaces» calcula
 - 124 pruebas unitarias y de integración, compilación de producción y pruebas en Chromium. Se revisaron la pausa, el retorno completo, la selección 2–3, el bucle, el seguimiento de partitura y tablatura, la navegación por teclado y el desplazamiento del mástil en anchos de 360, 800 y 1440 px.
 - Próxima revisión de diseño propuesta. Probar con guitarra una vista de práctica que dé prioridad al mástil, la lectura y el transporte, y una vista de análisis que reúna tutor, funciones y comparación. Comprobar si se entiende la diferencia entre dedo, grado y anticipo sin explicación. Validar en tablet física el tamaño táctil y la barra flotante.
 - Próximas pruebas musicales. Contrastar las resoluciones sugeridas con la conducción real de cada voz, escuchar cada alternativa sobre la base a tempo y revisar los cambios de acorde en importaciones Guitar Pro. El análisis actual usa la altura escrita y no sigue variaciones continuas de afinación de bends o vibratos. Se mantienen los pendientes de 0.15 y 0.16.
+
+## 0.18 · Partitura por sistemas, interpretación de los ejemplos y estudios completos
+
+### Lectura y navegación
+
+- La partitura dibuja sistemas de 1, 2 o 4 compases según el ancho, con tamaño estable, armadura, cifrado en cada cambio, barrado, ligaduras, tresillos y semicorcheas. Las piezas de más de 12 compases se muestran por páginas de ocho. Las plicas siguen el color del tema y se espera a la fuente musical antes de medir. Las notas del acorde se nombran desde el acorde (La♯ sobre F♯7) y el resto desde la tonalidad, también en la franja de funciones.
+- H, P y sl. aparecen en la partitura. La tablatura usa signos habituales y conserva el nombre completo en la ayuda emergente.
+- El logo abre siempre el índice de contenidos. «Aprender» también lo hace si ya se está en esa sección. La lección abierta queda disponible en Continuar.
+
+### Interpretación y acompañamiento
+
+- Los ejemplos de estudio, antes sin articulaciones ni dinámica, tienen una lectura interpretada con acentos métricos, rasgueo de los acordes, hammer-on, pull-off, slide y vibrato. Las reglas son explícitas y cada técnica se explica por compás. No cambian altura, ritmo, cuerda ni traste. A reproduce lo escrito y B lo interpretado.
+- La base enlaza los acordes por el movimiento más corto. En swing y blues el bajo llega al acorde siguiente por semitono, y la guitarra toca las corcheas con swing sin alterar los tresillos.
+- El estilo «Según el ejemplo» usa el que pide cada estudio. Los estudios con tempo propio guardan su ajuste por separado. Las importaciones de Guitar Pro conservan dinámicas y acentos.
+
+### Ejemplos
+
+- Ocho estudios originales, uno por unidad en Séptimas, Modos, Fraseo y Blues y neo soul. Incluyen guías por el ciclo de quintas, una línea de ocho compases en mayor y menor, dórico en semicorcheas, menor armónica vocal, enclosures en cada cambio, desarrollo de un motivo, blues de doce compases y acorde con respuesta.
+
+### Evaluación de «Notas de la frase»
+
+- Aporta cuando hay notas ajenas al acorde, porque propone una resolución y compara escalas. Si todas pertenecen al acorde repite lo que ya muestran el mástil y la franja. Se mantiene plegada. Candidata a pasar a la vista de análisis.
+
+### Verificación y pendientes
+
+- 134 pruebas, tipos y compilación de producción. Los ocho estudios se digitan en 12 tonalidades sin cambiar sus voicings. En Chromium se reprodujo el blues completo con retorno al inicio y se revisó la partitura a 375, 1440 y 1920 px, en tema claro y oscuro.
+- Sin validar de oído con guitarra: las reglas de interpretación, el swing, la conducción de la base y los ocho estudios. Sin probar archivos Guitar Pro reales con las nuevas dinámicas.
+- El catálogo inicial de V1 conserva frases breves en valores regulares. Siguiente paso de contenido: escribir estudios completos para esos capítulos y para los talleres.
+- Siguiente paso de diseño: vista de práctica (mástil, lectura y transporte) y vista de análisis (tutor, funciones, escalas).

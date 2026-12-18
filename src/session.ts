@@ -1,3 +1,4 @@
+import type { StyleId } from "./style-backing";
 import type { HarmonySpan } from "./harmonic-map";
 import { inferHarmony } from "./harmonic-map";
 import { fingerPhrase, type FingeringOptions } from "./music";
@@ -14,6 +15,8 @@ export interface Material {
   min: number;
   max: number;
   harmony?: HarmonySpan[];
+  /** Feel the phrase was written for. */
+  style?: StyleId;
   parentId?: string;
   registerShift?: number;
   lesson?: LessonContext;

@@ -27,7 +27,11 @@ export function effects(n: model.Note): Partial<MusicalEvent> {
   }
   const articulation = primary();
   const exit = shift || (n.slideOutType === 3 ? 2 : n.slideOutType === 4 ? -2 : 0);
+  // Dynamics run from ppp (0) to fff (7). mf keeps the former neutral level.
+  const accent = n.accentuated ? 10 * n.accentuated : 0;
+  const velocity = Math.max(20, Math.min(127, 28 + 14 * Math.min(7, n.dynamics) + accent));
   return {
+    velocity,
     articulation,
     vibrato: vibrato || undefined,
     palm: palm || undefined,

@@ -105,7 +105,14 @@ export function describeMaterial(
       : voices === 2
         ? "dos voces a la vez"
         : "hasta " + voices + " notas simultáneas";
-  const rhythm = shortest < 0.5 ? "semicorcheas" : shortest < 1 ? "corcheas" : "negras o valores largos";
+  const triplets = example.attacks.some((a) => Math.round(a.duration * 480) % 120 !== 0);
+  const rhythm = triplets
+    ? "tresillos"
+    : shortest < 0.5
+      ? "semicorcheas"
+      : shortest < 1
+        ? "corcheas"
+        : "negras o valores largos";
   const lines = [bars + (bars === 1 ? " compás" : " compases") + " en " + key + ", con " + texture + "."];
   if (symbols.length) lines.push("Acordes: " + symbols.join(" – ") + ".");
   lines.push(

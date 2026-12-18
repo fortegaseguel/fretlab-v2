@@ -18,6 +18,8 @@ export interface BackingChord {
   bass?: number | null;
   voicing?: number[];
   bassMidi?: number;
+  /** Root of the chord that follows, so the walking bass can lead to it. */
+  next?: number;
 }
 export interface BackingPattern {
   kick: readonly number[];
@@ -131,10 +133,20 @@ export function backingEvents(
       drums(p.hat, style === "swing" ? 51 : 42, 0.27);
       p.bass
         .filter((h) => h < limit)
-        .forEach((h, i) => {
-          const step =
-            style === "blues"
-              ? [0, 7, 9, 10][i % 4]
+        .forEach((h, i, hits) => {
+          const leading =
+            (style === "swing" || style === "blues") &&
+            chord.next !== undefined &&
+            i > 0 &&
+            i === hits.length - 1 &&
+            bar + 4 >= chord.duration;
+          const arrival = leading ? 36 + pc(chord.next!) : 0;
+          // Boogie line on dominants, chord tones on every other quality.
+          const line = [4, 10].every((n) => chord.intervals.includes(n)) ? [0, 4, 7, 9] : chord.intervals;
+          const step = leading
+            ? arrival - root + (arrival > root ? -1 : 1)
+            : style === "blues"
+              ? line[i % line.length]
               : style === "swing"
                 ? (chord.intervals[i % chord.intervals.length] ?? 0)
                 : i % 2

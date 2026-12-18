@@ -1,4 +1,5 @@
 import { noteName } from "./music";
+import { compVoicings } from "./voicing";
 import type { Score } from "./components/model";
 import { scoreMeasures } from "./components/score-measures";
 export interface HarmonySpan {
@@ -120,6 +121,7 @@ export function progression(score: Score, root: number, degrees: number[], minor
   });
 }
 export function backingEvents(spans: HarmonySpan[]) {
+  const voicings = compVoicings(spans.map((h) => ({ root: h.root, intervals: formulas[h.quality] })));
   return spans.flatMap((h, i) => [
     {
       id: "bass:" + i,
@@ -129,10 +131,10 @@ export function backingEvents(spans: HarmonySpan[]) {
       durationTicks: h.end - h.start,
       velocity: 75,
     },
-    ...formulas[h.quality].map((n, j) => ({
+    ...voicings[i].map((pitch, j) => ({
       id: "comp:" + i + ":" + j,
       track: "harmony" as const,
-      pitch: 48 + pc(h.root) + n,
+      pitch,
       startTick: h.start,
       durationTicks: h.end - h.start,
       velocity: 50,

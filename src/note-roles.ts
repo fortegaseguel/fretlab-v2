@@ -1,6 +1,5 @@
 import { formulas, type HarmonySpan } from "./harmonic-map";
-import { chordDegrees, pc, spell } from "./theory";
-import { noteName } from "./music";
+import { chordDegrees, pc, spellOver } from "./theory";
 import type { MusicalEvent } from "./components/model";
 // Melodic function of each note relative to the chord that sounds under it.
 // Rule set (explicit, not stylistic judgement):
@@ -86,10 +85,7 @@ export function analyzeRoles(
     const chord = harmony.find((h) => h.start <= e.startTick && h.end > e.startTick);
     const strong = e.startTick % 480 === 0 || e.durationTicks >= 480;
     const r = noteRole(e.pitch!, chord, scale, strong);
-    const name =
-      chord && /[0-9]/.test(r.degree)
-        ? spell(chord.root, pc(e.pitch! - chord.root), r.degree)
-        : noteName(pc(e.pitch!));
+    const name = spellOver(e.pitch!, chord, keyRoot);
     const isChordTone = r.role === "root" || r.role === "guide" || r.role === "chord";
     const target = isChordTone && (arrivals.has(e.startTick) || e.startTick === lastStart);
     result.set(e.id, { ...r, name, target, label: r.label + (target ? " · objetivo" : "") });

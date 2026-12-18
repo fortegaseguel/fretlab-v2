@@ -1,4 +1,5 @@
 import { workshops } from "./workshops";
+import { masterworks } from "./masterworks";
 import { cadenceStudies, designedCadence } from "./cadence-studies";
 import type { Example, Attack } from "./guided-material";
 import type { HarmonySpan } from "./harmonic-map";
@@ -360,3 +361,6 @@ advancedCatalog.cadences = cadenceStudies.map((s) => ({
     "Traslada la interpretación al Playground para transportarla y experimentar sobre la misma progresión.",
   examples: s.variants.map((_, i) => designedCadence(s.id, 0, i)),
 }));
+
+for (const [chapter, works] of Object.entries(masterworks))
+  works.forEach((e, i) => advancedCatalog[chapter][i].examples.push(e));
