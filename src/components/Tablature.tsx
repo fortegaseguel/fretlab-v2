@@ -247,9 +247,12 @@ export const Tablature = memo(function Tablature({
             );
             const articulations = [
               ...new Set(
-                events.flatMap((event) =>
-                  event.articulation && event.articulation !== "normal" ? [event.articulation] : [],
-                ),
+                events.flatMap((event) => [
+                  ...(event.articulation && event.articulation !== "normal" ? [event.articulation] : []),
+                  ...(event.vibrato ? ["vibrato"] : []),
+                  ...(event.palm ? ["palm-mute"] : []),
+                  ...(event.bendSemitones ? [event.bendSemitones + " st"] : []),
+                ]),
               ),
             ];
             return (
@@ -288,7 +291,7 @@ export const Tablature = memo(function Tablature({
                       className={`tab-staff-string ${event && active.has(event.id) ? "tab-note-sounding" : ""}`}
                     >
                       {fret !== undefined ? (
-                        <b>{fret}</b>
+                        <b>{event?.articulation === "dead" ? "×" : fret}</b>
                       ) : !events.length && i === 2 ? (
                         <b>{onMeasure ? durationFigure(duration, true) : "𝄽"}</b>
                       ) : null}

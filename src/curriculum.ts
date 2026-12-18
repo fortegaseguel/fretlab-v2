@@ -86,7 +86,11 @@ export const curriculum: Level[] = [
       { title: "Secuencias interválicas", status: "pending" },
       { title: "Desarrollo y transformación de motivos", status: "partial", chapter: "pent" },
       { title: "Fraseo rítmico", status: "partial", chapter: "phrasing", where: "Diagrama rítmico" },
-      { title: "Articulaciones y expresión", status: "pending" },
+      {
+        title: "Articulaciones y expresión",
+        status: "partial",
+        where: "Playground · Interpretación expresiva y comparación A/B en pistas importadas",
+      },
     ],
   },
   {

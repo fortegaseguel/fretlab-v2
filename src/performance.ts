@@ -27,6 +27,7 @@ export interface Gesture {
   vibrato?: { from: number; depth: number };
   palmMute?: boolean;
   ghost?: boolean;
+  dead?: boolean;
   /** Starts without a pick attack (a slide or hammer into the first note). */
   soft?: boolean;
 }
@@ -52,6 +53,7 @@ function glide(points: PitchPoint[], from: number, to: number, a: number, b: num
 
 /** Does `next` continue the string that `prev` set ringing, without a new pick? */
 export function continues(prev: MusicalEvent, next: MusicalEvent) {
+  if (next.independentSlide || prev.articulation === "dead") return false;
   if (prev.track !== "lead" || next.track !== "lead") return false;
   if (prev.string === undefined || prev.string !== next.string) return false;
   if (Math.abs(prev.startTick + prev.durationTicks - next.startTick) > 12) return false;
@@ -72,12 +74,12 @@ export function perform(
     .filter((e) => !e.muted && e.pitch !== undefined && e.startTick < window.end)
     .sort((a, b) => a.startTick - b.startTick || (a.string ?? 0) - (b.string ?? 0));
   // Index the next attack on each string, to stop a string when it is picked again.
-  const nextOnString = new Map<MusicalEvent, number>();
+  const nextOnString = new Map<MusicalEvent, MusicalEvent>();
   const lastOnString = new Map<number, MusicalEvent>();
   for (const e of sorted) {
     if (e.track !== "lead" || e.string === undefined) continue;
     const prev = lastOnString.get(e.string);
-    if (prev) nextOnString.set(prev, e.startTick);
+    if (prev) nextOnString.set(prev, e);
     lastOnString.set(e.string, e);
   }
   const consumed = new Set<MusicalEvent>();
@@ -88,19 +90,18 @@ export function perform(
     const chain = [e];
     for (;;) {
       const last = chain.at(-1)!;
-      const candidate = sorted.find(
-        (n) => !consumed.has(n) && n !== last && n.startTick > last.startTick && continues(last, n),
-      );
-      if (!candidate || candidate.startTick >= window.end) break;
+      const candidate = nextOnString.get(last);
+      if (!candidate || candidate.startTick <= last.startTick || !continues(last, candidate)) break;
       chain.push(candidate);
     }
     const tail = chain.at(-1)!;
     let endTick = tail.startTick + tail.durationTicks;
-    const repick = nextOnString.get(tail);
+    const repick = nextOnString.get(tail)?.startTick;
     if (repick !== undefined && repick < endTick) endTick = repick;
     if (tail.articulation === "staccato")
       endTick = Math.min(endTick, tail.startTick + tail.durationTicks * 0.45);
-    if (tail.articulation === "palm-mute" || tail.articulation === "ghost")
+    if (tail.articulation === "dead") endTick = Math.min(endTick, tail.startTick + 0.065 / secondsPerTick);
+    if (tail.palm || tail.articulation === "palm-mute" || tail.articulation === "ghost")
       endTick = Math.min(endTick, tail.startTick + Math.max(1, 0.14 / secondsPerTick));
     endTick = Math.min(endTick, window.end);
     if (endTick <= window.start) {
@@ -136,7 +137,7 @@ export function perform(
       glide(points, 0, amount, s0 + d * 0.1, s0 + d * (release ? 0.4 : 0.55));
       if (release) glide(points, amount, 0, s0 + d * 0.6, s0 + d * 0.9);
     }
-    if (e.articulation === "vibrato") vibrato = { from: s0 + (e0 - s0) * 0.25, depth: 22 };
+    if (e.vibrato || e.articulation === "vibrato") vibrato = { from: s0 + (e0 - s0) * 0.25, depth: 22 };
     // Pitch motion between the notes of the chain.
     for (let i = 1; i < chain.length; i++) {
       const prev = chain[i - 1],
@@ -153,11 +154,19 @@ export function perform(
         points.push({ time: at - 0.006, semitones: from }, { time: at, semitones: to });
         accents.push({ time: at, gain: n.articulation === "pull-off" ? 0.85 : 0.7 });
       }
-      if (n.articulation === "vibrato" || (n.articulation === "tie" && prev.articulation === "vibrato")) {
+      if (
+        n.vibrato ||
+        n.articulation === "vibrato" ||
+        (n.articulation === "tie" && prev.articulation === "vibrato")
+      ) {
         const [ns, ne] = span(n);
         vibrato = { from: ns + (ne - ns) * 0.2, depth: 22 };
       }
-      if (n.articulation === "bend" || n.articulation === "bend-release") {
+      if (n.pitchCurve?.length) {
+        const [ns, ne] = span(n);
+        for (const p of n.pitchCurve)
+          points.push({ time: ns + p.at * (ne - ns), semitones: to + p.semitones });
+      } else if (n.articulation === "bend" || n.articulation === "bend-release") {
         const [ns, ne] = span(n);
         const amount = n.bendSemitones ?? 2;
         glide(points, to, to + amount, ns + (ne - ns) * 0.1, ns + (ne - ns) * 0.55);
@@ -177,7 +186,8 @@ export function perform(
       points: points.filter((p) => p.time >= start - 1e-6),
       accents,
       vibrato,
-      palmMute: e.articulation === "palm-mute" || undefined,
+      dead: e.articulation === "dead" || undefined,
+      palmMute: e.palm || e.articulation === "palm-mute" || undefined,
       ghost: e.articulation === "ghost" || undefined,
       soft: !!e.continued || undefined,
     });

@@ -1,3 +1,4 @@
+import { Improvisation } from "./components/Improvisation";
 import {
   ConceptDiagram,
   ScaleComparison,
@@ -264,6 +265,10 @@ export function Guided({
   onJam: (m: Material) => void;
   onLab: (m?: Material) => void;
 }) {
+  const [improv, setImprov] = useState(false);
+  useEffect(() => {
+    if (improv) window.scrollTo({ top: 0 });
+  }, [improv]);
   const [replay, setReplay] = useState(0);
   const [saved] = useState<ResumePoint | null>(() => {
     try {
@@ -299,7 +304,7 @@ export function Guided({
     [seed, setSeed] = useState(0),
     [variantKey, setVariantKey] = useState("A"),
     [exampleIndex, setExampleIndex] = useState(0),
-    [tune, setTune] = useState(0),
+    [tune, setTune] = useState(chapter === "repertoire" && tunes[unit] ? unit : 0),
     [min, setMin] = usePreference<number>("guided.min", 0, fretValid),
     [max, setMax] = usePreference<number>("guided.max", 12, fretValid),
     [delta, setDelta] = usePreference("guided.delta", 0),
@@ -581,6 +586,7 @@ export function Guided({
     } else {
       const following = chapters[chapters.findIndex(([id]) => id === chapter) + 1];
       if (following) move(following[0]);
+      else goHome();
     }
     window.scrollTo({ top: 0 });
   }
@@ -597,6 +603,11 @@ export function Guided({
     setVariation("original");
   }
   function next() {
+    if (!improv && (!hasPhases || phase === 3)) {
+      setImprov(true);
+      return;
+    }
+    setImprov(false);
     if (hasPhases && phase < 3) {
       selectPhase(phase + 1);
       return;
@@ -819,18 +830,23 @@ export function Guided({
     </li>
   );
   const lessonNav = (
-    <nav className="lesson-nav" aria-label="Avanzar en la lección">
-      {prevLabel ? (
-        <button className="ghost nav-prev" onClick={previous} aria-label={"Anterior: " + prevLabel}>
-          <span aria-hidden="true">←</span> <span className="nav-label">{prevLabel}</span>
-        </button>
-      ) : (
-        <span />
+    <>
+      {hasPhases && phase < 3 && (
+        <button onClick={() => setImprov(true)}>Practicar improvisación final</button>
       )}
-      <button className="primary cta" onClick={next}>
-        {nextLabel} <span aria-hidden="true">→</span>
-      </button>
-    </nav>
+      <nav className="lesson-nav" aria-label="Avanzar en la lección">
+        {prevLabel ? (
+          <button className="ghost nav-prev" onClick={previous} aria-label={"Anterior: " + prevLabel}>
+            <span aria-hidden="true">←</span> <span className="nav-label">{prevLabel}</span>
+          </button>
+        ) : (
+          <span />
+        )}
+        <button className="primary cta" onClick={next}>
+          {!hasPhases || phase === 3 ? "Improvisación final" : nextLabel} <span aria-hidden="true">→</span>
+        </button>
+      </nav>
+    </>
   );
   const settings = (
     <details className="region-settings instrument-settings">
@@ -1179,6 +1195,22 @@ export function Guided({
         )}
       </section>
     ) : null;
+  if (improv)
+    return (
+      <div className="lesson-view">
+        <button className="ghost" onClick={() => setImprov(false)}>
+          ← Volver a la lección
+        </button>
+        <h1>{title}</h1>
+        <Improvisation chapter={chapter} lesson={result.material ?? undefined} />
+        <nav className="lesson-nav">
+          <button onClick={() => setImprov(false)}>Volver a practicar</button>
+          <button className="primary cta" onClick={next}>
+            {nextLabel} →
+          </button>
+        </nav>
+      </div>
+    );
   return (
     <div className="lesson-view">
       <nav className="breadcrumb" aria-label="Ruta">

@@ -237,17 +237,23 @@ export class CleanAudio {
     if (g.track === "click") return this.click(g.start, g.pitch >= 84, g.velocity);
     while (this.voices.size >= 96) this.voices.values().next().value?.();
     const bank = this.bankFor(g.track, tone);
-    const sample = this.recorded(bank, g.pitch);
+    const sample = g.dead ? undefined : this.recorded(bank, g.pitch);
     const src = this.c.createBufferSource(),
       gain = this.c.createGain(),
       filter = this.c.createBiquadFilter();
     let rate = 1;
-    if (sample) {
+    if (g.dead) {
+      const noise = this.c.createBuffer(1, Math.ceil(this.c.sampleRate * 0.07), this.c.sampleRate);
+      const data = noise.getChannelData(0);
+      for (let i = 0; i < data.length; i++)
+        data[i] = (Math.random() * 2 - 1) * Math.exp((-6 * i) / data.length) * 0.65;
+      src.buffer = noise;
+    } else if (sample) {
       src.buffer = sample.buffer;
       rate = bank === "drums" ? 1 : 2 ** ((g.pitch - sample.midi) / 12);
     } else src.buffer = this.synth(g.pitch, g.track, tone, variant % 3);
     filter.type = "lowpass";
-    filter.frequency.value = g.palmMute ? 900 : tone === "warm" ? 5200 : 16000;
+    filter.frequency.value = g.dead ? 2900 : g.palmMute ? 900 : tone === "warm" ? 5200 : 16000;
     filter.Q.value = g.palmMute ? 0.9 : 0.5;
     src.playbackRate.setValueAtTime(rate, g.start);
     for (const p of g.points) {

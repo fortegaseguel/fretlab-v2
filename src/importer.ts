@@ -1,3 +1,4 @@
+import { effects } from "./expression";
 import { importer } from "@coderline/alphatab";
 import type { Material } from "./session";
 import type { MusicalEvent } from "./components/model";
@@ -29,6 +30,7 @@ export async function importGuitarPro(file: File): Promise<Material[]> {
                 startTick: offset + local,
                 durationTicks: duration,
                 velocity: 80,
+                ...effects(note),
               });
             }
             local += duration;
@@ -54,7 +56,7 @@ export async function importGuitarPro(file: File): Promise<Material[]> {
             events: events.sort((a, b) => a.startTick - b.startTick),
             durationTicks: offset,
             tempo: [{ tick: 0, bpm: score.tempo || 90 }],
-            beatsPerBar: 4,
+            beatsPerBar: measures[0]?.numerator ?? 4,
             measures,
           },
         });

@@ -70,12 +70,18 @@ export function useTransport(
     const base = startAudio + lead * 480 * seconds;
     for (let i = 0; i < lead; i++)
       a.play(i === 0 ? 84 : 79, "click", startAudio + i * 480 * seconds, 0.08, 0.7, tone);
-    perform(score.events, seconds, { start, end: range[1], origin: base }).forEach((g, i) =>
-      a.gesture(g, tone, i),
+    // Schedule only the near future. Long songs otherwise exhaust the polyphony cap before playback.
+    const pending = perform(score.events, seconds, { start, end: range[1], origin: base }).sort(
+      (l, r) => l.start - r.start,
     );
+    let next = 0;
     setPlaying(true);
     function update() {
       if (token !== generation.current) return;
+      while (next < pending.length && pending[next].start <= c.currentTime + 0.4) {
+        const g = pending[next++];
+        if (g.end > c.currentTime) a.gesture(g, tone, next - 1);
+      }
       const remaining = Math.max(0, Math.ceil((base - c.currentTime) / (480 * seconds)));
       setCount(Math.min(lead, remaining));
       const t = Math.min(range[1], start + Math.max(0, c.currentTime - base) / seconds);

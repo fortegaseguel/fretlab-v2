@@ -1,3 +1,4 @@
+import { neutral } from "../expression";
 import { TheoryDesk } from "./TheoryDesk";
 import { usePreference } from "../preferences";
 import { upcomingAttacks } from "../next-attack";
@@ -35,17 +36,19 @@ export function Instrument({
   compact = false,
   demonstrate = false,
   autoPlay = false,
+  improvising = false,
   panelKey,
 }: {
   material: Material;
   compact?: boolean;
   demonstrate?: boolean;
   autoPlay?: boolean;
+  improvising?: boolean;
   panelKey?: string;
 }) {
   const { score, tuning, root, min, max } = material;
   const [bpm, setBpm] = usePreference("tempo." + material.source, score.tempo[0]?.bpm ?? 90),
-    [loop, setLoop] = useState(false),
+    [loop, setLoop] = useState(improvising),
     [first, setFirst] = useState(1),
     [last, setLast] = useState(Math.max(1, scoreMeasures(score).length)),
     [muted, setMuted] = useState(false),
@@ -66,11 +69,25 @@ export function Instrument({
     measures[Math.min(first - 1, bars - 1)]?.start ?? 0,
     measures[Math.min(last, bars) - 1]?.end ?? score.durationTicks,
   ];
+  const [expressive, setExpressive] = useState(true);
+  const compare = useRef(false);
+  const hasEffects = useMemo(
+    () => score.events.some((e) => !e.muted && e.articulation && !["normal", "tie"].includes(e.articulation)),
+    [score],
+  );
+  const melody = useMemo(() => {
+    if (score.events.some((e) => e.voice === "melody"))
+      return score.events.filter((e) => e.voice === "melody");
+    const top = new Map<number, (typeof score.events)[number]>();
+    for (const e of score.events)
+      if ((top.get(e.startTick)?.pitch ?? -1) < (e.pitch ?? -1)) top.set(e.startTick, e);
+    return [...top.values()];
+  }, [score]);
   const audible = useMemo(
     () => ({
       ...score,
       events: [
-        ...(muted ? score.events.filter((e) => e.id.endsWith(":0")) : score.events),
+        ...(muted ? melody : score.events).map((e) => (expressive ? e : neutral(e))),
         ...(backing
           ? style === "plain"
             ? backingEvents(harmony)
@@ -95,9 +112,23 @@ export function Instrument({
           : []),
       ],
     }),
-    [score, muted, backing, harmony, click, measures, style],
+    [expressive, melody, score, muted, backing, harmony, click, measures, style],
   );
   const t = useTransport(audible, bpm, loop, range, mix, tone, countIn);
+  function hear(value: boolean) {
+    t.stop();
+    if (value === expressive) t.play();
+    else {
+      compare.current = true;
+      setExpressive(value);
+    }
+  }
+  useEffect(() => {
+    if (compare.current) {
+      compare.current = false;
+      t.play();
+    }
+  }, [expressive]);
   const autoStarted = useRef(false);
   useEffect(() => {
     if (autoPlay && !autoStarted.current) {
@@ -259,7 +290,11 @@ export function Instrument({
                     <option value={2 * score.beatsPerBar}>2 compases</option>
                   </select>
                 </label>
-                <button aria-pressed={muted} onClick={() => setMuted(!muted)}>
+                <button
+                  disabled={melody.length === score.events.length}
+                  aria-pressed={muted}
+                  onClick={() => setMuted(!muted)}
+                >
                   Solo primera voz
                 </button>
               </div>
@@ -267,6 +302,17 @@ export function Instrument({
           </div>
         )}
       </FloatingTransport>
+      {hasEffects && (
+        <div className="controls" role="group" aria-label="Interpretación expresiva">
+          <strong>Interpretación expresiva</strong>
+          <button aria-pressed={!expressive} onClick={() => hear(false)}>
+            A · Sin técnicas
+          </button>
+          <button aria-pressed={expressive} onClick={() => hear(true)}>
+            B · Con técnicas
+          </button>
+        </div>
+      )}
       <details className="region-settings audio-settings">
         <summary>Sonido, acompañamiento y mezcla</summary>
         <div className="controls">

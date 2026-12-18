@@ -1,3 +1,4 @@
+import repertoire from "./pilot-repertoire.json";
 import original from "./original-studies.json";
 import { fingerPhraseWithAnchors, voicings, harmony, type FingeringOptions, type Position } from "./music";
 import { widen, diagnose, revoice, FingeringError, assignFingers, positionShifts } from "./fingering";
@@ -194,6 +195,27 @@ export const tunes: Tune[] = [
     root: 0,
   },
 ];
+// Keep existing indices stable for saved lessons. Skip identical melodies already in V2.
+const degrees = [0, 2, 4, 5, 7, 9, 11];
+for (const song of repertoire) {
+  const notes = song.degrees.map((d) => 60 + degrees[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7));
+  if (tunes.some((t) => t.notes.join() === notes.join() && t.durations.join() === song.durations.join()))
+    continue;
+  const pickup = song.beats?.[0]
+    ? song.meter - song.beats[0]
+    : song.title.startsWith("Cumpleaños")
+      ? 1
+      : undefined;
+  tunes.push({
+    title: song.title,
+    notes,
+    meter: song.meter,
+    durations: song.durations,
+    root: 0,
+    pickup,
+    chords: song.bars.map((d) => (d === 4 ? G : d === 3 ? F : C)),
+  });
+}
 export function tuneExample(t: Tune): Example {
   let beat = t.pickup ? t.meter - t.pickup : 0;
   const attacks = t.notes.map((n, i) => {

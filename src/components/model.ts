@@ -12,6 +12,8 @@ export type Articulation =
   | "bend-release"
   | "vibrato"
   | "palm-mute"
+  | "dead"
+  | "slide-out"
   | "ghost"
   | "tie";
 export type InstrumentId = "clean" | "jazz" | "overdrive" | "acoustic" | "bass" | "piano" | "drums";
@@ -27,6 +29,9 @@ export interface MusicalEvent {
   track: TrackId;
   chordIndex?: number;
   countIn?: boolean;
+  vibrato?: boolean;
+  palm?: boolean;
+  independentSlide?: boolean;
   fromPitch?: number;
   bendSemitones?: number;
   pitchCurve?: { at: number; semitones: number }[];

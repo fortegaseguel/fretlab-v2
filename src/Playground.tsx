@@ -1,3 +1,5 @@
+import { Arrange } from "./components/Arrange";
+import { ExpressionLab } from "./components/ExpressionLab";
 import { Study } from "./Study";
 import { ScaleFoundations } from "./components/ScaleFoundations";
 import { usePreference, fretValid } from "./preferences";
@@ -163,6 +165,8 @@ export function Playground({
       <div className="labnav">
         {[
           ...(initialMaterial ? [["imported", "Ejemplo de la lección"]] : []),
+          ["arrange", "Melodía y armonía"],
+          ["expression", "Interpretación expresiva"],
           ["foundations", "Armonizar escalas"],
           ["exercises", "Generadores y variantes"],
           ["scales", "Comparar escalas"],
@@ -185,7 +189,11 @@ export function Playground({
           </button>
         ))}
       </div>
-      {tool === "imported" && imported ? (
+      {tool === "arrange" ? (
+        <Arrange initial={imported ?? material} onSave={onSave} onJam={onJam} />
+      ) : tool === "expression" ? (
+        <ExpressionLab />
+      ) : tool === "imported" && imported ? (
         <section>
           <h2>{imported.title}</h2>
           <p>
@@ -272,6 +280,7 @@ export function Playground({
             >
               Restaurar original
             </button>
+            <button onClick={() => setTool("arrange")}>Transformar melodía y armonía</button>
             <button onClick={() => onSave(imported)}>Guardar variante</button>
             <button onClick={() => onJam(imported)}>Abrir en FretJam</button>
             {onCloseExample && <button onClick={onCloseExample}>Cerrar ejemplo y explorar libre</button>}
