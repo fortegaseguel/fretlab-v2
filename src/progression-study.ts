@@ -1,4 +1,4 @@
-import {cadenceStudies,designedCadence} from "./cadence-studies";import type {Example,Attack} from "./guided-material";import {formulas,type HarmonySpan} from "./harmonic-map";
+import {cadenceStudies,designedCadence} from "./cadence-studies";import {editChords,hasEdits,type ChordEdit} from "./progression-edit";import type {Example,Attack} from "./guided-material";import {formulas,type HarmonySpan} from "./harmonic-map";
 import {pc} from "./theory";import {voicings} from "./music";
 type Chord=[number,HarmonySpan["quality"]];
 type Plan={label:string;minor?:boolean;chords:Chord[]};
@@ -17,10 +17,11 @@ dorian:{label:"Vamp dórico i7–IV7",minor:true,chords:[[0,"m7"],[5,"7"],[0,"m7
 export const resources=["thirds","sixths","mixed","triads","sevenths","arpeggio","pent","guides","motif","designed"] as const;
 export type Resource=typeof resources[number];
 export const resourceLabels:Record<Resource,string>={thirds:"Terceras",sixths:"Sextas",mixed:"Terceras y sextas",triads:"Tríadas",sevenths:"Tétradas",arpeggio:"Arpegios",pent:"Pentatónica contextual",guides:"Notas guía",motif:"Motivos y aproximaciones",designed:"Frases diseñadas · 3 niveles"};
-export function progressionExample(id:string,resource:Resource,root:number,seed=0):Example{
- if(resource==="designed"&&cadenceStudies.some(s=>s.id===id))return designedCadence(id,root,seed);
+export function progressionExample(id:string,resource:Resource,root:number,seed=0,edits?:ChordEdit[]):Example{
+ // Designed phrases keep their melody (reharmonization); generated resources are rebuilt over the edited chords.
+ if(resource==="designed"&&cadenceStudies.some(s=>s.id===id))return editChords(designedCadence(id,root,seed),edits);
  if(resource==="designed")resource="motif";
- const plan=plans[id]??plans.jazz;const chords:HarmonySpan[]=plan.chords.map(([offset,quality],i)=>({root:pc(root+offset),quality,start:i*1920,end:(i+1)*1920,origin:"pedagogical"}));
+ const plan=plans[id]??plans.jazz;const chords:HarmonySpan[]=plan.chords.map(([offset,quality],i)=>({root:pc(root+offset),quality,start:i*1920,end:(i+1)*1920,origin:(edits?.[i]?"modified":"pedagogical") as HarmonySpan["origin"]})).map((h,i)=>edits?.[i]?{...h,root:pc(root+edits[i]![0]),quality:edits[i]![1]}:h);
  const attacks:Attack[]=[];let prev=60;let rng=seed>>>0;const rand=()=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296};
  function nearest(pcs:number[],target:number){return Array.from({length:25},(_,i)=>48+i).filter(n=>pcs.includes(pc(n))).sort((a,b)=>Math.abs(a-target)-Math.abs(b-target))[0]}
  for(const [i,h] of chords.entries()){
@@ -31,6 +32,6 @@ export function progressionExample(id:string,resource:Resource,root:number,seed=
  if(["thirds","sixths","mixed"].includes(resource)){const a=nearest([pc(h.root+ints[1])],prev),b=nearest([h.root],a-4);const d=resource==="thirds"?3:resource==="sixths"?6:(i+seed)%2?6:3;const pair=d===3?[b,a]:[a,b+12];add(pair,0,1);const fifth=nearest([pc(h.root+ints[2])],a);add(d===3?[nearest([pc(h.root+ints[1])],fifth-4),fifth]:[fifth,nearest([pc(h.root+ints[1])],fifth+9)],1.5,.5);add(pair,2.5,1.25);continue}
  const pool=resource==="pent"?pent:pcs;const offsets=resource==="arpeggio"?[0,.5,1,1.5,2,2.5,3,3.5]:[0,.5,1.5,2,3];for(const [j,beat] of offsets.entries()){const target=j===0||j===offsets.length-1?pcs:pool;let n=nearest(target,prev+(j%2?3:-2)+Math.round(rand()*2));if(resource==="motif"&&j===offsets.length-2)n=nearest(pcs,prev)-1;add([n],beat,Math.min(.48,4-beat))}
  }
- return {title:plan.label+" · "+resourceLabels[resource],intention:"Sigue los cambios de acorde: escucha los apoyos, compara el registro y practica la misma estructura sobre otra tonalidad.",attacks,chords,root,meter:4,beats:chords.length*4};
+ return {title:plan.label+" · "+resourceLabels[resource]+(hasEdits(edits)?" · progresión modificada":""),intention:"Sigue los cambios de acorde: escucha los apoyos, compara el registro y practica la misma estructura sobre otra tonalidad.",attacks,chords,root,meter:4,beats:chords.length*4};
 }
 

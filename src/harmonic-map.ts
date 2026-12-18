@@ -1,5 +1,5 @@
 import {noteName} from "./music";import type {Score} from "./components/model";import {scoreMeasures} from "./components/score-measures";
-export interface HarmonySpan {start:number;end:number;root:number;quality:"major"|"minor"|"dim"|"aug"|"7"|"m7"|"maj7"|"7alt"|"7b9"|"mMaj7"|"m6"|"m7b5";origin:"written"|"pedagogical"|"inferred";bass?:number;partial?:boolean}
+export interface HarmonySpan {start:number;end:number;root:number;quality:"major"|"minor"|"dim"|"aug"|"7"|"m7"|"maj7"|"7alt"|"7b9"|"mMaj7"|"m6"|"m7b5";origin:"written"|"pedagogical"|"inferred"|"modified";bass?:number;partial?:boolean}
 export const formulas={major:[0,4,7],minor:[0,3,7],dim:[0,3,6],aug:[0,4,8],"7":[0,4,7,10],m7:[0,3,7,10],maj7:[0,4,7,11],"7alt":[0,4,6,10,13],"7b9":[0,4,7,10,13],mMaj7:[0,3,7,11],m6:[0,3,7,9],m7b5:[0,3,6,10]};
 const pc=(n:number)=>(n%12+12)%12;
 export function chordName(h:HarmonySpan){return noteName(pc(h.root))+({major:"",minor:"m",dim:"dim",aug:"+","7":"7",m7:"m7",maj7:"maj7","7alt":"7alt","7b9":"7♭9",mMaj7:"m(maj7)",m6:"m6",m7b5:"m7♭5"}[h.quality])+(h.bass!==undefined&&pc(h.bass)!==pc(h.root)?"/"+noteName(pc(h.bass)):"")}
