@@ -358,4 +358,16 @@ En los estudios instrumentales de cuatro compases, «Practicar enlaces» calcula
 
 - Una prueba exige que cada nota citada en una explicación suene o pertenezca a los acordes del pasaje o de los dos compases anteriores. Otra realiza los ejemplos en 12 tonalidades sin cambiar voicings.
 - La importación se probó con archivos GP7 generados por alphaTab. Falta probar archivos GP reales de otros programas y versiones.
-- Sin validar de oído con guitarra ni en un teléfono físico. Los 28 estudios de 0.18 y 0.20 todavía no tienen lectura guiada.
+- Sin validar de oído con guitarra ni en un teléfono físico. Los 28 estudios de 0.18 y 0.20 se cubren en 0.23.
+
+## 0.23 · Lectura guiada en todos los estudios completos
+
+- Los 28 estudios de 0.18 y 0.20 tienen la misma lectura que los avanzados: tres pasajes por estudio, con explicación, comparación y tarea, y tres versiones de cada pasaje. Son 84 pasajes y 168 ejemplos nuevos.
+- En total, 46 estudios, 138 pasajes y 276 ejemplos de comparación.
+- Séptimas, modos, fraseo y estilos ofrecen su estudio entre los ejemplos del taller. Al elegirlo se abre también la lectura guiada.
+- Las mismas pruebas de 0.22 cubren los 46 estudios: notas citadas, 12 tonalidades, digitación y partitura.
+
+### Pendiente
+
+- Validar de oído y con guitarra los ejemplos, tempos y posturas.
+- Probar archivos Guitar Pro reales y un teléfono físico.

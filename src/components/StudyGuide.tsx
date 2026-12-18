@@ -56,7 +56,7 @@ export function StudyGuide({
             aria-pressed={i === active}
             onClick={() => onPassage(i)}
           >
-            {x.title}{" "}
+            {write(x.title)}{" "}
             <small>
               c. {x.from}–{x.to}
             </small>

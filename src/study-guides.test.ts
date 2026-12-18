@@ -1,16 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { advancedGuides, comparison, excerptMaterial, excerptOf } from "./advanced-guides";
+import { comparison, excerptMaterial, excerptOf } from "./advanced-guides";
 import { advancedStudies } from "./advanced-studies";
+import { legacyStudies } from "./legacy-studies";
+import { studyGuides } from "./study-guides";
 import { plain, realize } from "./guided-material";
 import { formulas } from "./harmonic-map";
-import { pitchClass } from "./masterworks";
+import { masterworks, pitchClass } from "./masterworks";
 import { localStudy } from "./workshops";
 import { barVoices } from "./components/notation-figures";
 import { scoreMeasures } from "./components/score-measures";
 import type { Example } from "./guided-material";
 
 const policy = { maxSpan: 3, maxReach: 4 };
-const studies = Object.values(advancedStudies).flat();
+const studies = [
+  ...Object.values(advancedStudies).flat(),
+  ...Object.values(legacyStudies),
+  ...Object.values(masterworks).flat(),
+];
 const sounding = (e: Example) => [
   ...plain(e).attacks.flatMap((a) => a.notes.map((n) => n % 12)),
   ...e.chords.flatMap((c) => formulas[c.quality].map((n) => (n + c.root) % 12)),
@@ -21,14 +27,14 @@ const signature = (e: Example) =>
     e.chords.map((c) => [c.root, c.quality]),
   ]);
 
-describe("guided reading of the advanced studies", () => {
+describe("guided reading of the complete studies", () => {
   it("covers every study and nothing else", () => {
-    expect(Object.keys(advancedGuides).sort()).toEqual(studies.map((s) => s.title).sort());
+    expect(Object.keys(studyGuides).sort()).toEqual(studies.map((s) => s.title).sort());
   });
   for (const study of studies)
     describe(study.title, () => {
       const whole = realize(study, 0, 12, policy);
-      advancedGuides[study.title].forEach((p) =>
+      studyGuides[study.title]!.forEach((p) =>
         it(p.title, () => {
           expect(p.to * study.meter).toBeLessThanOrEqual(study.beats);
           const taken = excerptOf(study, p),

@@ -56,7 +56,8 @@ import { ScaleFoundations } from "./components/ScaleFoundations";
 import { usePreference, fretValid } from "./preferences";
 import { plans, resources, resourceLabels, progressionExample, type Resource } from "./progression-study";
 import { localStudy } from "./workshops";
-import { advancedGuides, comparison, excerptMaterial, excerptOf, type Take } from "./advanced-guides";
+import { comparison, excerptMaterial, excerptOf, type Take } from "./advanced-guides";
+import { studyGuides } from "./study-guides";
 import { StudyGuide } from "./components/StudyGuide";
 import { advancedCatalog } from "./advanced-catalog";
 import { useMemo, useState, useEffect, useRef } from "react";
@@ -367,8 +368,10 @@ export function Guided({
   const keys = Object.keys(ex.variants),
     key = keys.includes(variantKey) ? variantKey : keys[0];
   const offered = songStage ? undefined : studyFor(chapter, unit);
-  const study = exampleIndex === STUDY ? offered : undefined;
-  const passages = study && advancedGuides[study.title];
+  // Some chapters list their complete study among the examples.
+  const listed = songStage ? undefined : advancedUnit?.examples[exampleIndex];
+  const study = exampleIndex === STUDY ? offered : listed && studyGuides[listed.title] ? listed : undefined;
+  const passages = study && studyGuides[study.title];
   // The open passage belongs to one study. Another study starts from the whole piece.
   const [reading, setReading] = useState<{ study: string; index: number; take: Take } | null>(null);
   const opened = study && reading?.study === study.title ? reading : null;
@@ -1321,7 +1324,7 @@ export function Guided({
                 [STUDY, "Estudio completo · " + offered.title],
               ] as const
             ).map(([index, label]) => {
-              const selected = (index === STUDY) === !!study;
+              const selected = (index === STUDY) === (exampleIndex === STUDY);
               return (
                 <button
                   key={index}

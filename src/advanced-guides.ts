@@ -23,7 +23,7 @@ export interface Passage {
 export type Comparison = { label: string; text: string };
 export type Take = "simple" | "study" | "other";
 
-const passage = (
+export const passage = (
   bars: [number, number],
   title: string,
   idea: string,
