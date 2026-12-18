@@ -87,3 +87,36 @@ No separar fundamentos en un capítulo independiente de Aprender. Orden: interva
 Se conservan los capítulos, las progresiones adicionales y el instrumento compartido. Cuatro cadencias de referencia (I–IV–V7–I, i–V7–i, ii–V7–Imaj7 y iiø–V7–i) con tres frases originales de dificultad creciente por cadencia. El cuarto compás da espacio a la conclusión musical; no implica otro grado. Las frases son datos transportables y conservan ritmo, silencios y armonía al pasar al Playground. Las resoluciones se calculan desde los acordes reales en el modelo, en ambos sentidos y con distancia mínima por clase de altura; no son un algoritmo de contrapunto simultáneo. Las introducciones de intervalos y acordes muestran diagramas y ofrecen el instrumento opcional; escalas menores y cadencias tienen sus propias visualizaciones. La aplicación importa el material seleccionado al Playground para escuchar, transponer en la región, aislar la voz superior, restaurar y guardar, sin modificar su original.
 
 Pendiente: editor de notas y acordes por pasaje, articulaciones interpretativas avanzadas, controles completos de voicings/tensiones personalizados en los estudios diseñados, más ejemplos de todos los estilos y revisión visual y auditiva en navegador. Las frases diseñadas no se hacen pasar por combinaciones aleatorias. El registro de prácticas no es una evaluación automática.
+
+## Iteración 0.10 — catálogo progresivo, funciones de notas y progresiones editables
+
+Especificación base: catálogo de siete niveles, estándar de ejemplos progresivos y arquitectura pedagógica (aprendizaje guiado ↔ laboratorio).
+
+Entregado:
+- Catálogo en siete niveles (`src/curriculum.ts`). Cada capítulo existente vive en un solo nivel; cada tema de la especificación se declara disponible, parcial o pendiente, con enlace al capítulo o a la herramienta donde existe. El estado describe contenido, no aprendizaje verificado. El nivel 2 aún no tiene capítulo propio.
+- Funciones de las notas (`src/note-roles.ts`, `NoteRoleStrip`): fundamental, nota guía, nota del acorde, tensión, nota de paso, cromatismo y objetivo, con reglas explícitas (tiempo fuerte o duración ≥ 1 pulso para tensiones; 11 sobre tercera mayor como nota a evitar; sensible diatónica en menor). Se muestran en la franja del compás (visible con el mástil oculto) y en el mástil durante la reproducción. Nombres por grado del acorde.
+- Progresiones modificables (`src/progression-edit.ts`, `ProgressionEditor`): grado y calidad por compás. Frases diseñadas: rearmonización con la melodía intacta. Recursos generados: se regeneran sobre la nueva progresión. Armonía marcada como `modified` y separada de la pedagógica; la original se conserva.
+- Transferencia con configuración (`src/lesson-transfer.ts`): el ejemplo llega al Playground con tonalidad, variante, semilla, progresión editada, región, cuerdas y salto. En el Playground se cambian sin reconstruir el ejemplo; "Restaurar original" vuelve al estado de la lección.
+- Visibilidad de paneles independiente por capítulo y en el Playground.
+
+Correcciones:
+- El Playground ya no queda fijado al último ejemplo transferido: "Explorar en Playground" abre el modo libre y el ejemplo puede cerrarse.
+- Las 12 frases diseñadas usan figuras notables (corchea o negra); antes la partitura no podía dibujarlas.
+- Intención de iiø–V7–i v2 alineada con las notas reales.
+
+Verificación efectivamente ejecutada: 55 pruebas unitarias, `tsc`, `vite build` y prueba de humo en Chrome headless (catálogo, funciones de notas, edición de progresión, transferencia, cambio de tonalidad y variante, cierre del ejemplo, partitura de las 12 frases × 4 compases). No verificado: audio real, revisión musical humana, dispositivos móviles.
+
+Criterios de aceptación de la especificación:
+| Criterio | Estado |
+| --- | --- |
+| Ninguna lección obliga a utilizar el mástil | Cumplido: paneles ocultables por capítulo y funciones visibles sin mástil |
+| Cuatro progresiones transportables y modificables | Cumplido |
+| Diagramas de resolución desde los acordes seleccionados | Cumplido, incluye acordes editados |
+| Variantes de dificultad progresiva | Cumplido en las cuatro progresiones; resto del catálogo parcial |
+| Digitaciones respetan la región | Cumplido (pruebas) |
+| Notas objetivo y tensiones identificadas visualmente | Cumplido en franja y mástil; partitura sin color |
+| Reproducir, editar y trasladar al laboratorio | Parcial: armonía, tonalidad, variante y región editables; sin editor de notas |
+| Lecciones existentes se conservan | Cumplido |
+| Coherencia entre diagramas, mástil y notación | Parcial: nombres enarmónicos del mástil y del selector siguen con sostenidos |
+
+Pendiente: capítulo de navegación del mástil (nivel 2), secuencias interválicas, articulaciones, estructuras superiores y voicings drop, editor de notas por pasaje, color de funciones en la partitura, ortografía enarmónica según tonalidad en mástil y nombres de acorde, revisión musical y auditiva humana.

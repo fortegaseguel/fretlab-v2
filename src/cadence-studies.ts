@@ -6,6 +6,7 @@ type Bar=(number|null)[];
 type Study={id:string;label:string;minor:boolean;chords:Chord[];theory:string;variants:{title:string;intention:string;bars:Bar[]}[]};
 // Pitches are semitones from C4, not fret numbers. Nulls are intentional rests.
 // Each row is eight eighth-note slots; the fourth bar completes the cadence.
+// Durations are notated values: an eighth, or a quarter when an on-beat note is followed by a rest slot.
 export const cadenceStudies:Study[]=[
  {id:"cadence",label:"I–IV–V7–I",minor:false,chords:[[0,"major"],[5,"major"],[7,"7"],[0,"major"]],
  theory:"La tónica establece el motivo; IV lo transforma y V7 introduce B y F, que pueden resolver hacia C y E.",
@@ -29,14 +30,14 @@ export const cadenceStudies:Study[]=[
  theory:"El iiø anticipa el modo menor. G7♭9 contiene B–D–F–A♭, estructura de séptima disminuida que dirige la resolución.",
  variants:[
  {title:"Semidisminuido, dominante y tónica",intention:"Escucha D–F–A♭–C, B–D–F y el regreso a C–E♭–G.",bars:[[2,5,8,null,0,null,5,null],[-1,2,5,null,8,5,-1,null],[0,3,7,null,3,null,0,null],[3,7,3,0,null,null,null,null]]},
- {title:"Disminuido sobre V7♭9",intention:"Usa B–D–F–A♭ sobre G7♭9; A♭ resuelve a G y B a C.",bars:[[2,5,8,12,8,5,2,null],[-1,2,5,8,5,2,8,-1],[0,3,7,8,7,5,3,null],[7,5,3,2,0,null,null,null]]},
+ {title:"Disminuido sobre V7♭9",intention:"Usa B–D–F–A♭ sobre G7♭9; B sube a C en la llegada y A♭ vuelve como bordadura de G sobre la tónica.",bars:[[2,5,8,12,8,5,2,null],[-1,2,5,8,5,2,8,-1],[0,3,7,8,7,5,3,null],[7,5,3,2,0,null,null,null]]},
  {title:"Cromatismo y resolución menor",intention:"F y D rodean E♭; B anticipa C como sensible. No confundas estas notas de paso con un cambio de acorde.",bars:[[2,5,8,null,12,8,5,2],[-1,2,5,8,7,5,5,2],[3,null,7,8,7,5,3,null],[5,3,2,-1,0,null,null,null]]}]}
 ];
 export function designedCadence(id:string,root:number,variant:number):Example{
  const study=cadenceStudies.find(s=>s.id===id);
  if(!study)throw new Error("No hay un estudio diseñado para esta progresión.");
  const v=study.variants[((variant%study.variants.length)+study.variants.length)%study.variants.length];
- const attacks:Attack[]=v.bars.flatMap((bar,i)=>bar.flatMap((n,j)=>n===null?[]:[{notes:[60+pc(root)+n],beat:i*4+j*.5,duration:bar[j+1]===null?.85:.45}]));
+ const attacks:Attack[]=v.bars.flatMap((bar,i)=>bar.flatMap((n,j)=>n===null?[]:[{notes:[60+pc(root)+n],beat:i*4+j*.5,duration:j%2===0&&bar[j+1]===null?1:.5}]));
  const chords:HarmonySpan[]=study.chords.map(([offset,quality],i)=>({root:pc(root+offset),quality,start:i*1920,end:(i+1)*1920,origin:"pedagogical"}));
  return {title:study.label+" · "+v.title,intention:v.intention,attacks,chords,root:pc(root),meter:4,beats:16};
 }
