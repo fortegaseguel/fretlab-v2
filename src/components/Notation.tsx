@@ -12,12 +12,17 @@ type Bar = {
   voices: Figure[][] | null;
 };
 
+/** Distance between lines. A head is 10 tall, so stacked thirds keep air between them. */
+const SPACE = 12.5;
+const TOP = 4 * SPACE;
 const CLEF = 78;
 const NARROW = 130;
 /** Four bars read as one phrase; narrower panels fold them in halves. */
 export function barsPerRow(width: number, bars: Pick<Bar, "voices">[]) {
   const densest = Math.max(1, ...bars.map((b) => Math.max(1, ...(b.voices?.map((v) => v.length) ?? []))));
-  const need = Math.max(NARROW, 26 * densest + 40);
+  // Stacked notes also need room for their accidentals.
+  const stacked = bars.some((b) => b.voices?.some((v) => v.some((f) => (f.pitches?.length ?? 0) > 2)));
+  const need = Math.max(stacked ? 170 : NARROW, (stacked ? 34 : 26) * densest + 40);
   return [4, 2].find((n) => bars.length >= n && n * need + CLEF <= width) ?? 1;
 }
 
@@ -45,10 +50,10 @@ async function draw(
     host.append(element);
     const lead = r ? CLEF - 20 : CLEF;
     // Short examples keep a readable size instead of stretching to the panel.
-    const each = Math.min(330, (width - lead - 4) / Math.max(row.length, r ? perRow : 1));
+    const each = Math.min(360, (width - lead - 4) / Math.max(row.length, r ? perRow : 1));
     const total = lead + each * row.length + 2;
     const renderer = new Renderer(element as HTMLDivElement, Renderer.Backends.SVG);
-    renderer.resize(total, 150);
+    renderer.resize(total, 180);
     const context = renderer.getContext();
     const svg = element.querySelector("svg")!;
     let x = 1;
@@ -61,10 +66,10 @@ async function draw(
       const backdrop = document.createElementNS("http://www.w3.org/2000/svg", "rect");
       backdrop.setAttribute("class", "staff-bar");
       backdrop.setAttribute("data-bar", String(bar.index));
-      for (const [k, v] of Object.entries({ x, y: 40, width: size, height: 40, rx: 3 }))
+      for (const [k, v] of Object.entries({ x, y: TOP, width: size, height: TOP, rx: 3 }))
         backdrop.setAttribute(k, String(v));
       svg.append(backdrop);
-      const stave = new Stave(x, 0, size);
+      const stave = new Stave(x, 0, size, { spacingBetweenLinesPx: SPACE });
       if (first) stave.addClef("treble").addKeySignature(key);
       const previous = bars[bars.indexOf(bar) - 1];
       if (!bar.index || bar.numerator !== previous?.numerator || bar.denominator !== previous?.denominator)
@@ -169,6 +174,8 @@ async function draw(
       for (const name of ["fill", "stroke"])
         if (n.hasAttribute(name) && n.getAttribute(name) !== "none") n.setAttribute(name, "currentColor");
     });
+    // Printed stems are hairlines. The default weight reads as bold beside a chord.
+    svg.querySelectorAll(".vf-stem path, path.vf-stem").forEach((n) => n.setAttribute("stroke-width", "1"));
     svg.setAttribute("fill", "currentColor");
     svg.setAttribute("stroke", "currentColor");
     svg.removeAttribute("pointer-events");
@@ -194,8 +201,8 @@ async function draw(
       svg.append(letter);
       extents.push(y - 9, y + 2);
     }
-    const highest = Math.min(40, ...extents),
-      lowest = Math.max(96, ...extents);
+    const highest = Math.min(TOP, ...extents),
+      lowest = Math.max(2 * TOP + 14, ...extents);
     const baseline = highest - 10;
     let edge = 0;
     for (const mark of marks) {

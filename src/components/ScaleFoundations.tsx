@@ -5,7 +5,7 @@ import { noteName } from "../music";
 import { spell } from "../theory";
 import { usePreference, fretValid } from "../preferences";
 import { Instrument } from "./Instrument";
-import { RegionSettings } from "./RegionSettings";
+import { RegionBar } from "./RegionBar";
 import type { Material } from "../session";
 const kinds: [FoundationKind, string][] = [
   ["scale", "Escala completa"],
@@ -21,6 +21,8 @@ export function ScaleFoundations({
   fixedKind,
   initialVoices = 4,
   externalRegion,
+  tonic,
+  onTonic,
   onSave,
   onJam,
 }: {
@@ -30,10 +32,13 @@ export function ScaleFoundations({
   fixedKind?: FoundationKind;
   initialVoices?: number;
   externalRegion?: { min: number; max: number; register: number | "auto"; strings: number[]; skip: boolean };
+  /** Key of the lesson. When given, it decides the tonic and the selector changes the lesson. */
+  tonic?: number;
+  onTonic?: (root: number) => void;
   onSave: (m: Material) => void;
   onJam: (m: Material) => void;
 }) {
-  const [root, setRoot] = usePreference(scope + ".foundation.root", initialRoot),
+  const [ownRoot, setOwnRoot] = usePreference(scope + ".foundation.root", initialRoot),
     [scaleId, setScaleId] = usePreference(scope + ".foundation.scale", scaleOptions[0].id),
     [selectedKind, setKind] = useState<FoundationKind>(initialKind),
     [interval, setInterval] = usePreference(scope + ".foundation.interval", 3),
@@ -42,6 +47,8 @@ export function ScaleFoundations({
     [min, setMin] = usePreference<number>(scope + ".foundation.min", 0, fretValid),
     [max, setMax] = usePreference<number>(scope + ".foundation.max", 12, fretValid),
     [register, setRegister] = usePreference<number | "auto">(scope + ".foundation.register", "auto");
+  const root = tonic ?? ownRoot,
+    setRoot = onTonic ?? setOwnRoot;
   const kind = fixedKind ?? selectedKind;
   const [demo, setDemo] = useState(0);
   const scale = scaleOptions.find((s) => s.id === scaleId) ?? scaleOptions[0];
@@ -190,7 +197,7 @@ export function ScaleFoundations({
       )}
       {!externalRegion && (
         <>
-          <RegionSettings
+          <RegionBar
             min={min}
             max={max}
             onChange={(a, b) => {

@@ -1,14 +1,16 @@
 import { inlays } from "./inlays";
-import { useRef, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 
 /**
  * Neck scope: a miniature of the whole neck on which the student draws the
  * working window and switches strings on and off, with the same string rail the
  * full fretboard uses. Strings are numbered as on the guitar: 1 is the high E.
+ * Dragging anywhere draws a window; its edges resize it and the bar on top moves it.
+ * The exact frets can always be chosen by number.
  */
 const stringNames = ["e", "B", "G", "D", "A", "E"];
 
-const presets: { label: string; title: string; range: [number, number] }[] = [
+export const presets: { label: string; title: string; range: [number, number] }[] = [
   { label: "Abierta", title: "Posición abierta, trastes 0–4", range: [0, 4] },
   { label: "III", title: "Posición III, trastes 3–7", range: [3, 7] },
   { label: "V", title: "Posición V, trastes 5–9", range: [5, 9] },
@@ -18,9 +20,15 @@ const presets: { label: string; title: string; range: [number, number] }[] = [
   { label: "Todo", title: "Todo el mástil", range: [0, 24] },
 ];
 
+/** A tap without dragging brings the nearest edge to that fret. */
+export function tapRegion(n: number, min: number, max: number): [number, number] {
+  if (n <= min) return [n, max];
+  if (n >= max) return [min, n];
+  return n - min <= max - n ? [n, max] : [min, n];
+}
 export function Region({
-  min,
-  max,
+  min: chosenMin,
+  max: chosenMax,
   onChange,
   strings,
   onStrings,
@@ -38,7 +46,11 @@ export function Region({
     start: number;
     min: number;
     max: number;
+    moved: boolean;
   } | null>(null);
+  // The lesson is fingered again on release, not at every fret crossed while dragging.
+  const [draft, setDraft] = useState<[number, number] | null>(null);
+  const [min, max] = draft ?? [chosenMin, chosenMax];
   const index = (x: number, el: HTMLElement) => {
     const rect = el.getBoundingClientRect();
     return Math.max(0, Math.min(limit, Math.floor(((x - rect.left) / rect.width) * (limit + 1))));
@@ -67,17 +79,8 @@ export function Region({
       onChange(a, a + max - min);
     }
   };
-  const count = strings?.length ?? 6;
   return (
     <div className="neck-scope">
-      <div className="neck-scope-head">
-        <strong>
-          Trastes {min}–{max}
-        </strong>
-        <span>
-          {max - min + 1} trastes{strings ? " · " + count + (count === 1 ? " cuerda" : " cuerdas") : ""}
-        </span>
-      </div>
       <div className="neck-scope-body">
         {strings && onStrings && (
           <div className="neck-scope-strings" role="group" aria-label="Cuerdas que suenan">
@@ -105,32 +108,37 @@ export function Region({
               const n = index(e.clientX, e.currentTarget);
               const handle = (e.target as HTMLElement).dataset.handle;
               const mode =
-                handle === "left"
-                  ? "left"
-                  : handle === "right"
-                    ? "right"
-                    : n >= min && n <= max
-                      ? "move"
-                      : "new";
-              drag.current = { mode, start: n, min, max };
+                handle === "left" || handle === "right" || handle === "move" ? handle : ("new" as const);
+              drag.current = { mode, start: n, min, max, moved: false };
               e.currentTarget.setPointerCapture(e.pointerId);
-              if (mode === "new") onChange(n, n);
             }}
             onPointerMove={(e) => {
               const d = drag.current;
               if (!d || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
               const n = index(e.clientX, e.currentTarget);
-              if (d.mode === "left") onChange(Math.min(n, d.max), d.max);
-              else if (d.mode === "right") onChange(d.min, Math.max(n, d.min));
-              else if (d.mode === "new") onChange(Math.min(d.start, n), Math.max(d.start, n));
+              if (n === d.start && !d.moved) return;
+              d.moved = true;
+              if (d.mode === "left") setDraft([Math.min(n, d.max), d.max]);
+              else if (d.mode === "right") setDraft([d.min, Math.max(n, d.min)]);
+              else if (d.mode === "new") setDraft([Math.min(d.start, n), Math.max(d.start, n)]);
               else {
                 const w = d.max - d.min;
                 const a = Math.max(0, Math.min(limit - w, d.min + n - d.start));
-                onChange(a, a + w);
+                setDraft([a, a + w]);
               }
             }}
-            onPointerUp={() => (drag.current = null)}
-            onPointerCancel={() => (drag.current = null)}
+            onPointerUp={() => {
+              const d = drag.current;
+              drag.current = null;
+              if (!d) return;
+              const next = d.moved ? draft : d.mode === "new" ? tapRegion(d.start, d.min, d.max) : null;
+              setDraft(null);
+              if (next && (next[0] !== chosenMin || next[1] !== chosenMax)) onChange(...next);
+            }}
+            onPointerCancel={() => {
+              drag.current = null;
+              setDraft(null);
+            }}
           >
             {stringNames.map((_, s) => (
               <i
@@ -175,6 +183,7 @@ export function Region({
               />
               <span
                 className="neck-scope-grip"
+                data-handle="move"
                 role="slider"
                 tabIndex={0}
                 aria-label="Mover la región"
@@ -209,27 +218,16 @@ export function Region({
           </div>
         </div>
       </div>
-      <div className="neck-scope-presets" role="group" aria-label="Posiciones rápidas">
-        {presets.map((p) => (
-          <button
-            key={p.label}
-            type="button"
-            title={p.title}
-            aria-pressed={min === p.range[0] && max === p.range[1]}
-            onClick={() => onChange(p.range[0], Math.min(limit, p.range[1]))}
-          >
-            {p.label}
-          </button>
-        ))}
-        {strings && onStrings && strings.length < 6 && (
+      {strings && onStrings && strings.length < 6 && (
+        <div className="neck-scope-presets">
           <button type="button" className="neck-scope-all" onClick={() => onStrings([1, 2, 3, 4, 5, 6])}>
             Todas las cuerdas
           </button>
-        )}
-      </div>
+        </div>
+      )}
       <small className="neck-scope-hint">
-        Arrastra la ventana para moverla, sus bordes para ampliarla o una zona libre para dibujar otra. Toca
-        la letra de una cuerda para silenciarla.
+        Arrastra sobre el mástil para marcar los trastes, toca un traste para acercar el borde más próximo o
+        mueve la región con la barra superior.{strings ? " La letra de una cuerda la silencia." : ""}
       </small>
     </div>
   );

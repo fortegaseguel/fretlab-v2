@@ -1,5 +1,6 @@
 import { Atlas } from "./Atlas";
 import { usePreference } from "./preferences";
+import { useHistoryPlace } from "./history";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { Guided } from "./Guided";
@@ -30,6 +31,7 @@ function App() {
     [material, setMaterial] = usePreference<Material | null>("active.material", null),
     [notice, setNotice] = useState(""),
     [labMaterial, setLabMaterial] = usePreference<Material | null>("lab.material", null);
+  useHistoryPlace("space", space, setSpace);
   function save(m: Material) {
     try {
       saveMaterial(m);

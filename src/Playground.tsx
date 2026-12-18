@@ -3,7 +3,8 @@ import { ExpressionLab } from "./components/ExpressionLab";
 import { Study } from "./Study";
 import { ScaleFoundations } from "./components/ScaleFoundations";
 import { usePreference, fretValid } from "./preferences";
-import { RegionSettings } from "./components/RegionSettings";
+import { useHistoryPlace } from "./history";
+import { RegionBar } from "./components/RegionBar";
 import { Workbench } from "./components/Workbench";
 import { Caged } from "./components/Caged";
 import { useState, useRef, useEffect } from "react";
@@ -62,6 +63,7 @@ export function Playground({
   const [material, setMaterial] = useState<Material | null>(null),
     [imported, setImported] = useState<Material | null>(initialMaterial ?? null),
     [topVoice, setTopVoice] = useState(false);
+  useHistoryPlace("playground", tool, (t) => setTool(t === "imported" && !imported ? "scales" : t));
   const lesson = imported?.lesson;
   const progressionKey = lesson?.studyId ?? lesson?.plan;
   const audio = useRef<AudioContext | null>(null);
@@ -249,11 +251,7 @@ export function Playground({
                   onChange={(edits) => rebuild({ edits })}
                 />
               )}
-              <RegionSettings
-                min={lesson.min}
-                max={lesson.max}
-                onChange={(a, b) => rebuild({ min: a, max: b })}
-              />
+              <RegionBar min={lesson.min} max={lesson.max} onChange={(a, b) => rebuild({ min: a, max: b })} />
             </div>
           )}
           <div className="controls">
@@ -289,13 +287,7 @@ export function Playground({
           <Instrument key={imported.id} material={imported} demonstrate panelKey="playground" />
         </section>
       ) : tool === "foundations" ? (
-        <ScaleFoundations
-          scope="playground"
-          initialRoot={root}
-          externalRegion={{ min, max, register: "auto", strings: [1, 2, 3, 4, 5, 6], skip: false }}
-          onSave={onSave}
-          onJam={onJam}
-        />
+        <ScaleFoundations scope="playground" initialRoot={root} onSave={onSave} onJam={onJam} />
       ) : tool === "exercises" ? (
         <Study onSave={onSave} onJam={onJam} />
       ) : (
@@ -314,6 +306,7 @@ export function Playground({
                       value={root}
                       onChange={(e) => {
                         setRoot(+e.target.value);
+                        setMaterial(null);
                         setProgression([]);
                         setPicked([]);
                         setShape([]);
@@ -369,7 +362,11 @@ export function Playground({
                   )}
                 </div>
               </section>
-              <RegionSettings
+            </>
+          }
+          center={
+            <>
+              <RegionBar
                 min={min}
                 max={max}
                 onChange={(a, b) => {
@@ -378,10 +375,6 @@ export function Playground({
                   setShape([]);
                 }}
               />
-            </>
-          }
-          center={
-            <>
               {tool === "caged" ? (
                 <Caged root={root} onMaterial={setMaterial} />
               ) : (

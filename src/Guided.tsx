@@ -63,7 +63,8 @@ import { advancedCatalog } from "./advanced-catalog";
 import { useMemo, useState, useEffect, useRef } from "react";
 import { Workbench } from "./components/Workbench";
 import { Instrument, type LessonFocus } from "./components/Instrument";
-import { RegionSettings } from "./components/RegionSettings";
+import { useHistoryPlace } from "./history";
+import { RegionBar } from "./components/RegionBar";
 import { EarTraining } from "./components/EarTraining";
 import {
   originalExample,
@@ -341,6 +342,33 @@ export function Guided({
   useEffect(() => {
     if (atlasChapter) setView("lesson");
   }, [atlasChapter, setView]);
+  // Back and forward of the browser return to the same step, example and settings.
+  useHistoryPlace(
+    "guided",
+    view === "home"
+      ? { view }
+      : { view, chapter, intro, unit, phase, example: exampleIndex, improv, foundations: foundationOpen },
+    (place, detail) => {
+      setView(place.view);
+      if (place.chapter === undefined) return setImprov(false);
+      setChapter(place.chapter);
+      setIntro(place.intro!);
+      setUnit(place.unit!);
+      setPhase(place.phase!);
+      setExampleIndex(place.example!);
+      setImprov(place.improv!);
+      setFoundationOpen(place.foundations!);
+      if (!detail) return;
+      setVariantKey(detail.variantKey);
+      setTune(detail.tune);
+      setPlan(detail.plan);
+      setResource(detail.resource);
+      setVariation(detail.variation);
+      setTexture(detail.texture);
+      setSeed(detail.seed);
+    },
+    { variantKey, tune, plan, resource, variation, texture, seed },
+  );
   const structured = structuredChapters.includes(chapter);
   const introSteps = introStepsFor(chapter);
   const progressionStep = introSteps.length - 2;
@@ -446,7 +474,28 @@ export function Guided({
     effectivePlan === "original" && activeTexture === "original" && mode === "original"
       ? source.suggestedStrings
       : undefined;
-  const routeStrings = preferred && preferred.every((s) => strings.includes(s)) ? preferred : strings;
+  const suggested = preferred && preferred.every((s) => strings.includes(s)) ? preferred : strings;
+  // The region the student asks for weighs more than the strings the example suggests.
+  const routeStrings = useMemo(() => {
+    if (suggested === strings) return strings;
+    const policy: FingeringOptions = { maxSpan: 3, maxReach: reach, stringPolicy: skip ? "skip" : "auto" };
+    const inside = (s: number[]) => {
+      try {
+        const m = realize(
+          source,
+          Math.min(min, max),
+          Math.max(min, max),
+          { ...policy, strings: s },
+          delta,
+          register,
+        );
+        return m.min >= Math.min(min, max) && m.max <= Math.max(min, max);
+      } catch {
+        return false;
+      }
+    };
+    return !inside(suggested) && inside(strings) ? strings : suggested;
+  }, [suggested, strings, source, min, max, reach, skip, delta, register]);
   const result = useMemo(() => {
     try {
       if (activeTexture !== "original") {
@@ -498,7 +547,7 @@ export function Guided({
                   editChords(source, progEdits),
                   Math.min(...frets),
                   Math.max(...frets),
-                  policy,
+                  { ...policy, keepVoicing: true },
                   delta,
                   register,
                 ),
@@ -599,7 +648,11 @@ export function Guided({
   );
   const actualMin = result.material?.min ?? min,
     actualMax = result.material?.max ?? max;
-  const adjusted = actualMin !== min || actualMax !== max || !!result.material?.registerShift;
+  const leaving = (result.material?.score.events ?? []).filter(
+    (e) => e.fret !== undefined && (e.fret < min || e.fret > max),
+  );
+  const leavingFrets = [...new Set(leaving.map((e) => e.fret!))].sort((a, b) => a - b);
+  const adjusted = leaving.length > 0 || !!result.material?.registerShift;
   // Playing and understanding need different screens. The example and the transport do not change.
   const [focus, setFocus] = usePreference<LessonFocus>(
     "guided.focus",
@@ -693,34 +746,59 @@ export function Guided({
     else if (exampleIndex === STUDY) setExampleIndex(0);
     setVariation("original");
   }
+  const chapterIndex = chapters.findIndex(([id]) => id === chapter);
+  const followingChapter = chapters[chapterIndex + 1],
+    precedingChapter = chapters[chapterIndex - 1];
   function next() {
-    if (!improv && (!hasPhases || phase === 3)) {
-      setImprov(true);
-      return;
-    }
     setImprov(false);
     if (hasPhases && phase < 3) {
       selectPhase(phase + 1);
+      window.scrollTo({ top: 0 });
       return;
     }
+    nextLesson();
+  }
+  function nextLesson() {
+    setImprov(false);
     complete(onIntroStep ? stepKey(chapter, intro) : unitKey(chapter, unit));
     goRoute(routeIndex + 1);
   }
-  function previous() {
-    if (hasPhases && phase > 0) selectPhase(phase - 1);
-    else if (routeIndex > 0) goRoute(routeIndex - 1);
+  function previousLesson() {
+    setImprov(false);
+    if (routeIndex > 0) return goRoute(routeIndex - 1);
+    if (!precedingChapter) return;
+    // Continue from the last study of the chapter before.
+    const before = precedingChapter[0];
+    const last = unitTitlesFor(before).length - 1;
+    move(before, last, true);
+    if (before === "repertoire") setTune(last);
+    window.scrollTo({ top: 0 });
   }
-  const followingChapter = chapters[chapters.findIndex(([id]) => id === chapter) + 1];
+  function previous() {
+    if (hasPhases && phase > 0) {
+      selectPhase(phase - 1);
+      window.scrollTo({ top: 0 });
+    } else previousLesson();
+  }
+  const nextLessonLabel =
+    routeIndex + 1 < routeLength
+      ? routeLabel(routeIndex + 1)
+      : followingChapter
+        ? "Capítulo: " + followingChapter[1]
+        : null;
+  const prevLessonLabel =
+    routeIndex > 0
+      ? routeLabel(routeIndex - 1)
+      : precedingChapter
+        ? "Capítulo: " + precedingChapter[1]
+        : null;
   const nextLabel =
     hasPhases && phase < 3
       ? "Siguiente: " + phases[phase + 1]
-      : routeIndex + 1 < routeLength
-        ? "Siguiente: " + routeLabel(routeIndex + 1)
-        : followingChapter
-          ? "Siguiente capítulo: " + followingChapter[1]
-          : "Terminar recorrido";
-  const prevLabel =
-    hasPhases && phase > 0 ? phases[phase - 1] : routeIndex > 0 ? routeLabel(routeIndex - 1) : null;
+      : nextLessonLabel
+        ? "Siguiente: " + nextLessonLabel
+        : "Terminar recorrido";
+  const prevLabel = hasPhases && phase > 0 ? phases[phase - 1] : prevLessonLabel;
   const title =
     structured && intro < introSteps.length
       ? introSteps[intro]
@@ -949,11 +1027,30 @@ export function Guided({
       </button>
     </li>
   );
+  // The same order is available at the top, without going through the stages.
+  const lessonSteps = (
+    <nav className="lesson-steps" aria-label="Lección anterior y siguiente">
+      <button
+        disabled={!prevLessonLabel}
+        title={prevLessonLabel ?? "Es la primera lección"}
+        onClick={previousLesson}
+      >
+        <span aria-hidden="true">←</span> Anterior
+      </button>
+      <span>
+        {routeIndex + 1} / {routeLength}
+      </span>
+      <button
+        disabled={!nextLessonLabel}
+        title={nextLessonLabel ?? "Es la última lección"}
+        onClick={nextLesson}
+      >
+        Siguiente <span aria-hidden="true">→</span>
+      </button>
+    </nav>
+  );
   const lessonNav = (
     <>
-      {hasPhases && phase < 3 && (
-        <button onClick={() => setImprov(true)}>Practicar improvisación final</button>
-      )}
       <nav className="lesson-nav" aria-label="Avanzar en la lección">
         {prevLabel ? (
           <button className="ghost nav-prev" onClick={previous} aria-label={"Anterior: " + prevLabel}>
@@ -962,8 +1059,11 @@ export function Guided({
         ) : (
           <span />
         )}
+        <button className="nav-improv" onClick={() => setImprov(true)}>
+          Improvisar con esto
+        </button>
         <button className="primary cta" onClick={next}>
-          {!hasPhases || phase === 3 ? "Improvisación final" : nextLabel} <span aria-hidden="true">→</span>
+          {nextLabel} <span aria-hidden="true">→</span>
         </button>
       </nav>
     </>
@@ -971,16 +1071,6 @@ export function Guided({
   const settings = (
     <details className="region-settings instrument-settings">
       <summary>Configuración instrumental</summary>
-      <label>
-        Transportar{" "}
-        <select value={delta} onChange={(e) => setDelta(+e.target.value)}>
-          {Array.from({ length: 12 }, (_, i) => (
-            <option key={i} value={i}>
-              {noteName((source.root + i) % 12)}
-            </option>
-          ))}
-        </select>
-      </label>
       <label>
         <input type="checkbox" checked={skip} onChange={(e) => setSkip(e.target.checked)} /> Exigir salto de
         cuerda en dobles notas
@@ -1012,36 +1102,58 @@ export function Guided({
           ))}
         </select>
       </label>
-      <RegionSettings
-        min={min}
-        max={max}
-        open
-        strings={strings}
-        onStrings={setStrings}
-        onChange={(a, b) => {
-          setMin(a);
-          setMax(b);
-        }}
-      />
-      {adjusted && (
+    </details>
+  );
+  const regionBar = (
+    <RegionBar
+      min={min}
+      max={max}
+      onChange={(a, b) => {
+        setMin(a);
+        setMax(b);
+      }}
+      strings={strings}
+      onStrings={setStrings}
+      root={(source.root + delta) % 12}
+      onRoot={(n) => setDelta((n - source.root + 12) % 12)}
+    >
+      {adjusted && !introActive && !foundationOpen && (
         <div className="region-adjustment">
           <p>
-            Región solicitada: {min}–{max}. Región ejecutable: {actualMin}–{actualMax}.
+            {leaving.length > 0
+              ? "La mano trabaja en " +
+                min +
+                "–" +
+                max +
+                ". " +
+                (leaving.length === 1 ? "Una nota no cabe" : leaving.length + " notas no caben") +
+                " ahí y se toca" +
+                (leaving.length === 1 ? "" : "n") +
+                " en " +
+                (leavingFrets.length === 1 ? "el traste " : "los trastes ") +
+                leavingFrets.join(", ") +
+                "."
+              : "Toda la frase cabe en " + min + "–" + max + "."}
             {result.material?.registerShift
-              ? " Registro: " + result.material.registerShift + " semitonos."
+              ? " Suena " +
+                Math.abs(result.material.registerShift / 12) +
+                (result.material.registerShift > 0 ? " octava más arriba" : " octava más abajo") +
+                " de lo escrito."
               : ""}
           </p>
-          <button
-            onClick={() => {
-              setMin(actualMin);
-              setMax(actualMax);
-            }}
-          >
-            Adoptar región
-          </button>
+          {leaving.length > 0 && (
+            <button
+              onClick={() => {
+                setMin(actualMin);
+                setMax(actualMax);
+              }}
+            >
+              Ampliar a {actualMin}–{actualMax}
+            </button>
+          )}
         </div>
       )}
-    </details>
+    </RegionBar>
   );
   const keyName = noteName((source.root + delta) % 12);
   const foundationLabel: Record<string, string> = {
@@ -1413,21 +1525,30 @@ export function Guided({
   if (improv)
     return (
       <div className="lesson-view">
-        <button className="ghost" onClick={() => setImprov(false)}>
-          ← Volver a la lección
-        </button>
-        <h1>{title}</h1>
+        <header className="improv-head">
+          <button className="ghost" onClick={() => setImprov(false)}>
+            <span aria-hidden="true">←</span> Volver a la lección
+          </button>
+          <h1>
+            <small>Improvisación</small> {title}
+          </h1>
+          {lessonSteps}
+        </header>
         <Improvisation
           chapter={chapter}
           lesson={result.material ?? undefined}
           challenge={advancedUnit?.challenge && instruction(advancedUnit.challenge)}
+          delta={delta}
+          onDelta={setDelta}
+          min={min}
+          max={max}
+          onRegion={(a, b) => {
+            setMin(a);
+            setMax(b);
+          }}
+          strings={strings}
+          onStrings={setStrings}
         />
-        <nav className="lesson-nav">
-          <button onClick={() => setImprov(false)}>Volver a practicar</button>
-          <button className="primary cta" onClick={next}>
-            {nextLabel} →
-          </button>
-        </nav>
       </div>
     );
   return (
@@ -1453,6 +1574,7 @@ export function Guided({
           {lede && <p className="lede">{lede}</p>}
         </div>
         <div className="lesson-actions">
+          {lessonSteps}
           <button onClick={() => onLab()}>
             Explorar en Playground <span aria-hidden="true">→</span>
           </button>
@@ -1550,20 +1672,25 @@ export function Guided({
                       }}
                     >
                       <summary>Escuchar y ver en el instrumento</summary>
+                      {regionBar}
                       {result.material && <Instrument key={result.material.id} material={result.material} />}
                     </details>
                   </>
                 ) : (
-                  <ScaleFoundations
-                    key={chapter + ":" + intro}
-                    initialRoot={(source.root + delta) % 12}
-                    initialKind={foundationKind}
-                    fixedKind={foundationKind}
-                    initialVoices={chapter === "triads" ? 3 : 4}
-                    onSave={onSave}
-                    onJam={onJam}
-                    externalRegion={{ min, max, register, strings, skip }}
-                  />
+                  <>
+                    {regionBar}
+                    <ScaleFoundations
+                      key={chapter + ":" + intro}
+                      tonic={(source.root + delta) % 12}
+                      onTonic={(n) => setDelta((n - source.root + 12) % 12)}
+                      initialKind={foundationKind}
+                      fixedKind={foundationKind}
+                      initialVoices={chapter === "triads" ? 3 : 4}
+                      onSave={onSave}
+                      onJam={onJam}
+                      externalRegion={{ min, max, register, strings, skip }}
+                    />
+                  </>
                 )}
                 {lessonNav}
               </section>
@@ -1578,9 +1705,11 @@ export function Guided({
                     <span aria-hidden="true">←</span> Volver al ejemplo
                   </button>
                 </div>
+                {regionBar}
                 <ScaleFoundations
                   key={chapter}
-                  initialRoot={(source.root + delta) % 12}
+                  tonic={(source.root + delta) % 12}
+                  onTonic={(n) => setDelta((n - source.root + 12) % 12)}
                   initialKind={
                     chapter === "thirds"
                       ? "intervals"
@@ -1639,8 +1768,10 @@ export function Guided({
                           compases
                         </span>
                         <span className="pill">
-                          Trastes {actualMin}–{actualMax}
-                          {adjusted ? " · región adaptada" : ""}
+                          Trastes {min}–{max}
+                          {leaving.length > 0
+                            ? " · " + leaving.length + (leaving.length === 1 ? " nota fuera" : " notas fuera")
+                            : ""}
                         </span>
                         <span className="pill">Tonalidad {noteName((source.root + delta) % 12)}</span>
                         {result.material.fingering && result.material.fingering.span > 3 ? (
@@ -1667,8 +1798,8 @@ export function Guided({
                   )}
                   {result.material?.fingering?.revoiced.length ? (
                     <p className="meta revoice-note" role="status">
-                      Algunos acordes se tocan en otra disposición que la escrita para que quepan en la mano:{" "}
-                      {result.material.fingering.revoiced.join(" ")}
+                      Algunos acordes se tocan en otra disposición que la escrita para que quepan en la mano o
+                      en la región elegida: {result.material.fingering.revoiced.join(" ")}
                     </p>
                   ) : null}
                 </div>
@@ -1725,6 +1856,7 @@ export function Guided({
                     report={result.report}
                   />
                 )}
+                {regionBar}
                 {result.material ? (
                   <Instrument
                     key={shown!.id + ":" + auto + ":" + replay}

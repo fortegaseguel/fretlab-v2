@@ -3,7 +3,7 @@ import { studyMap, contextualIntervals } from "./contextual-study";
 import { progression, intervalContext } from "./harmonic-map";
 import { generateIntervals, type GeneratedPhrase } from "./generator";
 import { EarTraining } from "./components/EarTraining";
-import { RegionSettings } from "./components/RegionSettings";
+import { RegionBar } from "./components/RegionBar";
 import {
   harmonize,
   intervals,
@@ -524,7 +524,11 @@ export function Study({ onSave, onJam }: { onSave: (m: Material) => void; onJam:
                 </label>
               </details>
             </div>
-            <RegionSettings
+          </>
+        }
+        center={
+          <>
+            <RegionBar
               min={min}
               max={max}
               onChange={(a, b) => {
@@ -533,10 +537,6 @@ export function Study({ onSave, onJam }: { onSave: (m: Material) => void; onJam:
                 setGenerated(null);
               }}
             />
-          </>
-        }
-        center={
-          <>
             <div className="sectionhead">
               <h2>{ex.name}</h2>
               <small>{l.domain}</small>

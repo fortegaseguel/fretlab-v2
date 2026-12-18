@@ -263,3 +263,98 @@ export function revoice(
   });
   return { sets: out, changes };
 }
+
+/** Every close, drop 2, drop 3 and drop 2+4 disposition of the same notes, low to high. */
+function inversions(set: number[]): number[][] {
+  const close = [...new Set(set.map((n) => ((n % 12) + 12) % 12))].sort((a, b) => a - b);
+  if (close.length !== set.length) return [];
+  const bass = Math.floor(Math.min(...set) / 12) * 12;
+  return close.flatMap((_, k) => {
+    const stack = close.map((_, j) => close[(k + j) % close.length] + (k + j >= close.length ? 12 : 0));
+    const drops = [[], [2], [3], [2, 4]].filter((d) => d.every((n) => n <= stack.length));
+    return drops.flatMap((d) =>
+      [-12, 0, 12, 24].map((o) =>
+        stack.map((n, j) => n + bass + o - (d.includes(stack.length - j) ? 12 : 0)).sort((a, b) => a - b),
+      ),
+    );
+  });
+}
+/**
+ * A narrow region asks for another inversion, as a guitarist would do, before leaving it. The top
+ * note stays when it can; otherwise the closest one is chosen. Returns null when nothing changes.
+ */
+export function settle(
+  sets: number[][],
+  min: number,
+  max: number,
+  policy: FingeringOptions,
+  reach: number,
+  register: number | "auto",
+  beats: number[],
+  meter: number,
+): { sets: number[][]; octave: number; changes: string[] } | null {
+  const strict = { ...policy, maxSpan: reach };
+  const fits = (set: number[]) => voicings(set, min, max, strict).length > 0;
+  let best: { sets: number[][]; octave: number; bars: Set<number>; cost: number } | null = null;
+  for (const octave of register === "auto" ? [0, -12, 12] : [register]) {
+    const memo = new Map<string, { set: number[]; cost: number } | null>();
+    const bars = new Set<number>();
+    let cost = Math.abs(octave) / 4;
+    let previous: number | undefined;
+    const out = sets.map((written, i) => {
+      const set = written.map((n) => n + octave);
+      if (fits(set)) {
+        previous = Math.max(...set);
+        return written;
+      }
+      if (set.length < 3) {
+        cost += 12;
+        return written;
+      }
+      const top = Math.max(...set),
+        low = Math.min(...set);
+      const key = set.join(",") + ":" + previous;
+      if (!memo.has(key)) {
+        const options = inversions(set)
+          .filter(fits)
+          .map((s) => ({
+            set: s,
+            cost:
+              Math.abs(s.at(-1)! - top) * 2 +
+              Math.abs(s[0] - low) * 0.5 +
+              // Neighbouring chords move as little as possible.
+              (previous === undefined ? 0 : Math.abs(s.at(-1)! - previous) * 0.5),
+          }))
+          .sort((a, b) => a.cost - b.cost);
+        memo.set(key, options[0] ?? null);
+      }
+      const found = memo.get(key);
+      if (!found) {
+        cost += 30;
+        return written;
+      }
+      cost += found.cost * 0.25;
+      bars.add(Math.floor(beats[i] / meter) + 1);
+      previous = found.set.at(-1);
+      // Voices keep their order, so the bass stays the bass and the melody the melody.
+      const order = [...set].sort((a, b) => a - b);
+      return set.map((n) => found.set[order.indexOf(n)] - octave);
+    });
+    if (bars.size && (!best || cost < best.cost)) best = { sets: out, octave, bars, cost };
+  }
+  if (!best) return null;
+  const list = [...best.bars].sort((a, b) => a - b);
+  return {
+    sets: best.sets,
+    octave: best.octave,
+    changes: [
+      (list.length === 1 ? "Compás " : "Compases ") +
+        list.join(", ") +
+        ": otra inversión del mismo acorde para quedar entre los trastes " +
+        min +
+        " y " +
+        max +
+        ".",
+    ],
+  };
+}

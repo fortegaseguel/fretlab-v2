@@ -80,7 +80,9 @@ export function Instrument({
   const playing = focus !== "analysis",
     analysing = focus !== "practice";
   // The neck keeps one message while practising: where to play now and next.
-  const chordTones = analysing && wantsChordTones,
+  // Improvising over a silent example, it shows the notes of the chord that sounds.
+  const free = improvising && score.events.every((e) => e.muted);
+  const chordTones = free || (analysing && wantsChordTones),
     showRoles = analysing && wantsRoles;
   const style = chosenStyle === "auto" ? (material.style ?? "plain") : chosenStyle;
   const measures = useMemo(() => scoreMeasures(score), [score]);
@@ -102,7 +104,9 @@ export function Instrument({
   // Lessons are written plain. The performer's reading is added here and can be switched off.
   const reading = useMemo(
     () =>
-      hasEffects || material.source === "import" ? null : interpret(score.events, measures, harmony, root),
+      hasEffects || material.source === "import" || score.events.every((e) => e.muted)
+        ? null
+        : interpret(score.events, measures, harmony, root),
     [hasEffects, material.source, score, measures, harmony, root],
   );
   const written = reading && expressive ? reading.events : score.events;
@@ -543,7 +547,7 @@ export function Instrument({
             </label>
           </>
         )}
-        {playing && (
+        {playing && !free && (
           <label>
             Anticipar{" "}
             <select value={forecast} onChange={(e) => setForecast(+e.target.value)}>
@@ -591,9 +595,9 @@ export function Instrument({
             root={chordTones && chord ? chord.root : root}
             names={new Map()}
             layers={showRoles && !chordTones ? roleLayers(active, roles) : undefined}
-            active={active}
-            expected={expected}
-            upcoming={upcoming}
+            active={free ? [] : active}
+            expected={free ? [] : expected}
+            upcoming={free ? [] : upcoming}
             positions={
               chordTones
                 ? undefined
