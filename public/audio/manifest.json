@@ -1,0 +1,568 @@
+{
+  "version": 1,
+  "instruments": {
+    "clean": {
+      "samples": [
+        {
+          "midi": 36,
+          "url": "/audio/clean/36.mp3",
+          "sha256": "d4a8b6e6e80eedd9abba0ae7735f1febf13bb7df99df56fa28e5888d7f3b1871"
+        },
+        {
+          "midi": 40,
+          "url": "/audio/clean/40.mp3",
+          "sha256": "8a6600fc1a7da398e2d6a6217c3e563486a04e19eef7e25c171e02bb3f62c834"
+        },
+        {
+          "midi": 44,
+          "url": "/audio/clean/44.mp3",
+          "sha256": "8f81488732e629f60d02ba7e697f85ca2e0e032843f6aef69eb62dbebd88cbbc"
+        },
+        {
+          "midi": 48,
+          "url": "/audio/clean/48.mp3",
+          "sha256": "de1fe9ac0346b169729ef1321a35c95006afc9c06bfb3df95a9f437afe030217"
+        },
+        {
+          "midi": 52,
+          "url": "/audio/clean/52.mp3",
+          "sha256": "51239ee7282dfbea0f100f100d692d6f084bc66d9455f86b2ece83f44c08eb3b"
+        },
+        {
+          "midi": 56,
+          "url": "/audio/clean/56.mp3",
+          "sha256": "d4a7707d1ccde6a0b0c4350be9bce41bea60513f455c08a5fb7862c1759fd90e"
+        },
+        {
+          "midi": 60,
+          "url": "/audio/clean/60.mp3",
+          "sha256": "d9b9f7b46f44c2c8b30968a2672bc2b2d7bde08dd93cbf1d960613f2e83a4c78"
+        },
+        {
+          "midi": 64,
+          "url": "/audio/clean/64.mp3",
+          "sha256": "659e98bd8c5366de6846f80c577d166cc3b0d1cdf02d04bda9ab697dac9a9c47"
+        },
+        {
+          "midi": 68,
+          "url": "/audio/clean/68.mp3",
+          "sha256": "4234facff6afea1b11273c1f2d8077554526aaba31f7bab18bc110cf09771578"
+        },
+        {
+          "midi": 72,
+          "url": "/audio/clean/72.mp3",
+          "sha256": "1d9130ce85e611b51cc5d84bae4dd5139c26b947304ec3f9a4a51de3da9b01b8"
+        },
+        {
+          "midi": 76,
+          "url": "/audio/clean/76.mp3",
+          "sha256": "84eceb04f7bf68c0974e2370d94b63384eae73d140f7efa2dd97ecc2dd05f40d"
+        },
+        {
+          "midi": 80,
+          "url": "/audio/clean/80.mp3",
+          "sha256": "a58130e8796b438450ba875cf1981c9fd57bcf6a85e35d71e688c05b4f5c7837"
+        },
+        {
+          "midi": 84,
+          "url": "/audio/clean/84.mp3",
+          "sha256": "295f6c97b01f5eee43cbb90b11c201ef69f2c2f82668fff463ae632d78bbc01c"
+        },
+        {
+          "midi": 88,
+          "url": "/audio/clean/88.mp3",
+          "sha256": "0a173b83868f1a0370b7950463f078d28848d69a2ea384026d8eb785bfff84a8"
+        },
+        {
+          "midi": 92,
+          "url": "/audio/clean/92.mp3",
+          "sha256": "8efd0707af1f309db3f4c76f0fd16fb83bb1c9181de0d2cb39cba86ae2b47d8d"
+        },
+        {
+          "midi": 96,
+          "url": "/audio/clean/96.mp3",
+          "sha256": "f1b6f3e5b0b7faa60228c36338f5f1002b34030c99d1cdf28aa85dc84cabdf65"
+        }
+      ],
+      "license": "CC-BY-3.0",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/electric_guitar_clean-mp3.js",
+      "credit": "FluidR3 GM by Frank Wen and contributors; MIDI.js rendering by gleitz"
+    },
+    "jazz": {
+      "samples": [
+        {
+          "midi": 36,
+          "url": "/audio/jazz/36.mp3",
+          "sha256": "7f371f75e1ab7dce33800bee60e7128e4056c6726f458da83963e6dc7b82fcf7"
+        },
+        {
+          "midi": 40,
+          "url": "/audio/jazz/40.mp3",
+          "sha256": "b9a679b4a50b39f2b0b79b837f79f4cf6602f50fd51582e132d5ab9c71a51e4a"
+        },
+        {
+          "midi": 44,
+          "url": "/audio/jazz/44.mp3",
+          "sha256": "9c71fa75f5a01cc64f81ec2362d34665281308723b59044fe72424582c8d1cb0"
+        },
+        {
+          "midi": 48,
+          "url": "/audio/jazz/48.mp3",
+          "sha256": "eda7eb20fd7fe709c01d550f12156639f02367b3de198dcc06aff94386ddbaca"
+        },
+        {
+          "midi": 52,
+          "url": "/audio/jazz/52.mp3",
+          "sha256": "dd30cd5543d3153646fda5e50b824423ca9a8e601b64d8c6df31f18d1327f95d"
+        },
+        {
+          "midi": 56,
+          "url": "/audio/jazz/56.mp3",
+          "sha256": "f861455bb052c11ab63683ea211c8b56ace2a19979f846f71a02c8d49819cf34"
+        },
+        {
+          "midi": 60,
+          "url": "/audio/jazz/60.mp3",
+          "sha256": "e55173299ad05c8045226ac6f4521413af42d9b4a4059cbd3de5acdffe89e623"
+        },
+        {
+          "midi": 64,
+          "url": "/audio/jazz/64.mp3",
+          "sha256": "961c41c36a265f7bf4bb2557449e35007f63d5396846b3f3f7582b1d241adfc7"
+        },
+        {
+          "midi": 68,
+          "url": "/audio/jazz/68.mp3",
+          "sha256": "90ef7c937c96d6e60669118e331f73fe3d47de1ae527d65784d8185b721a7324"
+        },
+        {
+          "midi": 72,
+          "url": "/audio/jazz/72.mp3",
+          "sha256": "d733750521473c362c1797e1d692fa9cc2b909115a3e775b4a0e484f3834406f"
+        },
+        {
+          "midi": 76,
+          "url": "/audio/jazz/76.mp3",
+          "sha256": "fc929e3ea74d5eb43ec1ff387556f21679fc34612e6d63a53037a3730b67d94e"
+        },
+        {
+          "midi": 80,
+          "url": "/audio/jazz/80.mp3",
+          "sha256": "5afde5e19a5fc3fe1f0e0eabeed1833d620e6e4094d15641cd336c0fb3bedaa2"
+        },
+        {
+          "midi": 84,
+          "url": "/audio/jazz/84.mp3",
+          "sha256": "6d38212020036d2aadfd165fec5c944435f72e78d3a996cefe79b094bff9850b"
+        },
+        {
+          "midi": 88,
+          "url": "/audio/jazz/88.mp3",
+          "sha256": "b2d555200a833e6c0bc9c40d2a580de3d273e736e64e1324a022f1b9db2ab054"
+        },
+        {
+          "midi": 92,
+          "url": "/audio/jazz/92.mp3",
+          "sha256": "37f3cf51fb5d588cbd7c1494c550439ffbd3c2c783b690b426ccce8c6207d907"
+        },
+        {
+          "midi": 96,
+          "url": "/audio/jazz/96.mp3",
+          "sha256": "ab513e174651387d2402017174b1e15afd80c22b68252bbb2faa0d8e2dca887f"
+        }
+      ],
+      "license": "CC-BY-3.0",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/electric_guitar_jazz-mp3.js",
+      "credit": "FluidR3 GM by Frank Wen and contributors; MIDI.js rendering by gleitz"
+    },
+    "overdrive": {
+      "samples": [
+        {
+          "midi": 36,
+          "url": "/audio/overdrive/36.mp3",
+          "sha256": "0a2eb2c33d6000853b49b45f430aa5770cd93d441b3a850ca2a42409cb5eda9b"
+        },
+        {
+          "midi": 40,
+          "url": "/audio/overdrive/40.mp3",
+          "sha256": "ccccc814b857abc5d6491c6456d64076a93747b89665d6804e378626de7360b8"
+        },
+        {
+          "midi": 44,
+          "url": "/audio/overdrive/44.mp3",
+          "sha256": "00589f9bf753fd3880c2f826c9937bc681dc5f5743cb8a4f4cf96de635fd73c2"
+        },
+        {
+          "midi": 48,
+          "url": "/audio/overdrive/48.mp3",
+          "sha256": "f4ef38294adb5b49df9df7356dd41507db99914c2cad565fdf7be184bdb10cbd"
+        },
+        {
+          "midi": 52,
+          "url": "/audio/overdrive/52.mp3",
+          "sha256": "604854223467b73edd7832840e69098f1cad292f2eedee0fd0aa5920526cf37f"
+        },
+        {
+          "midi": 56,
+          "url": "/audio/overdrive/56.mp3",
+          "sha256": "73b511bbacc2121e9669d4c74956652cd0ad33096ba853d42df58c2d848fb28e"
+        },
+        {
+          "midi": 60,
+          "url": "/audio/overdrive/60.mp3",
+          "sha256": "6e67759007b7625cb153f5fecd01f5635c51363d2b5897d8fe6c27630a41bd67"
+        },
+        {
+          "midi": 64,
+          "url": "/audio/overdrive/64.mp3",
+          "sha256": "e1f2b17067e07cb3cb6389d0a944f5fa1b6f1703c11d4786ad644d7d3f380279"
+        },
+        {
+          "midi": 68,
+          "url": "/audio/overdrive/68.mp3",
+          "sha256": "85fef7466967e961bd6f2be3907f235eea6029d82b0323845af2e38ed8592929"
+        },
+        {
+          "midi": 72,
+          "url": "/audio/overdrive/72.mp3",
+          "sha256": "70a07fe507b5eb10952f7f2076d70ac3abbade9c7dd5d6cc701f5da064d78e0f"
+        },
+        {
+          "midi": 76,
+          "url": "/audio/overdrive/76.mp3",
+          "sha256": "e7173c0ee7f48af3b771c5afbea0e3b030ad74a19004ad0edd85a277870b3b13"
+        },
+        {
+          "midi": 80,
+          "url": "/audio/overdrive/80.mp3",
+          "sha256": "25f9473bdfbb259d96fa8bfc8149b763aed5d66e0a2db34bb41c43b9e8267703"
+        },
+        {
+          "midi": 84,
+          "url": "/audio/overdrive/84.mp3",
+          "sha256": "24e7bda02e3b753c175cacc3f18f7ece2d874bc9ed000be91e655018d49d2131"
+        },
+        {
+          "midi": 88,
+          "url": "/audio/overdrive/88.mp3",
+          "sha256": "0f531835d6c3745377dafd29650631ff13f5dac35d45f6806d68fb2e1a724e4a"
+        },
+        {
+          "midi": 92,
+          "url": "/audio/overdrive/92.mp3",
+          "sha256": "6926e060817d4fa69d7077659725fc831b111fb5a246913e70e076c4f45d9061"
+        },
+        {
+          "midi": 96,
+          "url": "/audio/overdrive/96.mp3",
+          "sha256": "5dce5356a1943937ff8976c9ef55b9ca800763ea39025cea572d60b09a84ec75"
+        }
+      ],
+      "license": "CC-BY-3.0",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/overdriven_guitar-mp3.js",
+      "credit": "FluidR3 GM by Frank Wen and contributors; MIDI.js rendering by gleitz"
+    },
+    "acoustic": {
+      "samples": [
+        {
+          "midi": 36,
+          "url": "/audio/acoustic/36.mp3",
+          "sha256": "33dd587abd3606b05fbd740a43129fc1ccac079697c38f480094a48b3b1c997e"
+        },
+        {
+          "midi": 40,
+          "url": "/audio/acoustic/40.mp3",
+          "sha256": "be69779ff6821ee4cd0e5246f494bcaf3579540456ee0fdda118f3c1bc5266a2"
+        },
+        {
+          "midi": 44,
+          "url": "/audio/acoustic/44.mp3",
+          "sha256": "4ff703efe448dcd601063fd900fffac459c5677462bae5a042e851d41acc09cc"
+        },
+        {
+          "midi": 48,
+          "url": "/audio/acoustic/48.mp3",
+          "sha256": "9a2c4bffebb21a09f9e565e3944068c007de20ffc7a63ca08f889c4c92774d8e"
+        },
+        {
+          "midi": 52,
+          "url": "/audio/acoustic/52.mp3",
+          "sha256": "b691c0e581e7980c11eb4a71521cbd398c58d5bbe033114c6e4a4b4af2890f46"
+        },
+        {
+          "midi": 56,
+          "url": "/audio/acoustic/56.mp3",
+          "sha256": "9b463421178cbaadc0af910bb7809b12c1a0682f75e551355154d3f3cd6da1f0"
+        },
+        {
+          "midi": 60,
+          "url": "/audio/acoustic/60.mp3",
+          "sha256": "4ba12a8430417799facfd287185a2e3bc4d1114f5903f0f475cc3bca1d3425ed"
+        },
+        {
+          "midi": 64,
+          "url": "/audio/acoustic/64.mp3",
+          "sha256": "6112ea351fa24c140b2149cd99f17e837982314ab74565a5a0869c5d126a37a0"
+        },
+        {
+          "midi": 68,
+          "url": "/audio/acoustic/68.mp3",
+          "sha256": "22680ef8fb9a9fb05108b4773785a2afc7cd7eb49a2bbf673041f5009432804e"
+        },
+        {
+          "midi": 72,
+          "url": "/audio/acoustic/72.mp3",
+          "sha256": "bac4fd5b3824e6ad677ff716e4dfe2b666686a74e726235ee87fc4a92e285658"
+        },
+        {
+          "midi": 76,
+          "url": "/audio/acoustic/76.mp3",
+          "sha256": "14fdca86bc9016fe8fc9d805774b121b483437e8d299528b0007f55a48679c10"
+        },
+        {
+          "midi": 80,
+          "url": "/audio/acoustic/80.mp3",
+          "sha256": "a18d5693c665b44c4e408ac091cd2d3f82e30709208b061475b8293e05d81937"
+        },
+        {
+          "midi": 84,
+          "url": "/audio/acoustic/84.mp3",
+          "sha256": "20d76a7eb66f7eeb70c501d54712777a2522baf054c8eda784ce6c4a1e9686a8"
+        },
+        {
+          "midi": 88,
+          "url": "/audio/acoustic/88.mp3",
+          "sha256": "7d3fef8f0d58bb269d1c8e51a10fc27ed7aa63600991f7167f1fd51e54b50408"
+        },
+        {
+          "midi": 92,
+          "url": "/audio/acoustic/92.mp3",
+          "sha256": "59a21faec0faf189cf8c3a49576b561a26cb2dfa015107fb41d3296655dd825c"
+        },
+        {
+          "midi": 96,
+          "url": "/audio/acoustic/96.mp3",
+          "sha256": "db93cc28d5c273eb6ec38e06e43e8c1d4dd1befc023aeaa3b64c450cc145bd6e"
+        }
+      ],
+      "license": "CC-BY-3.0",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/acoustic_guitar_steel-mp3.js",
+      "credit": "FluidR3 GM by Frank Wen and contributors; MIDI.js rendering by gleitz"
+    },
+    "bass": {
+      "samples": [
+        {
+          "midi": 28,
+          "url": "/audio/bass/28.mp3",
+          "sha256": "b6c5c27fbcbf83ddfbf8e51bf07cc1474b84af0bed1383250e1301d6f3550a30"
+        },
+        {
+          "midi": 32,
+          "url": "/audio/bass/32.mp3",
+          "sha256": "5fe0befa0880d262a6d0a8b46529fb5551042c7012c127aa3b8bc3d905935b0c"
+        },
+        {
+          "midi": 36,
+          "url": "/audio/bass/36.mp3",
+          "sha256": "bd192806d98b69e801f5a00422a236cd6967ab4954d1b0475608db9205a05814"
+        },
+        {
+          "midi": 40,
+          "url": "/audio/bass/40.mp3",
+          "sha256": "fb55c40f6e557fa47f5294fe535bc816c6b2d2e5067635d6d70d2f4e3b51aeb3"
+        },
+        {
+          "midi": 44,
+          "url": "/audio/bass/44.mp3",
+          "sha256": "4b1431cb0c9bcd88b4caf533fe7b7b8998513f9a80abdafad4e220725fe878e9"
+        },
+        {
+          "midi": 48,
+          "url": "/audio/bass/48.mp3",
+          "sha256": "2ebc6adc15cc1d1624f203986ede3fe818594b613f45ad4fcd2de94fc01e693a"
+        },
+        {
+          "midi": 52,
+          "url": "/audio/bass/52.mp3",
+          "sha256": "6d49fe9700d835683b918a3ddaa958b4ddb3e2a9f0db23dce28860018fc158ac"
+        },
+        {
+          "midi": 56,
+          "url": "/audio/bass/56.mp3",
+          "sha256": "df3a9f739054376f7fc546614bc078704cfd14fe8820ad86c88a8fd552246e09"
+        },
+        {
+          "midi": 60,
+          "url": "/audio/bass/60.mp3",
+          "sha256": "152f0a4bc28a96831298cac6318ae72eebb7d32ebc3bd443868c3e652edd6f51"
+        },
+        {
+          "midi": 64,
+          "url": "/audio/bass/64.mp3",
+          "sha256": "460406fa476b7466cd4985b341001ad844d3ce018cd396d0fc610f723851e572"
+        },
+        {
+          "midi": 68,
+          "url": "/audio/bass/68.mp3",
+          "sha256": "e97a448d019ad2941f717bee7eb64a1a88587e6e71e858122abfc1e07297f0c1"
+        },
+        {
+          "midi": 72,
+          "url": "/audio/bass/72.mp3",
+          "sha256": "ba5cc49e062906f92f7643ad8bd7263b6088a6b34c6b3fd92577a90aaf8af84d"
+        },
+        {
+          "midi": 76,
+          "url": "/audio/bass/76.mp3",
+          "sha256": "ba6b3d611fc29de3d11a93f993e0c69d81dc35fea4de20b50f933b5fa148aae6"
+        }
+      ],
+      "license": "CC-BY-3.0",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/electric_bass_finger-mp3.js",
+      "credit": "FluidR3 GM by Frank Wen and contributors; MIDI.js rendering by gleitz"
+    },
+    "piano": {
+      "samples": [
+        {
+          "midi": 36,
+          "url": "/audio/piano/36.mp3",
+          "sha256": "e02c5a80c03871e1889a3bb371d853f92294c1e8538ac06f70df0fd045540207"
+        },
+        {
+          "midi": 40,
+          "url": "/audio/piano/40.mp3",
+          "sha256": "316b392d51d9c27334976511643112b088a9812a8e37e598957e8acc6725aad0"
+        },
+        {
+          "midi": 44,
+          "url": "/audio/piano/44.mp3",
+          "sha256": "b45bb57e125cdbbc3bb521ae643e67a90c0ff646d37e5b5284e5c70bfeff6c75"
+        },
+        {
+          "midi": 48,
+          "url": "/audio/piano/48.mp3",
+          "sha256": "7d0409ea3c40af25c6d3d606f12890f88f896d93c381b6eb8c58497f308b30d3"
+        },
+        {
+          "midi": 52,
+          "url": "/audio/piano/52.mp3",
+          "sha256": "5e556a4850b93b1adba6655372c9e58913169864c52a8e6f232f4b1e901ca2dc"
+        },
+        {
+          "midi": 56,
+          "url": "/audio/piano/56.mp3",
+          "sha256": "843d633061631861c943266b4836573fe8ba8b8a10df9bd94adc380376cdb8ce"
+        },
+        {
+          "midi": 60,
+          "url": "/audio/piano/60.mp3",
+          "sha256": "b6d32e0d9d0c2e4b88165a2ec27b8787a970f131a03d96d065f28f158640af96"
+        },
+        {
+          "midi": 64,
+          "url": "/audio/piano/64.mp3",
+          "sha256": "48bcecf53832988af83f74aa65efd7daa34f1e3ebf10de4679363b89d54f3852"
+        },
+        {
+          "midi": 68,
+          "url": "/audio/piano/68.mp3",
+          "sha256": "e8612f8602d1c146f9b7f69a441ee518876ccdfa469457366c8064c25d9d3116"
+        },
+        {
+          "midi": 72,
+          "url": "/audio/piano/72.mp3",
+          "sha256": "7a4be6dae323ac5564ad1a617b554fd595e5e0a63f19c3581e3ee94c33ae2e4b"
+        },
+        {
+          "midi": 76,
+          "url": "/audio/piano/76.mp3",
+          "sha256": "c48cee1a11528da53e1f780a1ed36558530f053b5ed8c7033709b2002b452513"
+        },
+        {
+          "midi": 80,
+          "url": "/audio/piano/80.mp3",
+          "sha256": "31c86a311eb68761b8008359b34addfeec249d1c7d6795a52f8f2e172e3e8a05"
+        },
+        {
+          "midi": 84,
+          "url": "/audio/piano/84.mp3",
+          "sha256": "6a0030c071ccd6c9a722455851d65b18cb86cbfe515772a6ded4c747eda339a0"
+        },
+        {
+          "midi": 88,
+          "url": "/audio/piano/88.mp3",
+          "sha256": "e4de8378854d6b39b40d4cf7b022f60bda097993b492639c8a0a005f02a010e0"
+        },
+        {
+          "midi": 92,
+          "url": "/audio/piano/92.mp3",
+          "sha256": "7775c09d08d344af9528edbf7abb6f59ac600e4d15efd6f139845bb107a822ed"
+        },
+        {
+          "midi": 96,
+          "url": "/audio/piano/96.mp3",
+          "sha256": "5e4cadc06eb25e2302dcc5bf1af76fe85ed258759d02c46e9169376ade83845e"
+        }
+      ],
+      "license": "CC-BY-3.0",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/acoustic_grand_piano-mp3.js",
+      "credit": "FluidR3 GM by Frank Wen and contributors; MIDI.js rendering by gleitz"
+    },
+    "drums": {
+      "samples": [
+        {
+          "midi": 36,
+          "url": "/audio/drums/36.flac",
+          "sha256": "b034f40d172ba5b51297e42957a88c0d09b7df5e6214afcb33fe7ac67b2b1725"
+        },
+        {
+          "midi": 38,
+          "url": "/audio/drums/38.flac",
+          "sha256": "569a80d3f996085384762b1c1123d1543b4a10e3b3a18e1101d4b3229f193a2c"
+        },
+        {
+          "midi": 42,
+          "url": "/audio/drums/42.flac",
+          "sha256": "1e7664e0edee10fb38a34abd281958b12a215c10064ec26c56599723af227654"
+        },
+        {
+          "midi": 46,
+          "url": "/audio/drums/46.flac",
+          "sha256": "7cd92a28918176e6e54b87ade295e9a9c5f2d0987129a43baf73c3f1fe1a5438"
+        },
+        {
+          "midi": 49,
+          "url": "/audio/drums/49.flac",
+          "sha256": "f5f6d7c31d8fe699c7b176bdbde5f4b0af7a008ab5024887c7abb9bf73e3ccb8"
+        },
+        {
+          "midi": 51,
+          "url": "/audio/drums/51.flac",
+          "sha256": "ba60aaedee28c30506360f8ae5e0c6ba1ec196645712bc6f121f8ab043c4872a"
+        },
+        {
+          "midi": 37,
+          "url": "/audio/drums/37.flac",
+          "sha256": "0ef5b8ec8f2117243b7c8b516c8701cf799cde2b1811d3e3fa7964ce82052086"
+        },
+        {
+          "midi": 39,
+          "url": "/audio/drums/39.flac",
+          "sha256": "813df4de97a5f956a8dbaacbbac6ce0847e74eabc9cfcae4792894514fadf697"
+        },
+        {
+          "midi": 45,
+          "url": "/audio/drums/45.flac",
+          "sha256": "131b530285ed40035a8460920a715b8d42b52524b86ccf536ffe655543a66293"
+        }
+      ],
+      "license": "CC0-1.0",
+      "source": "https://github.com/freepats/synthesizer-percussion/tree/39bbabce8e0e10aa259d5d94fca329f668733185",
+      "credit": "FreePats Synthesizer Percussion, 2022"
+    }
+  },
+  "sources": {
+    "fluid": "044fab8e1456bfafc5776e86dfd6bb8697149aef",
+    "percussion": "39bbabce8e0e10aa259d5d94fca329f668733185"
+  }
+}

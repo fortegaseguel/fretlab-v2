@@ -762,6 +762,7 @@ main:focus {
 /* Center */
 .lesson-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   min-width: 0;
 }
@@ -1330,4 +1331,664 @@ label.stack {
 :root .revoice-note {
   flex-basis: 100%;
   margin: 6px 0 0;
+}
+
+/* ---------- Dark score surfaces ---------- */
+/* In dark mode the tablature and staff are drawn on the dark page instead of a white card. */
+:root[data-theme="dark"] .engraved-tablature,
+:root[data-theme="dark"] .study-notation,
+:root[data-theme="dark"] .notation-scroll,
+:root[data-theme="dark"] .jam-notation-systems {
+  --tab-ink: #f4f2eb;
+  --tab-muted: #c0c2cb;
+  --tab-line: #6f6a70;
+  --tab-playing: #30433a;
+  --tab-playing-ink: #e6edc9;
+  --tab-next: #d6b277;
+  --ink: var(--tab-ink);
+  --faint: var(--tab-muted);
+  --control-line: var(--tab-line);
+  --surface: #141a21;
+  color: var(--tab-ink);
+  color-scheme: dark;
+  background: #141a21;
+  border-color: var(--line);
+}
+:root[data-theme="dark"] .jam-notation-measure > button,
+:root[data-theme="dark"] .jam-notation-measure > button span,
+:root[data-theme="dark"] .jam-notation-measure p {
+  color: var(--tab-ink);
+}
+:root[data-theme="dark"] .jam-notation-measure[data-active="true"] > button,
+:root[data-theme="dark"] .jam-notation-measure > button[aria-current="step"] {
+  background: var(--tab-playing);
+}
+:root[data-theme="dark"] .study-notation [data-sounding] {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+:root[data-theme="dark"] .tab-event.bar-start {
+  border-left-color: var(--tab-line);
+}
+
+/* ---------- Theme switch (sun / moon) ---------- */
+:root .app-shell .theme-switch {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  width: 68px;
+  height: 34px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--control);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.theme-switch::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 30px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+  transition: transform 220ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+:root[data-theme="dark"] .theme-switch::before {
+  transform: translateX(30px);
+}
+.theme-switch svg {
+  position: relative;
+  justify-self: center;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: var(--faint);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    stroke 200ms,
+    transform 300ms;
+}
+:root[data-theme="light"] .theme-switch .sun,
+:root[data-theme="dark"] .theme-switch .moon {
+  stroke: var(--accent);
+}
+:root[data-theme="light"] .theme-switch .sun {
+  transform: rotate(45deg);
+}
+:root[data-theme="dark"] .theme-switch .moon {
+  fill: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.theme-switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-switch::before,
+  .theme-switch svg {
+    transition: none;
+  }
+}
+
+/* ---------- Full-width canvas ---------- */
+:root .app-shell > main,
+:root .lesson-view,
+:root .course-home {
+  max-width: none;
+}
+:root .app-shell > main {
+  padding-inline: clamp(12px, 1.6vw, 32px);
+}
+
+/* ---------- Transport (docked and floating) ---------- */
+.floating-transport-anchor {
+  display: none;
+}
+:root .instrument-workspace .transportbar,
+.floating-transport .transportbar {
+  display: grid;
+  gap: 8px;
+  padding: 8px 10px;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius, 8px);
+  background: var(--surface);
+}
+.floating-transport .transportbar {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.transportbar .ft-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.transportbar svg,
+.floating-transport svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.transportbar .ft-play,
+.floating-transport .ft-play {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+  cursor: pointer;
+}
+.transportbar .ft-play svg,
+.floating-transport .ft-play svg {
+  fill: currentColor;
+  stroke-width: 2.4;
+}
+.transportbar .ft-play:hover {
+  background: var(--primary-hover);
+}
+.transportbar .ft-icon,
+.floating-transport .ft-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.transportbar .ft-icon:hover,
+.floating-transport .ft-icon:hover {
+  background: var(--control);
+  border-color: var(--line);
+}
+.tempo-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--control);
+}
+.tempo-control button {
+  width: 28px;
+  height: 28px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 16px;
+  cursor: pointer;
+}
+.tempo-control button:hover {
+  background: var(--surface);
+}
+:root .tempo-control input {
+  width: 3.2ch;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font:
+    600 15px/1 ui-monospace,
+    monospace;
+  text-align: right;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.tempo-control input::-webkit-inner-spin-button {
+  display: none;
+}
+.tempo-control span {
+  font-size: 11px;
+  color: var(--faint);
+  margin-right: 2px;
+}
+.ft-position {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 7ch;
+  font-variant-numeric: tabular-nums;
+}
+.ft-position strong {
+  font-size: 17px;
+}
+.ft-position strong span {
+  font-size: 12px;
+  color: var(--faint);
+  font-weight: 500;
+}
+.ft-position em {
+  font-style: normal;
+  font-weight: 650;
+  color: var(--target);
+}
+.ft-toggles {
+  display: inline-flex;
+  gap: 4px;
+}
+.transportbar [aria-pressed],
+.floating-transport [aria-pressed] {
+  min-height: 0;
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--faint);
+  font-size: 13px;
+  cursor: pointer;
+}
+.transportbar [aria-pressed="true"],
+.floating-transport [aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--ink);
+}
+.transportbar [aria-pressed]:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+:root .transportbar .timeline {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.transportbar .ft-extra {
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--faint);
+}
+.transportbar .ft-extra input[type="number"] {
+  width: 5ch;
+}
+.docked-transport {
+  position: relative;
+  margin-top: 12px;
+}
+.ft-undock {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--faint);
+  font-size: 12px;
+  cursor: pointer;
+}
+.ft-undock svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.docked-transport:has(.ft-undock) .ft-row:first-child {
+  padding-right: 140px;
+}
+.floating-transport-placeholder {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--faint);
+}
+.floating-transport-placeholder button {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.floating-transport {
+  position: fixed;
+  z-index: 40;
+  inline-size: max-content;
+  max-inline-size: min(760px, calc(100vw - 16px));
+  max-block-size: calc(100dvh - 16px);
+  overflow: auto;
+  padding: 8px 10px;
+  border: 2px solid var(--accent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  color: var(--ink);
+  box-shadow:
+    0 0 14px color-mix(in srgb, var(--accent) 22%, transparent),
+    0 10px 32px rgb(0 0 0 / 0.35);
+  backdrop-filter: blur(14px);
+  font-family: inherit;
+}
+.floating-transport .ft-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.floating-transport .ft-content {
+  min-width: 0;
+}
+.floating-transport .ft-window {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.floating-transport[data-mode="compact"] .ft-window {
+  flex-direction: row;
+}
+.floating-transport .ft-window .ft-icon {
+  width: 28px;
+  height: 28px;
+}
+.floating-transport .ft-window svg {
+  width: 15px;
+  height: 15px;
+}
+.ft-handle {
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--faint);
+  cursor: grab;
+  touch-action: none;
+}
+.ft-handle:active {
+  cursor: grabbing;
+}
+.ft-handle svg {
+  fill: currentColor;
+  stroke: none;
+}
+.ft-handle:hover,
+.ft-handle:focus-visible {
+  background: var(--control);
+}
+.floating-transport .ft-minimized {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.floating-transport[data-mode="minimized"] {
+  padding: 5px;
+  border-radius: 999px;
+}
+.floating-transport .ft-play:focus-visible,
+.floating-transport button:focus-visible,
+.transportbar button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  .floating-transport {
+    max-inline-size: calc(100vw - 16px);
+  }
+  .floating-transport[data-mode="compact"] .ft-toggles {
+    display: none;
+  }
+  .docked-transport:has(.ft-undock) .ft-row:first-child {
+    padding-right: 0;
+  }
+  .ft-undock {
+    position: static;
+    margin-top: 6px;
+  }
+}
+
+body:has(.floating-transport) .app-shell > main {
+  padding-bottom: 140px;
+}
+
+/* ---------- String switches (shared by the neck and the neck scope) ---------- */
+:root .app-shell .fretboard .string-switch,
+:root .app-shell .neck-scope .string-switch {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 22px;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--neck-text) 45%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--neck-text) 12%, transparent);
+  color: var(--neck-text);
+  font:
+    650 12px/1 system-ui,
+    sans-serif;
+  cursor: pointer;
+  opacity: 1;
+  transition:
+    background 150ms,
+    opacity 150ms;
+}
+:root .app-shell .fretboard .string-switch:hover,
+:root .app-shell .neck-scope .string-switch:hover {
+  background: color-mix(in srgb, var(--neck-text) 26%, transparent);
+}
+:root .app-shell .fretboard .string-switch[aria-pressed="false"],
+:root .app-shell .neck-scope .string-switch[aria-pressed="false"] {
+  opacity: 0.5;
+  background: transparent;
+  border-style: dashed;
+  text-decoration: line-through;
+}
+:root .app-shell .fretboard .string-switch:focus-visible,
+:root .app-shell .neck-scope .string-switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* ---------- Neck scope ---------- */
+:root .app-shell .neck-scope {
+  display: grid;
+  gap: 10px;
+  padding-top: 6px;
+}
+:root .app-shell .neck-scope-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+:root .app-shell .neck-scope-head strong {
+  font-size: 15px;
+}
+:root .app-shell .neck-scope-head span {
+  font-size: 12px;
+  color: var(--faint);
+}
+:root .app-shell .neck-scope-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px;
+  align-items: start;
+}
+:root .app-shell .neck-scope-strings {
+  display: grid;
+  grid-template-rows: repeat(6, 1fr);
+  gap: 2px;
+  height: 152px;
+  align-items: center;
+}
+:root .app-shell .neck-scope-track {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+:root .app-shell .neck-scope-map {
+  position: relative;
+  display: grid;
+  height: 152px;
+  border-radius: 6px;
+  background: var(--neck);
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+:root .app-shell .neck-scope-fret {
+  position: relative;
+  border-right: 2px solid var(--neck-line);
+  opacity: 0.55;
+  transition: opacity 120ms;
+}
+:root .app-shell .neck-scope-fret[data-in] {
+  opacity: 1;
+}
+:root .app-shell .neck-scope-fret[data-nut] {
+  border-right: 5px solid var(--neck-string);
+}
+:root .app-shell .neck-scope-fret .inlay {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: var(--neck-text);
+  opacity: 0.6;
+}
+:root .app-shell .neck-scope-fret .inlay.up {
+  top: 30%;
+}
+:root .app-shell .neck-scope-fret .inlay.down {
+  top: 70%;
+}
+:root .app-shell .neck-scope-string {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  background: var(--neck-string);
+  pointer-events: none;
+}
+:root .app-shell .neck-scope-string[data-off] {
+  opacity: 0.18;
+}
+:root .app-shell .neck-scope-window {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 10px 1fr 10px;
+  border: 2px solid var(--accent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  box-shadow: 0 0 0 9999px rgb(0 0 0 / 0.28);
+  transition:
+    left 90ms,
+    width 90ms;
+}
+:root .app-shell .neck-scope-window > span {
+  cursor: grab;
+}
+:root .app-shell .neck-scope-window > [data-handle] {
+  cursor: ew-resize;
+  background: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+:root .app-shell .neck-scope-window > [data-handle]::after {
+  content: "";
+  display: block;
+  width: 2px;
+  height: 22px;
+  margin: 0 auto;
+  position: relative;
+  top: calc(50% - 11px);
+  border-radius: 2px;
+  background: var(--primary-ink);
+  opacity: 0.7;
+}
+:root .app-shell .neck-scope-window > span:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+:root .app-shell .neck-scope-numbers {
+  display: grid;
+}
+:root .app-shell .neck-scope-numbers small {
+  font:
+    10px/1.2 system-ui,
+    sans-serif;
+  letter-spacing: 0;
+  text-align: center;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+:root .app-shell .neck-scope-numbers small[data-in] {
+  color: var(--accent);
+  font-weight: 700;
+}
+:root .app-shell .neck-scope-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+:root .app-shell .neck-scope-presets button {
+  min-height: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+  cursor: pointer;
+}
+:root .app-shell .neck-scope-presets button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+:root .app-shell .neck-scope-presets .neck-scope-all {
+  margin-left: auto;
+  color: var(--accent);
+}
+:root .app-shell .neck-scope-hint {
+  font:
+    12px/1.4 system-ui,
+    sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--faint);
+  line-height: 1.4;
+}
+@media (prefers-reduced-motion: reduce) {
+  .neck-scope-window {
+    transition: none;
+  }
 }

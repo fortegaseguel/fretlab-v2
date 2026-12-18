@@ -81,13 +81,20 @@ function App() {
             </button>
           )}
           <button
-            className="theme-toggle"
-            aria-pressed={theme === "light"}
-            aria-label={theme === "dark" ? "Cambiar a tema claro" : "Cambiar a tema oscuro"}
+            className="theme-switch"
+            role="switch"
+            aria-checked={theme === "dark"}
+            aria-label="Tema oscuro"
+            title={theme === "dark" ? "Pasar a tema claro" : "Pasar a tema oscuro"}
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
           >
-            <span aria-hidden="true">{theme === "dark" ? "☀" : "◐"}</span>
-            <span className="theme-label">{theme === "dark" ? "Claro" : "Oscuro"}</span>
+            <svg className="sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5" />
+            </svg>
+            <svg className="moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.8 14.3A9 9 0 0 1 9.7 3.2 9 9 0 1 0 20.8 14.3Z" />
+            </svg>
           </button>
         </div>
       </header>

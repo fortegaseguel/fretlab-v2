@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Score } from "./components/model";
 import { CleanAudio, defaultMix, type Mix, type Tone } from "./clean-audio";
+import { perform } from "./performance";
 export function useTransport(
   score: Score,
   bpm: number,
@@ -56,6 +57,8 @@ export function useTransport(
     const { c, a } = getAudio();
     try {
       await c.resume();
+      // Wait briefly for the recorded samples; synthesis covers a slow network.
+      await Promise.race([a.prepare(tone), new Promise((r) => setTimeout(r, 2500))]);
     } catch {
       return;
     }
@@ -67,26 +70,9 @@ export function useTransport(
     const base = startAudio + lead * 480 * seconds;
     for (let i = 0; i < lead; i++)
       a.play(i === 0 ? 84 : 79, "click", startAudio + i * 480 * seconds, 0.08, 0.7, tone);
-    for (const [i, e] of score.events.entries()) {
-      if (
-        e.muted ||
-        e.pitch === undefined ||
-        e.startTick >= range[1] ||
-        e.startTick + e.durationTicks <= start
-      )
-        continue;
-      const attack = Math.max(start, e.startTick);
-      const end = Math.min(range[1], e.startTick + e.durationTicks);
-      a.play(
-        e.pitch,
-        e.track,
-        base + (attack - start) * seconds,
-        (end - attack) * seconds * 0.97,
-        e.velocity,
-        tone,
-        i,
-      );
-    }
+    perform(score.events, seconds, { start, end: range[1], origin: base }).forEach((g, i) =>
+      a.gesture(g, tone, i),
+    );
     setPlaying(true);
     function update() {
       if (token !== generation.current) return;

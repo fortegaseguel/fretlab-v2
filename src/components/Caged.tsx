@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Fretboard } from "./Fretboard";
 import { noteName } from "../music";
-import { Region } from "./Region";
 import { makeMaterial, type Material, tuning } from "../session";
 const shapes: Record<string, number[]> = {
   C: [-1, 3, 2, 0, 1, 0],

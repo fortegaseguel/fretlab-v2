@@ -1,11 +1,12 @@
 import { TheoryDesk } from "./TheoryDesk";
 import { usePreference } from "../preferences";
 import { upcomingAttacks } from "../next-attack";
-import { defaultMix, type Tone } from "../clean-audio";
+import { defaultMix, toneLabels, type Tone } from "../clean-audio";
 import { backingEvents as styledBacking, STYLES, type StyleId } from "../style-backing";
 import { ChordStrip } from "./ChordStrip";
 import { scoreMeasures, measureIndex } from "./score-measures";
-import { inferHarmony, backingEvents, formulas } from "../harmonic-map";
+import { inferHarmony, backingEvents, formulas, chordName } from "../harmonic-map";
+import { FloatingTransport } from "./FloatingTransport";
 import { useEffect, useRef } from "react";
 import { Panels } from "./Panels";
 import { NoteRoleStrip } from "./NoteRoleStrip";
@@ -134,88 +135,149 @@ export function Instrument({
   const expected = upcoming[0] ?? [];
   return (
     <div className="instrument-workspace" ref={workspace}>
-      <div className="transportbar">
-        <button className="primary" onClick={t.playing ? t.pause : t.play}>
-          {t.playing ? "Pausar" : "Reproducir"}
-        </button>
-        <button onClick={t.stop}>Detener</button>
-        <button
-          onClick={() => {
-            t.stop();
-            t.play();
-          }}
-        >
-          Repetir
-        </button>
-        <label>
-          Tempo{" "}
-          <input
-            type="number"
-            min={30}
-            max={240}
-            value={bpm}
-            onChange={(e) => setBpm(Math.min(240, Math.max(30, +e.target.value)))}
-          />
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={backing}
-            disabled={!harmony.length}
-            onChange={(e) => setBacking(e.target.checked)}
-          />{" "}
-          Base
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={click}
-            onChange={(e) => {
-              setClick(e.target.checked);
-              localStorage.setItem("fretlab.click", String(e.target.checked));
-            }}
-          />{" "}
-          Metrónomo
-        </label>
-        <label>
-          <input type="checkbox" checked={loop} onChange={(e) => setLoop(e.target.checked)} /> Bucle
-        </label>
-        <>
-          <label>
-            Compás{" "}
+      <FloatingTransport label="Reproductor" playing={t.playing} onToggle={t.playing ? t.pause : t.play}>
+        {(mode) => (
+          <div className="transportbar" data-mode={mode}>
+            <div className="ft-row">
+              <button
+                className="ft-play primary"
+                aria-label={t.playing ? "Pausar" : "Reproducir"}
+                title={(t.playing ? "Pausar" : "Reproducir") + " (espacio)"}
+                onClick={t.playing ? t.pause : t.play}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  {t.playing ? <path d="M8 5v14M16 5v14" /> : <path d="M7 4.5v15l12-7.5z" />}
+                </svg>
+              </button>
+              <button className="ft-icon" aria-label="Detener" title="Detener (Esc)" onClick={t.stop}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="6.5" y="6.5" width="11" height="11" rx="1.5" />
+                </svg>
+              </button>
+              <button
+                className="ft-icon"
+                aria-label="Volver a empezar"
+                title="Volver a empezar"
+                onClick={() => {
+                  t.stop();
+                  t.play();
+                }}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4.2h4.2" />
+                </svg>
+              </button>
+              <div className="tempo-control" role="group" aria-label="Tempo">
+                <button aria-label="Bajar el tempo" onClick={() => setBpm(Math.max(30, bpm - 5))}>
+                  −
+                </button>
+                <input
+                  type="number"
+                  aria-label="Tempo en pulsos por minuto"
+                  min={30}
+                  max={240}
+                  value={bpm}
+                  onChange={(e) => setBpm(Math.min(240, Math.max(30, +e.target.value)))}
+                />
+                <span aria-hidden="true">bpm</span>
+                <button aria-label="Subir el tempo" onClick={() => setBpm(Math.min(240, bpm + 5))}>
+                  +
+                </button>
+              </div>
+              <output className="ft-position" aria-live="off">
+                <strong>
+                  {current + 1}
+                  <span>/{bars}</span>
+                </strong>
+                {chord && <em>{chordName(chord, root)}</em>}
+              </output>
+              <div className="ft-toggles" role="group" aria-label="Práctica">
+                <button
+                  aria-pressed={loop}
+                  onClick={() => setLoop(!loop)}
+                  title="Repetir los compases elegidos"
+                >
+                  Bucle
+                </button>
+                <button
+                  aria-pressed={click}
+                  onClick={() => {
+                    setClick(!click);
+                    localStorage.setItem("fretlab.click", String(!click));
+                  }}
+                  title="Metrónomo"
+                >
+                  Clic
+                </button>
+                <button
+                  aria-pressed={backing}
+                  disabled={!harmony.length}
+                  onClick={() => setBacking(!backing)}
+                  title="Acompañamiento de bajo y acordes"
+                >
+                  Base
+                </button>
+              </div>
+            </div>
             <input
-              type="number"
-              min={1}
-              max={last}
-              value={first}
-              onChange={(e) => setFirst(Math.max(1, Math.min(last, +e.target.value)))}
+              className="timeline"
+              type="range"
+              aria-label="Posición en la pieza"
+              min={0}
+              max={score.durationTicks}
+              step={1}
+              value={t.tick}
+              onChange={(e) => t.seek(+e.target.value)}
             />
-          </label>
-          <label>
-            a{" "}
-            <input
-              type="number"
-              min={first}
-              max={bars}
-              value={last}
-              onChange={(e) => setLast(Math.max(first, Math.min(bars, +e.target.value)))}
-            />
-          </label>
-          <label>
-            <input type="checkbox" checked={muted} onChange={(e) => setMuted(e.target.checked)} /> Solo
-            primera voz
-          </label>
-        </>
-      </div>
+            {mode !== "compact" && (
+              <div className="ft-row ft-extra">
+                <label>
+                  Compases{" "}
+                  <input
+                    type="number"
+                    min={1}
+                    max={last}
+                    value={first}
+                    onChange={(e) => setFirst(Math.max(1, Math.min(last, +e.target.value)))}
+                  />
+                </label>
+                <label>
+                  a{" "}
+                  <input
+                    type="number"
+                    min={first}
+                    max={bars}
+                    value={last}
+                    onChange={(e) => setLast(Math.max(first, Math.min(bars, +e.target.value)))}
+                  />
+                </label>
+                <label>
+                  Cuenta previa{" "}
+                  <select value={countIn} onChange={(e) => setCountIn(+e.target.value)}>
+                    <option value={0}>No</option>
+                    <option value={score.beatsPerBar}>1 compás</option>
+                    <option value={2 * score.beatsPerBar}>2 compases</option>
+                  </select>
+                </label>
+                <button aria-pressed={muted} onClick={() => setMuted(!muted)}>
+                  Solo primera voz
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </FloatingTransport>
       <details className="region-settings audio-settings">
         <summary>Sonido, acompañamiento y mezcla</summary>
         <div className="controls">
           <label>
             Guitarra{" "}
             <select value={tone} onChange={(e) => setTone(e.target.value as Tone)}>
-              <option value="clean">Clean</option>
-              <option value="warm">Jazz cálido</option>
-              <option value="acoustic">Acústico</option>
+              {(Object.keys(toneLabels) as Tone[]).map((id) => (
+                <option key={id} value={id}>
+                  {toneLabels[id]}
+                </option>
+              ))}
             </select>
           </label>
           <label>
@@ -233,14 +295,6 @@ export function Instrument({
                   {label}
                 </option>
               ))}
-            </select>
-          </label>
-          <label>
-            Cuenta previa{" "}
-            <select value={countIn} onChange={(e) => setCountIn(+e.target.value)}>
-              <option value={0}>No</option>
-              <option value={score.beatsPerBar}>1 compás</option>
-              <option value={2 * score.beatsPerBar}>2 compases</option>
             </select>
           </label>
         </div>
@@ -274,15 +328,6 @@ export function Instrument({
           Preparación · {t.count}
         </div>
       )}
-      <input
-        className="timeline"
-        type="range"
-        min={0}
-        max={score.durationTicks}
-        step={1}
-        value={t.tick}
-        onChange={(e) => t.seek(+e.target.value)}
-      />
       <div className="sectionhead">
         <small>
           COMPÁS {current + 1} / {bars}

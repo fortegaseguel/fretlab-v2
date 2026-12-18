@@ -876,22 +876,12 @@ export function Guided({
           ))}
         </select>
       </label>
-      <div className="string-selector" role="group" aria-label="Cuerdas habilitadas">
-        {[6, 5, 4, 3, 2, 1].map((n) => (
-          <button
-            key={n}
-            className={strings.includes(n) ? "selected" : ""}
-            aria-pressed={strings.includes(n)}
-            aria-label={"Cuerda " + n}
-            onClick={() => setStrings((old) => (old.includes(n) ? old.filter((x) => x !== n) : [...old, n]))}
-          >
-            {n}
-          </button>
-        ))}
-      </div>
       <RegionSettings
         min={min}
         max={max}
+        open
+        strings={strings}
+        onStrings={setStrings}
         onChange={(a, b) => {
           setMin(a);
           setMax(b);
