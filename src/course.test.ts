@@ -14,7 +14,7 @@ import {
   unitKey,
   unitTitlesFor,
 } from "./course";
-import { stepGuides } from "./lesson-steps";
+import { stepGuides, localizeStep } from "./lesson-steps";
 
 describe("course structure", () => {
   it("describes every chapter and level shown in the course home", () => {
@@ -49,5 +49,11 @@ describe("course structure", () => {
 
   it("points every goal to an existing chapter", () => {
     for (const g of goals) expect(chapterOrder).toContain(g.chapter);
+  });
+
+  it("spells step guidance in the sounding key", () => {
+    expect(localizeStep("Compara {1}–{b3} y {1}–{3}", 0)).toBe("Compara C–E♭ y C–E");
+    expect(localizeStep("Compara {1}–{b3} y {1}–{3}", 5)).toBe("Compara F–A♭ y F–A");
+    expect(localizeStep("{2}m7–{5}7–{1}maj7", 10)).toBe("Cm7–F7–B♭maj7");
   });
 });

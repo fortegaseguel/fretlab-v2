@@ -145,3 +145,18 @@ Correcciones:
 Verificación efectivamente ejecutada: 59 pruebas unitarias, `tsc`, `vite build` y revisión en navegador (escritorio 1440×900, móvil 375×812, tema claro y oscuro, recorrido completo de la introducción, retomar tras recarga, Atlas → capítulo). No verificado: lector de pantalla, TV física, revisión musical humana de los textos nuevos, audio.
 
 Pendiente de diseño: aplicar el mismo lenguaje visual a Playground, FretJam, Atlas y Biblioteca; transporte del instrumento con la composición de referencia; modo práctica de pantalla grande.
+
+## Iteración 0.12 — tutor contextual de descubrimiento
+
+La columna derecha de la lección deja de ser un resumen de objetivos y pasa a ser un tutor (`src/tutor.ts`, `src/components/Tutor.tsx`) que acompaña la exploración:
+- **Qué estás viendo**: descripción derivada del material realizado (compases, tonalidad, acordes, número de voces, ritmo, silencios y trastes realmente usados) o del diagrama/taller del paso.
+- **Qué cambió**: tras cada cambio (etapa, variante, versión, tonalidad, progresión, recurso, semilla, ejemplo, salto, cuerdas, región o edición de acordes) explica su efecto musical y compara las notas que suenan antes y después, nombradas por grado respecto de la tónica (p. ej. «E♭ (♭5)»).
+- **Ahora tú**: consigna de la etapa, demostración y modo práctica.
+- **Para descubrir**: una pregunta antes de la explicación; en Descubrir la explicación se revela a pedido para incentivar escuchar primero. Preguntas propias en cada paso de introducción.
+- **Prueba esto**: hasta tres exploraciones aplicables con un clic y con su motivo (versiones del ejemplo, terceras/sextas/apoyo armónico/notas objetivo, aplicar sobre una progresión de referencia, otro recurso, otra realización, transportar, salto de cuerda, llevar al Playground). Las ya probadas se reemplazan.
+- **Ya exploraste**: registro de lo probado en el estudio actual. No es evaluación ni puntuación.
+- Las guías de los pasos se escriben por grados y se nombran en la tonalidad que suena.
+
+Corrección musical encontrada por el tutor: `applyVariant` construía terceras, sextas e intervalos combinados con la escala mayor sobre la tónica del ejemplo; en ejemplos menores (Am) producía C♯ y F♯. Ahora usa la menor natural (relativa) y, para notas fuera de la escala como la sensible, elige el intervalo que pertenece al acorde que suena. Prueba de regresión en `src/tutor.test.ts`.
+
+Verificación efectivamente ejecutada: 66 pruebas unitarias, `tsc`, `vite build` y navegador (escritorio y móvil; secuencias de sugerencias sobre Pentatónicas y fraseo y sobre el paso 1 de intervalos con transposición). No verificado: lector de pantalla y revisión musical humana de los textos del tutor.

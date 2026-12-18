@@ -1079,3 +1079,102 @@ label.stack {
   border-top: 0;
   padding: 0;
 }
+
+/* ---------- Tutor ---------- */
+.tutor section {
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+}
+.tutor section.first {
+  border-top: 0;
+  margin-top: 6px;
+}
+.tutor-live:empty {
+  display: none;
+}
+:root .tutor .tutor-change {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line));
+  border-left-width: 4px;
+  border-radius: var(--radius-control);
+  background: var(--active-surface);
+}
+.tutor-change-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+:root .tutor .tutor-change h3 {
+  margin: 0;
+  color: var(--accent);
+}
+:root .tutor .tutor-change p {
+  margin: 6px 0 0;
+}
+:root .app-shell .tutor .icon {
+  min-height: 32px;
+  width: 32px;
+  padding: 0;
+  font-size: 18px;
+  color: var(--aux);
+}
+.tutor-question {
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--target) 12%, var(--desk));
+  border: 1px solid color-mix(in srgb, var(--target) 45%, var(--line));
+  font-weight: 600;
+}
+.tutor-question::before {
+  content: "? ";
+  color: var(--target);
+  font-weight: 800;
+}
+.tutor-suggestions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+:root .app-shell .tutor-suggestions button {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--desk);
+  text-align: left;
+}
+:root .app-shell .tutor-suggestions button:hover {
+  border-color: var(--accent);
+  background: var(--active-surface);
+}
+.tutor-suggestions strong {
+  font-size: 15px;
+  color: var(--accent);
+}
+.tutor-suggestions span {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--aux);
+}
+.tutor-tried {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tutor-tried li {
+  padding: 2px 10px;
+  border: 1px solid color-mix(in srgb, var(--success) 55%, var(--line));
+  border-radius: 999px;
+  font-size: 13px;
+}
+.tutor-tried span {
+  color: var(--success);
+}

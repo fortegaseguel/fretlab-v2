@@ -1,0 +1,371 @@
+// Contextual tutor for guided lessons. Pure functions: they read the lesson state and return
+// what the learner is looking at, what their last change did musically, and what to try next.
+// Suggestions are operations the lesson can actually apply; nothing here evaluates performance.
+import type { Example } from "./guided-material";
+import { chordName } from "./harmonic-map";
+import { noteName } from "./music";
+import { spell } from "./theory";
+
+export type TutorAction =
+  | { type: "variation"; mode: string }
+  | { type: "transpose"; delta: number }
+  | { type: "plan"; plan: string; resource: string }
+  | { type: "resource"; resource: string }
+  | { type: "seed" }
+  | { type: "phase"; phase: number }
+  | { type: "skip"; value: boolean }
+  | { type: "example"; index: number }
+  | { type: "version"; key: string }
+  | { type: "listen" }
+  | { type: "demo" }
+  | { type: "playground" };
+
+export type Suggestion = { id: string; label: string; why: string; action: TutorAction };
+
+/** Lesson state the tutor watches. Keep it flat so it can be diffed. */
+export type TutorSnapshot = {
+  phase: number;
+  mode: string;
+  delta: number;
+  plan: string;
+  resource: string;
+  seed: number;
+  example: number;
+  version: string;
+  skip: boolean;
+  strings: number;
+  region: string;
+  edits: number;
+};
+
+export const variantInsights: Record<string, { name: string; text: string }> = {
+  original: { name: "Original", text: "El ejemplo tal como fue escrito, sin voces añadidas." },
+  thirds: {
+    name: "Terceras inferiores",
+    text: "Cada nota de la melodía suma una tercera diatónica por debajo. Es la segunda voz más cercana: compacta y dulce, porque las dos notas suelen pertenecer al mismo acorde.",
+  },
+  sixths: {
+    name: "Sextas inferiores",
+    text: "La voz inferior queda una sexta por debajo: es la tercera invertida. Hay más aire entre las voces y en guitarra suele aparecer una cuerda saltada.",
+  },
+  mixed: {
+    name: "Intervalos combinados",
+    text: "La voz inferior alterna terceras, cuartas y sextas diatónicas según una semilla. Escucha cuáles suenan estables y cuáles piden moverse.",
+  },
+  chord: {
+    name: "Melodía con apoyo armónico",
+    text: "En los ataques fuertes se añaden notas del acorde por debajo de la melodía: el primer paso hacia el chord melody. La melodía sigue arriba.",
+  },
+  targets: {
+    name: "Notas objetivo",
+    text: "En los ataques fuertes la melodía se ajusta a la nota del acorde más próxima. Así se oyen los puntos de apoyo de la frase.",
+  },
+};
+
+const resourceFor: Record<string, string> = {
+  thirds: "thirds",
+  triads: "triads",
+  sevenths: "sevenths",
+  pent: "pent",
+  voice: "guides",
+};
+
+/** Plain description of the material on screen, derived from the example itself. */
+export function describeMaterial(
+  example: Example,
+  delta: number,
+  realized?: { bars?: number; frets?: [number, number] },
+): string[] {
+  const frets = realized?.frets;
+  const key = noteName((example.root + delta) % 12);
+  const beatsPerBar = example.meter || 4;
+  const bars = realized?.bars ?? Math.max(1, Math.ceil(example.beats / beatsPerBar));
+  const symbols: string[] = [];
+  for (const h of example.chords) {
+    const name = chordName({ ...h, root: (h.root + delta) % 12 });
+    if (symbols[symbols.length - 1] !== name) symbols.push(name);
+  }
+  const voices = Math.max(1, ...example.attacks.map((a) => a.notes.length));
+  const shortest = Math.min(...example.attacks.map((a) => a.duration));
+  const rests = example.attacks.some((a, i) => {
+    const following = example.attacks[i + 1];
+    return following && following.beat - (a.beat + a.duration) > 0.01;
+  });
+  const texture =
+    voices === 1
+      ? "una sola voz"
+      : voices === 2
+        ? "dos voces a la vez"
+        : "hasta " + voices + " notas simultáneas";
+  const rhythm = shortest < 0.5 ? "semicorcheas" : shortest < 1 ? "corcheas" : "negras o valores largos";
+  const lines = [bars + (bars === 1 ? " compás" : " compases") + " en " + key + ", con " + texture + "."];
+  if (symbols.length) lines.push("Acordes: " + symbols.join(" – ") + ".");
+  lines.push(
+    "Ritmo con " +
+      rhythm +
+      (rests ? " y silencios que dejan respirar la frase." : ", sin silencios intermedios."),
+  );
+  if (frets)
+    lines.push(
+      frets[0] === frets[1]
+        ? "Todo se toca en el traste " + frets[0] + "."
+        : "La digitación usa los trastes " +
+            frets[0] +
+            " a " +
+            frets[1] +
+            (frets[0] === 0 ? " (incluye cuerdas al aire)" : "") +
+            (frets[1] - frets[0] <= 4
+              ? ": cabe en una sola posición de la mano."
+              : ": la mano tiene que desplazarse; observa dónde cambia de posición."),
+    );
+  return lines;
+}
+
+/** What the last change did, in musical terms. Returns null when nothing meaningful changed. */
+export function explainChange(
+  before: TutorSnapshot,
+  after: TutorSnapshot,
+  ctx: {
+    root: number;
+    planLabel?: string;
+    resourceLabel?: string;
+    exampleTitle?: string;
+    versionTitle?: string;
+    separated?: boolean;
+  },
+): string | null {
+  const parts: string[] = [];
+  if (before.phase !== after.phase) {
+    parts.push(
+      after.phase === 0
+        ? "Volviste a Descubrir: escucha el ejemplo completo sin analizarlo todavía."
+        : after.phase === 1
+          ? ctx.separated
+            ? "Ahora las voces suenan por separado, de grave a agudo, para que reconozcas qué hace cada una."
+            : "Ahora suena otra versión del mismo material: compara qué se conserva y qué cambia."
+          : after.phase === 2
+            ? "Etapa de experimentación: el ejemplo ya trae una variante; cámbiala y compara."
+            : "Etapa de aplicación: el recurso pasa a una melodía o progresión nueva.",
+    );
+  }
+  if (before.mode !== after.mode && variantInsights[after.mode])
+    parts.push(variantInsights[after.mode].name + ". " + variantInsights[after.mode].text);
+  if (before.delta !== after.delta)
+    parts.push(
+      "Transportaste a " +
+        noteName((ctx.root + after.delta) % 12) +
+        ". Las distancias y funciones no cambian; cambian las alturas y la posición en el mástil. Fíjate si la mano tuvo que desplazarse.",
+    );
+  if (before.plan !== after.plan)
+    parts.push(
+      after.plan === "original"
+        ? "Volviste al ejemplo original de la unidad."
+        : "Ahora el recurso se aplica sobre " +
+            (ctx.planLabel ?? "otra progresión") +
+            ". Sigue qué nota cae en cada cambio de acorde.",
+    );
+  else if (before.resource !== after.resource && after.plan !== "original")
+    parts.push(
+      "Mismo recorrido armónico, otro recurso: " +
+        (ctx.resourceLabel ?? after.resource) +
+        ". Compara qué notas elige en cada acorde.",
+    );
+  if (before.seed !== after.seed && before.plan === after.plan && before.mode === after.mode)
+    parts.push(
+      "Nueva realización con las mismas restricciones. Compárala con la anterior: ¿llega mejor a los acordes?",
+    );
+  if (before.example !== after.example)
+    parts.push(
+      "Cambiaste de ejemplo" +
+        (ctx.exampleTitle ? ": " + ctx.exampleTitle : "") +
+        ". Busca qué recurso comparte con el anterior.",
+    );
+  if (before.version !== after.version && before.example === after.example)
+    parts.push(
+      "Cambiaste a la versión «" +
+        (ctx.versionTitle ?? after.version) +
+        "». Compara con la anterior: qué notas son nuevas y sobre qué acorde aparecen.",
+    );
+  if (before.skip !== after.skip)
+    parts.push(
+      after.skip
+        ? "Las dobles notas ahora saltan una cuerda: más espacio entre voces y otra forma de mano."
+        : "Sin salto obligatorio: se busca la posición más compacta.",
+    );
+  if (before.strings !== after.strings)
+    parts.push("Cambiaste las cuerdas disponibles; la digitación se recalculó con las que quedan.");
+  if (before.region !== after.region)
+    parts.push("Cambiaste la región: el ejemplo se redigitó dentro de los nuevos trastes.");
+  if (before.edits !== after.edits)
+    parts.push(
+      "Modificaste la progresión. La original se conserva; escucha qué notas de la melodía pasan a ser tensión o resolución.",
+    );
+  return parts.length ? parts.join(" ") : null;
+}
+
+/** Up to three explorations that make sense now and have not been tried yet. */
+export function suggestFor(ctx: {
+  chapter: string;
+  phase: number;
+  introStep?: number;
+  mode: string;
+  plan: string;
+  resource: string;
+  delta: number;
+  root: number;
+  skip: boolean;
+  examples: number;
+  example: number;
+  variantsAvailable: boolean;
+  separable: boolean;
+  versions?: { key: string; title: string }[];
+  version?: string;
+  firstCadence: { id: string; label: string };
+  tried: string[];
+}): Suggestion[] {
+  const out: Suggestion[] = [];
+  const transposeBy = ctx.delta === 0 ? 5 : 0;
+  const transpose: Suggestion = {
+    id: "transpose:" + transposeBy,
+    label: transposeBy
+      ? "Repite desde " + noteName((ctx.root + transposeBy) % 12)
+      : "Vuelve a la tonalidad original",
+    why: "Si la idea es la misma en otra tonalidad, entiendes la relación y no solo una posición.",
+    action: { type: "transpose", delta: transposeBy },
+  };
+  const playground: Suggestion = {
+    id: "playground",
+    label: "Llévalo al Playground",
+    why: "Allí puedes cambiar región, acordes y recursos sin límites y volver a esta lección.",
+    action: { type: "playground" },
+  };
+  if (ctx.introStep !== undefined) {
+    if (ctx.introStep === 0)
+      out.push({
+        id: "listen",
+        label: "Escúchalo en el instrumento",
+        why: "Ver la distancia en el mástil y oírla fija la relación entre sonido y forma.",
+        action: { type: "listen" },
+      });
+    out.push(transpose);
+    if (ctx.chapter === "thirds" && ctx.introStep === 2 && !ctx.skip)
+      out.push({
+        id: "skip:true",
+        label: "Exige salto de cuerda",
+        why: "Las sextas suelen tocarse saltando una cuerda: compara la forma de la mano.",
+        action: { type: "skip", value: true },
+      });
+    out.push(playground);
+  } else {
+    if (
+      ctx.versions &&
+      ctx.versions.length > 1 &&
+      ctx.plan === "original" &&
+      ctx.tried.filter((t) => t.startsWith("version:")).length < 2
+    ) {
+      const i = Math.max(
+        0,
+        ctx.versions.findIndex((v) => v.key === ctx.version),
+      );
+      const following = ctx.versions[(i + 1) % ctx.versions.length];
+      out.push({
+        id: "version:" + following.key,
+        label: "Escucha la versión «" + following.title + "»",
+        why: "La misma idea con otro material: identifica qué notas cambian y cómo cambia el color sobre el acorde.",
+        action: { type: "version", key: following.key },
+      });
+    }
+    if (ctx.phase === 0 && ctx.separable)
+      out.push({
+        id: "phase:1",
+        label: "Escucha las voces por separado",
+        why: "Separar lo que suena junto es el primer paso para entender cómo está construido.",
+        action: { type: "phase", phase: 1 },
+      });
+    if (ctx.plan === "original" && ctx.variantsAvailable) {
+      for (const mode of ["thirds", "sixths", "chord", "targets"])
+        if (mode !== ctx.mode)
+          out.push({
+            id: "variation:" + mode,
+            label: "Prueba " + variantInsights[mode].name.toLowerCase(),
+            why: variantInsights[mode].text,
+            action: { type: "variation", mode },
+          });
+    }
+    if (ctx.examples > 1)
+      out.push({
+        id: "example:" + ((ctx.example + 1) % ctx.examples),
+        label: "Escucha el ejemplo siguiente",
+        why: "Otro ejemplo del mismo recurso muestra qué es esencial y qué es decorado.",
+        action: { type: "example", index: (ctx.example + 1) % ctx.examples },
+      });
+    if (ctx.plan === "original" && ctx.chapter !== "cadences" && ctx.chapter !== "repertoire")
+      out.push({
+        id: "plan:" + ctx.firstCadence.id,
+        label: "Aplícalo sobre " + ctx.firstCadence.label,
+        why: "Un recurso se entiende de verdad cuando sigue cambios de acorde.",
+        action: { type: "plan", plan: ctx.firstCadence.id, resource: resourceFor[ctx.chapter] ?? "motif" },
+      });
+    if (ctx.plan !== "original" && ctx.resource !== "designed")
+      out.push({
+        id: "seed",
+        label: "Genera otra realización",
+        why: "Misma progresión y restricciones, otra solución: compara cuál llega mejor a los acordes.",
+        action: { type: "seed" },
+      });
+    if (ctx.plan !== "original" && ctx.resource !== "guides")
+      out.push({
+        id: "resource:guides",
+        label: "Cámbialo a notas guía",
+        why: "Terceras y séptimas resumen la progresión: escucha cómo se mueven por semitono o tono.",
+        action: { type: "resource", resource: "guides" },
+      });
+    out.push(transpose, playground);
+  }
+  return out.filter((s) => !ctx.tried.includes(s.id)).slice(0, 3);
+}
+
+/** Short names for the exploration log. */
+export function triedLabel(id: string, root: number): string | null {
+  const [kind, value] = id.split(":");
+  if (kind === "variation") return variantInsights[value]?.name ?? null;
+  if (kind === "transpose") return "Transportar a " + noteName((root + Number(value)) % 12);
+  if (kind === "plan") return "Otra progresión";
+  if (kind === "resource") return "Otro recurso";
+  if (kind === "seed") return "Otra realización";
+  if (kind === "example") return "Otro ejemplo";
+  if (kind === "version") return "Otra versión";
+  if (kind === "skip") return "Salto de cuerda";
+  if (kind === "strings") return "Cuerdas";
+  if (kind === "region") return "Región";
+  if (kind === "edits") return "Editar progresión";
+  if (kind === "listen") return "Escuchar en el instrumento";
+  if (kind === "demo") return "Demostración";
+  if (kind === "phase") return null;
+  return null;
+}
+
+const degreeBySemitones = ["1", "♭2", "2", "♭3", "3", "4", "♭5", "5", "♭6", "6", "♭7", "7"];
+/** Note name spelled from its degree over the tonic, e.g. E♭ (♭5) in A. */
+export function degreeName(pitch: number, tonic: number) {
+  const semis = (((pitch - tonic) % 12) + 12) % 12;
+  const degree = degreeBySemitones[semis];
+  return spell(tonic, semis, degree) + " (" + degree + ")";
+}
+
+/** Which pitch classes appeared or disappeared after a change (ignored when transposing). */
+export function pitchDiff(before: number[], after: number[], tonic = 0): string | null {
+  const b = new Set(before.map((p) => ((p % 12) + 12) % 12)),
+    a = new Set(after.map((p) => ((p % 12) + 12) % 12));
+  const order = (x: number, y: number) => ((x - tonic + 12) % 12) - ((y - tonic + 12) % 12);
+  const added = [...a].filter((p) => !b.has(p)).sort(order);
+  const removed = [...b].filter((p) => !a.has(p)).sort(order);
+  if (!added.length && !removed.length) return null;
+  const names = (ps: number[]) => ps.map((p) => degreeName(p, tonic)).join(", ");
+  return [
+    added.length ? "Notas nuevas: " + names(added) + "." : "",
+    removed.length ? "Ya no suenan: " + names(removed) + "." : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}

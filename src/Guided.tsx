@@ -20,14 +20,24 @@ import {
   splitLevelTitle,
   chapterNumber,
 } from "./course";
-import { stepGuides, phaseGuides } from "./lesson-steps";
+import { stepGuides, phaseGuides, stepQuestions, localizeStep } from "./lesson-steps";
 import { CourseHome, type ResumePoint } from "./components/CourseHome";
+import { Tutor } from "./components/Tutor";
+import {
+  describeMaterial,
+  explainChange,
+  suggestFor,
+  triedLabel,
+  pitchDiff,
+  type Suggestion,
+  type TutorSnapshot,
+} from "./tutor";
 import { cadenceStudies } from "./cadence-studies";
 import { ScaleFoundations } from "./components/ScaleFoundations";
 import { usePreference, fretValid } from "./preferences";
 import { plans, resources, resourceLabels, progressionExample, type Resource } from "./progression-study";
 import { advancedCatalog } from "./advanced-catalog";
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import { Workbench } from "./components/Workbench";
 import { Instrument } from "./components/Instrument";
 import { RegionSettings } from "./components/RegionSettings";
@@ -526,7 +536,13 @@ export function Guided({
     (chapter === "repertoire"
       ? "Una melodía conocida permite oír cómo cambia su identidad cuando cambia la armonización."
       : ex.explanation);
-  const stepGuide = onIntroStep ? stepGuides[chapter]?.[intro] : undefined;
+  const stepTonic = (source.root + delta) % 12;
+  const rawStepGuide = onIntroStep ? stepGuides[chapter]?.[intro] : undefined;
+  const stepGuide = rawStepGuide
+    ? (Object.fromEntries(
+        Object.entries(rawStepGuide).map(([k, v]) => [k, localizeStep(v, stepTonic)]),
+      ) as typeof rawStepGuide)
+    : undefined;
   const { level: courseLevel } = levelOf(chapter);
   const levelName = courseLevel ? splitLevelTitle(courseLevel.title) : null;
   const progress = chapterProgress(chapter, done);
@@ -539,6 +555,111 @@ export function Guided({
   useEffect(() => {
     if (view === "lesson") setResume({ chapter, title: chapterLabels[chapter] + " · " + title, intro, unit });
   }, [view, chapter, title, intro, unit, setResume]);
+  // ---- Tutor: watch the lesson state, explain each change and log explorations ----
+  const [listenOpen, setListenOpen] = useState(false);
+  const [change, setChange] = useState<string | null>(null);
+  const [tried, setTried] = useState<string[]>([]);
+  const routeSignature = chapter + ":" + intro + ":" + unit;
+  const snapshot: TutorSnapshot = {
+    phase,
+    mode,
+    delta,
+    plan,
+    resource,
+    seed,
+    example: exampleIndex,
+    version: key,
+    skip,
+    strings: strings.length,
+    region: min + "-" + max,
+    edits: progEdits.length,
+  };
+  const snapshotKey = JSON.stringify(snapshot);
+  const soundingPitches = useMemo(
+    () =>
+      (result.material?.score.events ?? [])
+        .filter((e) => e.track === "lead" && e.pitch !== undefined && !e.countIn)
+        .map((e) => e.pitch!),
+    [result.material],
+  );
+  const previousSnapshot = useRef<{ route: string; snap: TutorSnapshot; pitches: number[] } | null>(null);
+  useEffect(() => {
+    const before = previousSnapshot.current;
+    previousSnapshot.current = { route: routeSignature, snap: snapshot, pitches: soundingPitches };
+    if (!before || before.route !== routeSignature) {
+      setChange(null);
+      setTried([]);
+      setListenOpen(false);
+      return;
+    }
+    const b = before.snap;
+    const notes =
+      b.delta === delta && !introActive
+        ? pitchDiff(before.pitches, soundingPitches, (source.root + delta) % 12)
+        : null;
+    const explained = explainChange(b, snapshot, {
+      root: source.root,
+      planLabel: plans[plan]?.label,
+      resourceLabel: resourceLabels[resource as Resource],
+      exampleTitle: advancedUnit?.examples[exampleIndex]?.title ?? level.examples[exampleIndex]?.title,
+      versionTitle: ex.variants[key]?.title,
+      separated: !!guides,
+    });
+    setChange(explained ? explained + (notes ? " " + notes : "") : null);
+    const ids: string[] = [];
+    if (b.mode !== mode) ids.push("variation:" + mode);
+    if (b.delta !== delta) ids.push("transpose:" + delta);
+    if (b.plan !== plan && plan !== "original") ids.push("plan:" + plan);
+    if (b.resource !== resource && plan !== "original") ids.push("resource:" + resource);
+    if (b.seed !== seed) ids.push("seed");
+    if (b.example !== exampleIndex) ids.push("example:" + exampleIndex);
+    if (b.version !== key) ids.push("version:" + key);
+    if (b.skip !== skip) ids.push("skip:" + skip);
+    if (b.strings !== strings.length) ids.push("strings");
+    if (b.region !== snapshot.region) ids.push("region");
+    if (b.edits !== progEdits.length) ids.push("edits");
+    if (ids.length) setTried((old) => [...new Set([...old, ...ids])]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [snapshotKey, routeSignature]);
+  function remember(id: string) {
+    setTried((old) => (old.includes(id) ? old : [...old, id]));
+  }
+  function applySuggestion(s: Suggestion) {
+    const a = s.action;
+    if (a.type === "variation") {
+      setVariation(a.mode);
+      setAuto(false);
+    } else if (a.type === "transpose") setDelta(a.delta);
+    else if (a.type === "plan") {
+      setPlan(a.plan);
+      setResource(a.resource as Resource);
+      setSeed(0);
+    } else if (a.type === "resource") setResource(a.resource as Resource);
+    else if (a.type === "seed") setSeed((n) => n + 1);
+    else if (a.type === "phase") selectPhase(a.phase);
+    else if (a.type === "skip") setSkip(a.value);
+    else if (a.type === "example") {
+      setExampleIndex(a.index);
+      setVariantKey("A");
+      setReplay((n) => n + 1);
+    } else if (a.type === "version") {
+      setVariantKey(a.key);
+      setPlan("original");
+      setReplay((n) => n + 1);
+    } else if (a.type === "listen") {
+      setListenOpen(true);
+      remember("listen");
+    } else if (a.type === "demo") {
+      setAuto(true);
+      setPlayed(true);
+      setReplay((n) => n + 1);
+      remember("demo");
+    } else if (a.type === "playground") {
+      remember("playground");
+      if (result.material) onLab({ ...result.material, lesson: lessonContext() });
+      else onLab();
+    }
+  }
   function openChapter(c: string) {
     if (c !== chapter || view !== "lesson") move(c);
     setView("lesson");
@@ -662,6 +783,258 @@ export function Guided({
       )}
     </details>
   );
+  const keyName = noteName((source.root + delta) % 12);
+  const foundationLabel: Record<string, string> = {
+    scale: "sus grados",
+    intervals: "su armonización por intervalos",
+    triads: "su armonización en tríadas",
+    sevenths: "su armonización en tétradas",
+    arpeggios: "los arpegios de cada grado",
+  };
+  const workshopSeeing = (kind: string) => [
+    "El taller muestra la escala de " + keyName + " y " + (foundationLabel[kind] ?? "sus grados") + ".",
+    "Elige un grado para escucharlo y verlo aislado; el botón principal reproduce el recorrido completo.",
+  ];
+  const realizedSummary = (() => {
+    const score = result.material?.score;
+    if (!score) return undefined;
+    const frets = score.events
+      .filter((e) => e.track === "lead" && e.fret !== undefined && !e.countIn)
+      .map((e) => e.fret!);
+    return {
+      bars: Math.ceil(score.durationTicks / (480 * score.beatsPerBar)),
+      frets: frets.length ? ([Math.min(...frets), Math.max(...frets)] as [number, number]) : undefined,
+    };
+  })();
+  let tutorSeeing: string[];
+  if (introActive && intro === 0)
+    tutorSeeing =
+      chapter === "thirds"
+        ? [
+            "Tres tarjetas, una por intervalo, todas desde " + keyName + ".",
+            "La barra cuenta los 12 semitonos de la octava: la parte iluminada es el intervalo; el resto, su inversión.",
+            "Debajo puedes abrir el instrumento para oírlo y verlo en el mástil.",
+          ]
+        : [
+            "Cuatro columnas con la misma fundamental, " + keyName + ", y distinta cualidad.",
+            "Las notas se apilan de grave (abajo) a aguda (arriba); el número es el grado respecto de la fundamental.",
+            "Compara columna a columna: ¿qué grado cambió?",
+          ];
+  else if (introActive) tutorSeeing = workshopSeeing(foundationKind);
+  else if (foundationOpen) tutorSeeing = workshopSeeing(structured ? chapter : "scale");
+  else {
+    let shown = practiceSource;
+    try {
+      if (effectivePlan === "original")
+        shown = editChords(mode === "original" ? source : applyVariant(source, mode, seed), progEdits);
+    } catch {
+      shown = practiceSource;
+    }
+    tutorSeeing = [
+      ...describeMaterial(shown, delta, realizedSummary),
+      "En el mástil y en la franja de compases, el color y la etiqueta indican la función de cada nota: fundamental, nota guía, tensión, nota de paso u objetivo.",
+    ];
+  }
+  const tutorDoNow =
+    introActive && stepGuide ? (
+      <>
+        <p>{stepGuide.listen}</p>
+        <p>{stepGuide.practice}</p>
+        <p className="muted">Después: {stepGuide.next}</p>
+      </>
+    ) : (
+      <>
+        {advancedUnit && (
+          <p>
+            {phase === 0
+              ? advancedUnit.discover
+              : phase === 3
+                ? advancedUnit.application
+                : advancedUnit.practice}
+          </p>
+        )}
+        {guide && (
+          <ol>
+            {guide.tasks.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ol>
+        )}
+        {stepGuide && <p>{stepGuide.practice}</p>}
+        {!advanced && !guide && ex.caution && chapter !== "repertoire" && <p>{ex.caution}</p>}
+        {!foundationOpen && (
+          <>
+            <div className="controls demo-controls">
+              <button
+                className="primary"
+                onClick={() => {
+                  setAuto(true);
+                  setPlayed(true);
+                  setReplay((n) => n + 1);
+                  remember("demo");
+                }}
+              >
+                <span aria-hidden="true">▶</span> Demostrar
+              </button>
+              <button
+                onClick={() => {
+                  setAuto(false);
+                  setPlayed(false);
+                }}
+              >
+                Modo práctica
+              </button>
+            </div>
+            <p className="muted">
+              {played
+                ? "Repite la demostración y luego tócalo tú a menor tempo."
+                : "Mira la demostración siguiendo el cursor; luego toca a tu ritmo."}{" "}
+              Selecciona un compás para repetirlo en bucle.
+            </p>
+            <label className="check">
+              <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} /> Reproducir
+              al cambiar de ejemplo
+            </label>
+          </>
+        )}
+      </>
+    );
+  const tutorQuestion = introActive
+    ? stepQuestions[chapter]?.[intro] && localizeStep(stepQuestions[chapter][intro], stepTonic)
+    : (guide?.check ?? "¿Dónde llega la frase, qué acorde la sostiene y cuánto se mueve la mano?");
+  const tutorExplanation =
+    introActive || foundationOpen ? undefined : (
+      <>
+        <p>{theory}</p>
+        {practiceSource.intention && <p>{practiceSource.intention}</p>}
+        {(chapter === "cadences" || (resource === "designed" && effectivePlan !== "original")) &&
+          (source.root + delta) % 12 !== 0 && (
+            <p className="hint">
+              Las notas nombradas en la explicación corresponden al modelo en Do; el diagrama y la
+              interpretación muestran la tonalidad transportada.
+            </p>
+          )}
+      </>
+    );
+  const exampleCount = advancedUnit
+    ? advancedUnit.examples.length
+    : !guides && chapter !== "repertoire"
+      ? level.examples.length
+      : 1;
+  const tutorSuggestions = foundationOpen
+    ? []
+    : suggestFor({
+        chapter,
+        phase,
+        introStep: introActive ? intro : undefined,
+        mode,
+        plan,
+        resource,
+        delta,
+        root: source.root,
+        skip,
+        examples: hasPhases && phase !== 3 ? exampleCount : 1,
+        example: exampleIndex,
+        variantsAvailable: effectivePlan === "original" && hasPhases,
+        separable: !!guides && hasPhases,
+        versions:
+          !advanced && !guides && chapter !== "repertoire" && hasPhases && phase !== 3
+            ? keys.map((k) => ({ key: k, title: ex.variants[k].title }))
+            : undefined,
+        version: key,
+        firstCadence: { id: cadenceStudies[0].id, label: cadenceStudies[0].label },
+        tried,
+      });
+  const tutorExamples =
+    !introActive &&
+    !foundationOpen &&
+    ((advancedUnit && (phase !== 3 || chapter === "cadences")) ||
+      (!advanced && !guides && chapter !== "repertoire" && phase !== 3) ||
+      (phase === 3 && chapter !== "cadences")) ? (
+      <section>
+        <h3>Otros ejemplos</h3>
+        {advancedUnit && (phase !== 3 || chapter === "cadences") && (
+          <div className="example-list" role="group" aria-label="Ejemplos">
+            {advancedUnit.examples.map((e, i) => (
+              <button
+                key={e.title}
+                className={exampleIndex === i ? "selected" : ""}
+                aria-pressed={exampleIndex === i}
+                onClick={() => {
+                  setExampleIndex(i);
+                  setPhase(0);
+                  setPlan("original");
+                  setAuto(true);
+                  setReplay((n) => n + 1);
+                }}
+              >
+                {e.title}
+              </button>
+            ))}
+          </div>
+        )}
+        {!advanced && !guides && chapter !== "repertoire" && phase !== 3 && (
+          <div className="stack">
+            <label>
+              Ejemplo
+              <select
+                value={exampleIndex}
+                onChange={(e) => {
+                  setExampleIndex(+e.target.value);
+                  setVariantKey("A");
+                  setPlan("original");
+                  setAuto(true);
+                  setReplay((n) => n + 1);
+                }}
+              >
+                {level.examples.map((x, i) => (
+                  <option key={x.id} value={i}>
+                    {x.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Versión
+              <select
+                value={key}
+                onChange={(e) => {
+                  setVariantKey(e.target.value);
+                  setPlan("original");
+                  setAuto(true);
+                  setReplay((n) => n + 1);
+                }}
+              >
+                {keys.map((k) => (
+                  <option key={k} value={k}>
+                    {ex.variants[k].title}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        )}
+        {phase === 3 && chapter !== "cadences" && (
+          <label className="stack">
+            Canción
+            <select
+              value={tune}
+              onChange={(e) => {
+                setTune(+e.target.value);
+                setAuto(true);
+                setReplay((n) => n + 1);
+              }}
+            >
+              {tunes.map((t, i) => (
+                <option key={i} value={i}>
+                  {t.title}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+      </section>
+    ) : null;
   return (
     <div className="lesson-view">
       <nav className="breadcrumb" aria-label="Ruta">
@@ -693,7 +1066,10 @@ export function Guided({
       <Workbench
         className="lesson-workbench"
         leftLabel="recorrido"
-        rightLabel="objetivo"
+        rightLabel="tutor"
+        storageKey="fretlab.lesson.columns"
+        defaultSizes={[250, 340]}
+        maxRatio={0.27}
         left={
           <>
             <nav className="route" aria-label="Recorrido del capítulo">
@@ -769,7 +1145,15 @@ export function Guided({
                       kind={chapter as "thirds" | "triads" | "sevenths"}
                       root={(source.root + delta) % 12}
                     />
-                    <details className="region-settings listen-toggle">
+                    <details
+                      className="region-settings listen-toggle"
+                      open={listenOpen}
+                      onToggle={(e) => {
+                        const open = (e.currentTarget as HTMLDetailsElement).open;
+                        setListenOpen(open);
+                        if (open) remember("listen");
+                      }}
+                    >
                       <summary>Escuchar y ver en el instrumento</summary>
                       {result.material && <Instrument key={result.material.id} material={result.material} />}
                     </details>
@@ -1012,194 +1396,48 @@ export function Guided({
           </>
         }
         right={
-          introActive && stepGuide ? (
-            <div className="guided-narrator objective-panel">
-              <p className="eyebrow">Cómo estudiar este paso</p>
-              <section className="first">
-                <h3>Escucha</h3>
-                <p>{stepGuide.listen}</p>
-              </section>
-              <section>
-                <h3>Practica</h3>
-                <p>{stepGuide.practice}</p>
-              </section>
-              <section>
-                <h3>Después</h3>
-                <p>{stepGuide.next}</p>
-              </section>
-            </div>
-          ) : (
-            <div className="guided-narrator objective-panel">
-              <p className="eyebrow">Tu objetivo{hasPhases ? " · " + phases[phase] : ""}</p>
-              <h2>
-                {!hasPhases
+          <Tutor
+            eyebrow={
+              "Tutor" + (hasPhases ? " · " + phases[phase] : onIntroStep ? " · Paso " + (intro + 1) : "")
+            }
+            title={
+              introActive
+                ? (stepGuide?.objective ?? title)
+                : !hasPhases
                   ? (stepGuide?.objective ?? "Escucha y observa")
                   : phase === 3 && chapter === "cadences"
                     ? "Aplica el recurso en el laboratorio"
-                    : phaseGuides[phase].title}
-              </h2>
-              <section>
-                <h3>Escucha</h3>
-                <p>{theory}</p>
-                {stepGuide && <p>{stepGuide.listen}</p>}
-                {(chapter === "cadences" || (resource === "designed" && effectivePlan !== "original")) &&
-                  (source.root + delta) % 12 !== 0 && (
-                    <p className="hint">
-                      Las notas nombradas en la explicación corresponden al modelo en Do; el diagrama y la
-                      interpretación muestran la tonalidad transportada.
-                    </p>
-                  )}
-              </section>
-              <section>
-                <h3>Practica</h3>
-                {advancedUnit && (
-                  <p>
-                    {phase === 0
-                      ? advancedUnit.discover
-                      : phase === 3
-                        ? advancedUnit.application
-                        : advancedUnit.practice}
-                  </p>
-                )}
-                {guide && (
-                  <ol>
-                    {guide.tasks.map((t) => (
-                      <li key={t}>{t}</li>
-                    ))}
-                  </ol>
-                )}
-                {stepGuide && <p>{stepGuide.practice}</p>}
-                {!advanced && !guide && ex.caution && chapter !== "repertoire" && <p>{ex.caution}</p>}
-                <p className="muted">
-                  {played
-                    ? "Repite la demostración y luego toca a menor tempo."
-                    : "Activa la demostración para observar el ejemplo en el instrumento."}{" "}
-                  Selecciona un compás y repítelo antes de avanzar.
-                </p>
-                <div className="controls demo-controls">
-                  <button
-                    className="primary"
-                    onClick={() => {
-                      setAuto(true);
-                      setPlayed(true);
-                      setReplay((n) => n + 1);
-                    }}
-                  >
-                    <span aria-hidden="true">▶</span> Demostrar
-                  </button>
-                  <button
-                    onClick={() => {
-                      setAuto(false);
-                      setPlayed(false);
-                    }}
-                  >
-                    Modo práctica
-                  </button>
-                </div>
-                <label className="check">
-                  <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />{" "}
-                  Reproducir al cambiar de ejemplo
-                </label>
-              </section>
-              {(advancedUnit && (phase !== 3 || chapter === "cadences")) ||
-              (!advanced && !guides && chapter !== "repertoire" && phase !== 3) ||
-              (phase === 3 && chapter !== "cadences") ? (
-                <section>
-                  <h3>Otros ejemplos</h3>
-                  {advancedUnit && (phase !== 3 || chapter === "cadences") && (
-                    <div className="example-list" role="group" aria-label="Ejemplos">
-                      {advancedUnit.examples.map((e, i) => (
-                        <button
-                          key={e.title}
-                          className={exampleIndex === i ? "selected" : ""}
-                          aria-pressed={exampleIndex === i}
-                          onClick={() => {
-                            setExampleIndex(i);
-                            setPhase(0);
-                            setPlan("original");
-                            setAuto(true);
-                            setReplay((n) => n + 1);
-                          }}
-                        >
-                          {e.title}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                  {!advanced && !guides && chapter !== "repertoire" && phase !== 3 && (
-                    <div className="stack">
-                      <label>
-                        Ejemplo
-                        <select
-                          value={exampleIndex}
-                          onChange={(e) => {
-                            setExampleIndex(+e.target.value);
-                            setVariantKey("A");
-                            setPlan("original");
-                            setAuto(true);
-                            setReplay((n) => n + 1);
-                          }}
-                        >
-                          {level.examples.map((x, i) => (
-                            <option key={x.id} value={i}>
-                              {x.title}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <label>
-                        Versión
-                        <select
-                          value={key}
-                          onChange={(e) => {
-                            setVariantKey(e.target.value);
-                            setPlan("original");
-                            setAuto(true);
-                            setReplay((n) => n + 1);
-                          }}
-                        >
-                          {keys.map((k) => (
-                            <option key={k} value={k}>
-                              {ex.variants[k].title}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                    </div>
-                  )}
-                  {phase === 3 && chapter !== "cadences" && (
-                    <label className="stack">
-                      Canción
-                      <select
-                        value={tune}
-                        onChange={(e) => {
-                          setTune(+e.target.value);
-                          setAuto(true);
-                          setReplay((n) => n + 1);
-                        }}
-                      >
-                        {tunes.map((t, i) => (
-                          <option key={i} value={i}>
-                            {t.title}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  )}
-                </section>
-              ) : null}
-              <section>
-                <h3>Comprueba</h3>
-                <p>
-                  {guide?.check ??
-                    "Identifica la nota de llegada, el acorde que la sostiene y el movimiento de la mano."}
-                </p>
-              </section>
+                    : phaseGuides[phase].title
+            }
+            seeing={tutorSeeing}
+            change={change}
+            onDismissChange={() => setChange(null)}
+            doNow={tutorDoNow}
+            question={tutorQuestion}
+            explanation={tutorExplanation}
+            revealFirst={!introActive && hasPhases && phase === 0}
+            suggestions={tutorSuggestions}
+            onSuggest={applySuggestion}
+            tried={[
+              ...new Set(
+                tried
+                  .map((id) =>
+                    id.startsWith("version:")
+                      ? "Versión " + (ex.variants[id.slice(8)]?.title ?? "")
+                      : id.startsWith("example:") && advancedUnit
+                        ? "Ejemplo " + (advancedUnit.examples[+id.slice(8)]?.title ?? "")
+                        : triedLabel(id, source.root),
+                  )
+                  .filter((x): x is string => !!x),
+              ),
+            ]}
+            examples={tutorExamples}
+            footer={
               <p className="pilot-note">
                 El registro indica práctica declarada, no evaluación de tu ejecución.
               </p>
-            </div>
-          )
+            }
+          />
         }
       />
     </div>

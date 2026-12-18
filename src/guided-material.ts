@@ -211,8 +211,16 @@ export function tuneExample(t: Tune): Example {
     beats: beat,
   };
 }
+const minorQualities = new Set<HarmonySpan["quality"]>(["minor", "m7", "mMaj7", "m6"]);
+/** Key collection of an example: major on its root, or natural minor when its tonic chord is minor. */
+export function exampleIsMinor(e: Example) {
+  const tonic = e.chords.find((h) => pc(h.root) === pc(e.root));
+  return !!tonic && minorQualities.has(tonic.quality);
+}
 export function applyVariant(e: Example, mode: string, seed = 0): Example {
-  const scale = [0, 2, 4, 5, 7, 9, 11];
+  // Diatonic voices are computed against the relative major of a minor key, so A minor uses A–G naturally.
+  const majorTonic = exampleIsMinor(e) ? e.root + 3 : e.root;
+  const collection = [0, 2, 4, 5, 7, 9, 11].map((x) => pc(x + majorTonic));
   let random = seed >>> 0;
   const next = () => {
     random = (Math.imul(random, 1664525) + 1013904223) >>> 0;
@@ -224,9 +232,13 @@ export function applyVariant(e: Example, mode: string, seed = 0): Example {
     const pcs = chord ? formulas[chord.quality].map((x) => pc(x + chord.root)) : [];
     const support = (d: number) => {
       try {
-        return harmony(n - e.root, 9 - d) + e.root - 12;
+        return harmony(n - majorTonic, 9 - d) + majorTonic - 12;
       } catch {
-        return n - 3;
+        // Melody note outside the key (e.g. the leading tone of harmonic minor): use the closest
+        // interval of the requested size that belongs to the sounding chord, then to the key.
+        const sizes = d === 3 ? [3, 4] : d === 4 ? [5, 6] : [8, 9];
+        const fits = (set: number[]) => sizes.map((k) => n - k).find((x) => set.includes(pc(x)));
+        return fits(pcs) ?? fits(collection) ?? n - sizes[0];
       }
     };
     let notes = a.notes;

@@ -1,6 +1,9 @@
 // Authored guidance for the introductory route of the three structured chapters.
 // Each step answers four questions: what you will be able to do, what to listen for,
-// what to play, and where it leads. Note names refer to the model in C major.
+// what to play, and where it leads. Note names are written as degree tokens ({1}, {b3}, …)
+// and spelled in the sounding key with localizeStep().
+import { spell } from "./theory";
+
 export type StepGuide = {
   objective: string;
   explain: string;
@@ -13,7 +16,7 @@ const scale: StepGuide = {
   objective: "Reconocer la escala mayor como la fuente de todas las alturas de este capítulo.",
   explain:
     "La escala mayor sigue el patrón tono–tono–semitono–tono–tono–tono–semitono. Cada grado cumple un papel: el 1 reposa, el 3 da el color, el 5 apoya y el 7 pide resolver.",
-  listen: "Escucha cómo la séptima (B en Do) empuja hacia la tónica al final de la escala.",
+  listen: "Escucha cómo la séptima ({7}) empuja hacia la tónica al final de la escala.",
   practice:
     "Toca la escala ascendente y descendente dentro de la región y canta el número de cada grado mientras suena.",
   next: "Sobre cada grado vas a apilar notas de la misma escala para armonizarla.",
@@ -25,9 +28,9 @@ export const stepGuides: Record<string, StepGuide[]> = {
       objective: "Distinguir un intervalo por su número y por su cualidad.",
       explain:
         "Un intervalo es la distancia entre dos alturas. El número cuenta grados incluyendo ambos extremos; los semitonos deciden la cualidad. Una tercera puede ser menor (3 semitonos) o mayor (4).",
-      listen: "Compara C–E♭ y C–E: cambia un solo semitono y el color pasa de oscuro a luminoso.",
+      listen: "Compara {1}–{b3} y {1}–{3}: cambia un solo semitono y el color pasa de oscuro a luminoso.",
       practice:
-        "Sobre una cuerda, toca C y avanza 3 y luego 4 trastes. Canta la nota de llegada antes de tocarla.",
+        "Sobre una cuerda, toca {1} y avanza 3 y luego 4 trastes. Canta la nota de llegada antes de tocarla.",
       next: "La escala te dará las alturas para construir intervalos diatónicos.",
     },
     scale,
@@ -63,7 +66,7 @@ export const stepGuides: Record<string, StepGuide[]> = {
       explain:
         "Una tríada apila dos terceras: fundamental, tercera y quinta. Mayor: 0, 4, 7. Menor: 0, 3, 7. Disminuida: 0, 3, 6. Aumentada: 0, 4, 8.",
       listen: "Mayor y menor solo cambian la tercera; disminuida y aumentada cambian además la quinta.",
-      practice: "Toca C, Cm, C° y C+ en la misma región y nombra en voz alta qué nota cambió.",
+      practice: "Toca {1}, {1}m, {1}° y {1}+ en la misma región y nombra en voz alta qué nota cambió.",
       next: "La escala mayor te dirá qué tríadas pertenecen a una tonalidad.",
     },
     scale,
@@ -107,7 +110,8 @@ export const stepGuides: Record<string, StepGuide[]> = {
       explain:
         "Una tétrada apila tres terceras: fundamental, tercera, quinta y séptima. Compara maj7 (0, 4, 7, 11), m7 (0, 3, 7, 10), dominante 7 (0, 4, 7, 10) y semidisminuida m7♭5 (0, 3, 6, 10).",
       listen: "La séptima mayor suena suspendida y luminosa; la séptima menor del dominante pide resolver.",
-      practice: "Toca Cmaj7, Cm7, C7 y Cm7♭5 en la misma región y escucha qué nota cambia entre cada par.",
+      practice:
+        "Toca {1}maj7, {1}m7, {1}7 y {1}m7♭5 en la misma región y escucha qué nota cambia entre cada par.",
       next: "La escala mayor te dirá qué tétrada corresponde a cada grado.",
     },
     scale,
@@ -153,3 +157,49 @@ export const phaseGuides = [
   { title: "Construye tu variante", objective: "Cambia el ejemplo con una variante y compara el resultado." },
   { title: "Aplica el recurso", objective: "Lleva el recurso a una canción o a una progresión nueva." },
 ];
+
+/** One question per introductory step, asked before the explanation to invite listening first. */
+const scaleQuestion = "¿Qué grado de la escala te parece que pide resolver, y hacia dónde?";
+export const stepQuestions: Record<string, string[]> = {
+  thirds: [
+    "Si {1}–{b3} y {1}–{3} solo difieren en un semitono, ¿por qué uno suena oscuro y el otro luminoso?",
+    scaleQuestion,
+    "¿Por qué algunas terceras de la escala son mayores y otras menores, si todas saltan dos grados?",
+    "Al cambiar de acorde, ¿qué nota de la pareja se mantiene y cuál se mueve?",
+    "¿La segunda voz va por encima o por debajo de la melodía? ¿Qué pasaría si las intercambiaras?",
+  ],
+  triads: [
+    "Mayor y menor comparten fundamental y quinta: ¿qué nota decide el color?",
+    scaleQuestion,
+    "¿Por qué el séptimo grado produce la única tríada disminuida de la escala?",
+    "Si empiezas el arpegio desde la tercera, ¿sigue sonando el mismo acorde?",
+    "¿Cuántas notas comunes hay entre {1} y {6}m? ¿Y entre {1} y {4}?",
+    "¿En qué tiempos conviene que suene el acorde para no tapar la melodía?",
+  ],
+  sevenths: [
+    "{1}7 y {1}maj7 solo difieren en la séptima: ¿cuál de los dos quiere ir hacia otro acorde?",
+    scaleQuestion,
+    "¿Por qué solo el quinto grado produce un acorde dominante?",
+    "Si quitas la quinta del arpegio, ¿cambia el tipo de acorde?",
+    "En {2}m7–{5}7–{1}maj7, ¿hacia dónde se mueve la séptima de cada acorde?",
+    "¿Qué nota del acorde elegirías para terminar una frase sobre {1}maj7?",
+  ],
+};
+
+const tokenSemitones: Record<string, [number, string]> = {
+  "1": [0, "1"],
+  "2": [2, "2"],
+  b3: [3, "3"],
+  "3": [4, "3"],
+  "4": [5, "4"],
+  "5": [7, "5"],
+  "6": [9, "6"],
+  "7": [11, "7"],
+};
+/** Replace degree tokens such as {1} or {b3} with note names in the given major key. */
+export function localizeStep(text: string, tonic: number) {
+  return text.replace(/\{(b3|[1-7])\}/g, (_, t: string) => {
+    const [semis, degree] = tokenSemitones[t];
+    return spell(tonic, semis, degree);
+  });
+}

@@ -6,6 +6,9 @@ export function Workbench({
   className = "",
   leftLabel = "controles",
   rightLabel = "guía",
+  storageKey = "fretlab.columns",
+  defaultSizes = [240, 280],
+  maxRatio = 0.23,
 }: {
   left: ReactNode;
   center: ReactNode;
@@ -13,6 +16,9 @@ export function Workbench({
   className?: string;
   leftLabel?: string;
   rightLabel?: string;
+  storageKey?: string;
+  defaultSizes?: number[];
+  maxRatio?: number;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(1200);
@@ -25,10 +31,10 @@ export function Workbench({
   }, []);
   const [sizes, setSizes] = useState<number[]>(() => {
       try {
-        const x = JSON.parse(localStorage.getItem("fretlab.columns") || "null");
-        return Array.isArray(x) && x.length === 2 ? x : [240, 280];
+        const x = JSON.parse(localStorage.getItem(storageKey) || "null");
+        return Array.isArray(x) && x.length === 2 ? x : defaultSizes;
       } catch {
-        return [240, 280];
+        return defaultSizes;
       }
     }),
     [showLeft, setLeft] = useState(true),
@@ -36,8 +42,8 @@ export function Workbench({
   function resize(i: number, delta: number) {
     setSizes((old) => {
       const next = [...old];
-      next[i] = Math.max(180, Math.min(420, old[i] + delta));
-      localStorage.setItem("fretlab.columns", JSON.stringify(next));
+      next[i] = Math.max(180, Math.min(460, old[i] + delta));
+      localStorage.setItem(storageKey, JSON.stringify(next));
       return next;
     });
   }
@@ -61,7 +67,7 @@ export function Workbench({
       />
     );
   }
-  const sideWidth = (i: number) => Math.min(sizes[i], Math.floor(width * 0.23));
+  const sideWidth = (i: number) => Math.min(sizes[i], Math.floor(width * maxRatio));
   const compact = width < 980;
   const medium = width >= 980 && width < 1250;
   const dockRight = showRight && !compact && !medium;
@@ -79,10 +85,10 @@ export function Workbench({
         <button
           aria-label="Restaurar distribución de paneles"
           onClick={() => {
-            setSizes([240, 280]);
+            setSizes(defaultSizes);
             setLeft(true);
             setRight(true);
-            localStorage.removeItem("fretlab.columns");
+            localStorage.removeItem(storageKey);
           }}
         >
           Restaurar
