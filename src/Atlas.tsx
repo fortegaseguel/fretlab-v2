@@ -2,6 +2,49 @@ import { useState } from "react";
 import { usePreference } from "./preferences";
 const skills = [
   {
+    id: "navigation",
+    title: "Rutas y posiciones",
+    chapter: "navigation",
+    requires: ["triads"],
+    concept: "CAGED, arpegios en una cuerda, diagonales y enlaces entre posiciones.",
+  },
+  {
+    id: "development",
+    title: "Desarrollo melódico y ritmo",
+    chapter: "development",
+    requires: ["phrasing"],
+    concept: "Secuencias, enclosures y desplazamiento de acentos sobre una base.",
+  },
+  {
+    id: "colors",
+    title: "Escalas sobre el dominante",
+    chapter: "colors",
+    requires: ["modes"],
+    concept: "Menores paralelas, frigio dominante, lidio dominante y escala alterada.",
+  },
+  {
+    id: "timing",
+    title: "El momento de resolver",
+    chapter: "timing",
+    requires: ["cadences"],
+    concept: "Anticipaciones, retardos, cadencia rota y resolución en menor.",
+  },
+  {
+    id: "harmony",
+    title: "Estructuras superiores y voicings",
+    chapter: "harmony",
+    requires: ["sevenths"],
+    concept: "Tríadas sobre dominantes, disminuidos, sustitución tritonal, drop 2 y drop 3.",
+  },
+  {
+    id: "solos",
+    title: "Del motivo al solo",
+    chapter: "solos",
+    requires: ["language"],
+    concept: "Desarrollo de un solo, diálogo de blues y funk y rearmonización de una melodía.",
+  },
+
+  {
     id: "intervals",
     title: "Intervalos y segunda voz",
     chapter: "thirds",

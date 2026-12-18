@@ -14,6 +14,7 @@ export type Example = {
   meter: number;
   root: number;
   beats: number;
+  suggestedStrings?: number[];
 };
 const pc = (n: number) => ((n % 12) + 12) % 12;
 const quality: Record<string, HarmonySpan["quality"]> = {

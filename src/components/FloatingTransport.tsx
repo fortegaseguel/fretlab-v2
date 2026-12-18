@@ -142,7 +142,8 @@ export function FloatingTransport({
         type="button"
         className="ft-icon"
         aria-label={preference.mode === "expanded" ? "Contraer reproductor" : "Expandir reproductor"}
-        title={preference.mode === "expanded" ? "Contraer" : "Todas las opciones"}
+        aria-expanded={preference.mode === "expanded"}
+        title={preference.mode === "expanded" ? "Contraer" : "Ampliar · sonido, mezcla y práctica"}
         onClick={() => changeMode(preference.mode === "expanded" ? "compact" : "expanded")}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">

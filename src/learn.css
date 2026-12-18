@@ -2011,3 +2011,90 @@ body:has(.floating-transport) .app-shell > main {
 .music-lab .controls > span {
   flex: 1 1 18rem;
 }
+
+.floating-transport[data-mode="expanded"] {
+  inline-size: min(760px, calc(100vw - 16px));
+  background: var(--surface);
+}
+.floating-transport[data-mode="expanded"] .ft-content {
+  flex: 1;
+}
+.floating-transport .ft-window {
+  position: sticky;
+  top: 0;
+}
+.transportbar .ft-mixer {
+  border-top: 1px solid var(--line);
+  padding-block: 10px 3px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.transportbar .ft-mixer .controls {
+  display: flex;
+  gap: 10px 18px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+.transportbar .ft-mixer .controls label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.transportbar .ft-mixer select {
+  min-width: 0;
+  max-width: 100%;
+}
+.transportbar .ft-mixer .mix-grid label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px;
+  min-width: 0;
+  font-size: 12px;
+}
+.transportbar .ft-mixer .mix-grid input {
+  grid-row: 2;
+  grid-column: 1/-1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+.transportbar .ft-mixer .mix-grid span {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.ft-mix-docked summary { cursor: pointer; font-size: 13px; }
+.ft-mix-docked[open] summary { margin-bottom: 8px; }
+.passage-lab {
+  border-block: 1px solid var(--line);
+  padding-block: 10px;
+  margin-bottom: 12px;
+}
+.passage-lab summary { cursor: pointer; font-weight: 600; }
+.passage-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,155px),1fr));
+  gap: 10px;
+}
+.passage-links button {
+  display: grid;
+  text-align: start;
+  gap: 6px;
+  padding: 12px;
+  white-space: normal;
+}
+.passage-links strong { font-size: 18px; }
+.passage-links small, .passage-links span { font-size: 12px; }
+:root .transportbar {
+  grid-template-columns: minmax(0, 1fr);
+}
+.floating-transport[data-mode="expanded"] .transportbar,
+.docked-transport .transportbar {
+  width: 100%;
+  justify-content: stretch;
+}
+:root .ft-mixer .mix-grid {
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,110px),1fr));
+}

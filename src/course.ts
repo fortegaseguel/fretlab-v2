@@ -83,6 +83,12 @@ export function chapterNumber(chapter: string) {
 }
 
 export const chapterSummaries: Record<string, string> = {
+  navigation: "CAGED, arpegios en una cuerda, diagonales y enlaces entre posiciones.",
+  development: "Secuencias, enclosures y desplazamiento de acentos sobre una base.",
+  colors: "Menores paralelas, frigio dominante, lidio dominante y escala alterada.",
+  timing: "Anticipaciones, retardos, cadencia rota y resolución en menor.",
+  harmony: "Tríadas sobre dominantes, disminuidos, sustitución tritonal, drop 2 y drop 3.",
+  solos: "Desarrollo de un solo, diálogo de blues y funk y rearmonización de una melodía.",
   thirds: "Distancias, terceras y sextas: el material de una segunda voz.",
   triads: "Apilar terceras, reconocer cualidades e inversiones y enlazarlas.",
   sevenths: "La cuarta voz: maj7, m7, 7 y m7♭5 como arpegios y notas guía.",
@@ -115,6 +121,9 @@ export const goals: { label: string; chapter: string }[] = [
   { label: "Quiero frasear mejor", chapter: "phrasing" },
   { label: "Quiero explorar modos", chapter: "modes" },
   { label: "Quiero resolver dominantes", chapter: "cadences" },
+  { label: "Quiero enlazar posiciones", chapter: "navigation" },
+  { label: "Quiero rearmonizar", chapter: "harmony" },
+  { label: "Quiero construir un solo", chapter: "solos" },
   { label: "Quiero tocar blues y neo soul", chapter: "styles" },
 ];
 

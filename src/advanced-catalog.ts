@@ -1,3 +1,4 @@
+import { workshops } from "./workshops";
 import { cadenceStudies, designedCadence } from "./cadence-studies";
 import type { Example, Attack } from "./guided-material";
 import type { HarmonySpan } from "./harmonic-map";
@@ -5,6 +6,9 @@ type Chord = [number, HarmonySpan["quality"]];
 export type Unit = {
   title: string;
   theory: string;
+  question?: string;
+  answer?: string;
+  challenge?: string;
   discover: string;
   practice: string;
   application: string;
@@ -19,7 +23,7 @@ function phrase(
   step = 0.5,
 ): Example {
   const attacks: Attack[] = rows.flatMap((n, i) =>
-    n === null ? [] : [{ notes: Array.isArray(n) ? n : [n], beat: i * step, duration: step * 0.9 }],
+    n === null ? [] : [{ notes: Array.isArray(n) ? n : [n], beat: i * step, duration: step }],
   );
   return {
     title,
@@ -69,6 +73,7 @@ const blues: Chord[] = [
 ];
 const cells = (...bars: (number | number[] | null)[][]) => bars.flat();
 export const advancedCatalog: Record<string, Unit[]> = {
+  ...workshops,
   sevenths: [
     {
       title: "Tétradas y notas guía",

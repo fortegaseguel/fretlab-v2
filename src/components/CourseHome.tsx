@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import {
+  unitTitlesFor,
   chapterLabels,
   chapterNumber,
   chapterProgress,
@@ -54,6 +55,7 @@ export function CourseHome({
             (c) =>
               !q ||
               normalize(chapterLabels[c] + " " + (chapterSummaries[c] ?? "")).includes(q) ||
+              unitTitlesFor(c).some((title) => normalize(title).includes(q)) ||
               l.topics.some((t) => t.chapter === c && normalize(t.title).includes(q)),
           );
           const topics = l.topics.filter((t) => !q || normalize(t.title).includes(q));

@@ -51,6 +51,7 @@ import { cadenceStudies } from "./cadence-studies";
 import { ScaleFoundations } from "./components/ScaleFoundations";
 import { usePreference, fretValid } from "./preferences";
 import { plans, resources, resourceLabels, progressionExample, type Resource } from "./progression-study";
+import { localStudy } from "./workshops";
 import { advancedCatalog } from "./advanced-catalog";
 import { useMemo, useState, useEffect, useRef } from "react";
 import { Workbench } from "./components/Workbench";
@@ -344,6 +345,9 @@ export function Guided({
             : "sevenths";
   const advanced = advancedCatalog[chapter];
   const advancedUnit = advanced?.[unit];
+  const workshop = !!advancedUnit?.challenge;
+  const songStage = phase === 3 && chapter !== "cadences" && !workshop;
+  const instruction = (s: string) => localStudy(s, delta);
   const guides = chapter === "thirds" ? thirds : chapter === "triads" ? triads : null;
   const levels = levelsFor(chapter);
   const level = levels[Math.min(unit, levels.length - 1)],
@@ -352,11 +356,8 @@ export function Guided({
   const keys = Object.keys(ex.variants),
     key = keys.includes(variantKey) ? variantKey : keys[0];
   const source = useMemo(() => {
-    if (chapter === "repertoire" || (phase === 3 && chapter !== "cadences")) return tuneExample(tunes[tune]);
-    if (advancedUnit)
-      return advancedUnit.examples[
-        Math.min(chapter !== "cadences" && phase === 1 ? 1 : exampleIndex, advancedUnit.examples.length - 1)
-      ];
+    if (chapter === "repertoire" || songStage) return tuneExample(tunes[tune]);
+    if (advancedUnit) return advancedUnit.examples[Math.min(exampleIndex, advancedUnit.examples.length - 1)];
     if (guides) {
       const e = (chapter === "thirds" ? intervalDemos : triadDemos)[unit];
       if (phase === 1)
@@ -391,7 +392,7 @@ export function Guided({
     [effectivePlan, resource, source, seed, progEdits],
   );
   const mode =
-    chapter !== "cadences" && variation === "original" && (phase === 2 || phase === 3)
+    !workshop && chapter !== "cadences" && variation === "original" && (phase === 2 || phase === 3)
       ? chapter === "thirds"
         ? "mixed"
         : chapter === "triads"
@@ -402,6 +403,11 @@ export function Guided({
       : variation;
   const texturesAvailable = !introActive;
   const activeTexture: TextureId = texturesAvailable ? texture : "original";
+  const preferred =
+    effectivePlan === "original" && activeTexture === "original" && mode === "original"
+      ? source.suggestedStrings
+      : undefined;
+  const routeStrings = preferred && preferred.every((s) => strings.includes(s)) ? preferred : strings;
   const result = useMemo(() => {
     try {
       if (activeTexture !== "original") {
@@ -440,7 +446,7 @@ export function Guided({
             : editChords(mode === "original" ? source : applyVariant(source, mode, seed), progEdits),
           Math.min(min, max),
           Math.max(min, max),
-          { maxSpan: 3, maxReach: reach, stringPolicy: skip ? "skip" : "auto", strings },
+          { maxSpan: 3, maxReach: reach, stringPolicy: skip ? "skip" : "auto", strings: routeStrings },
           delta,
           register,
         ),
@@ -494,7 +500,7 @@ export function Guided({
       edits: progEdits,
       delta,
       register,
-      strings,
+      strings: routeStrings,
       skip,
       reach,
       min,
@@ -599,7 +605,13 @@ export function Guided({
   }
   function selectPhase(i: number) {
     setPhase(i);
-    if (chapter === "cadences") setExampleIndex(Math.min(i, 2));
+    if (workshop) {
+      setExampleIndex(i);
+      setTexture("original");
+      setMuted([]);
+      setPlan("original");
+    } else if (chapter === "cadences") setExampleIndex(Math.min(i, 2));
+    else if (advancedUnit) setExampleIndex(i === 0 ? 0 : 1);
     setVariation("original");
   }
   function next() {
@@ -637,7 +649,7 @@ export function Guided({
         ? tunes[tune].title
         : (advancedUnit?.title ?? guide?.title ?? level.title);
   const theory =
-    advancedUnit?.theory ??
+    (advancedUnit && instruction(advancedUnit.theory)) ??
     guide?.concept ??
     (chapter === "repertoire"
       ? "Una melodía conocida permite oír cómo cambia su identidad cuando cambia la armonización."
@@ -657,7 +669,7 @@ export function Guided({
       ? "Paso " + (intro + 1) + " de " + introSteps.length
       : (chapter === "repertoire" ? "Pieza " : "Estudio ") + (unit + 1) + " de " + units.length) +
     (hasPhases ? " · " + phases[phase] : "");
-  const lede = stepGuide?.objective ?? practiceSource.intention ?? phaseGuides[phase].objective;
+  const lede = instruction(stepGuide?.objective ?? practiceSource.intention ?? phaseGuides[phase].objective);
   useEffect(() => {
     if (view === "lesson") setResume({ chapter, title: chapterLabels[chapter] + " · " + title, intro, unit });
   }, [view, chapter, title, intro, unit, setResume]);
@@ -765,7 +777,8 @@ export function Guided({
     else if (a.type === "phase") selectPhase(a.phase);
     else if (a.type === "skip") setSkip(a.value);
     else if (a.type === "example") {
-      setExampleIndex(a.index);
+      if (workshop) selectPhase(a.index);
+      else setExampleIndex(a.index);
       setVariantKey("A");
       setReplay((n) => n + 1);
     } else if (a.type === "version") {
@@ -1002,7 +1015,18 @@ export function Guided({
       </>
     ) : (
       <>
-        {advancedUnit && (
+        {workshop && effectivePlan === "original" && (
+          <p>
+            {phase === 3
+              ? instruction(advancedUnit!.challenge!)
+              : [
+                  "Escucha una vuelta sin mirar la tablatura. Intenta cantar el último ataque de cada compás.",
+                  "Alterna este ejemplo con el primero en «Otros ejemplos». Nombra el cambio antes de tocarlo.",
+                  "Abre «Practicar enlaces» y repite el cambio más difícil. Después responde con tu propia frase.",
+                ][phase]}
+          </p>
+        )}
+        {advancedUnit && !workshop && (
           <p>
             {phase === 0
               ? advancedUnit.discover
@@ -1059,12 +1083,19 @@ export function Guided({
     );
   const tutorQuestion = introActive
     ? stepQuestions[chapter]?.[intro] && localizeStep(stepQuestions[chapter][intro], stepTonic)
-    : (guide?.check ?? "¿Dónde llega la frase, qué acorde la sostiene y cuánto se mueve la mano?");
+    : advancedUnit?.question
+      ? instruction(advancedUnit.question)
+      : (guide?.check ?? "¿Dónde llega la frase, qué acorde la sostiene y cuánto se mueve la mano?");
   const tutorExplanation =
     introActive || foundationOpen ? undefined : (
       <>
+        {advancedUnit?.answer && (
+          <p>
+            <strong>{instruction(advancedUnit.answer)}</strong>
+          </p>
+        )}
         <p>{theory}</p>
-        {practiceSource.intention && <p>{practiceSource.intention}</p>}
+        {!workshop && practiceSource.intention && <p>{practiceSource.intention}</p>}
         {(chapter === "cadences" || (resource === "designed" && effectivePlan !== "original")) &&
           (source.root + delta) % 12 !== 0 && (
             <p className="hint">
@@ -1091,7 +1122,7 @@ export function Guided({
         delta,
         root: source.root,
         skip,
-        examples: hasPhases && phase !== 3 ? exampleCount : 1,
+        examples: hasPhases && !songStage ? exampleCount : 1,
         example: exampleIndex,
         variantsAvailable: effectivePlan === "original" && hasPhases,
         texture: activeTexture,
@@ -1108,12 +1139,12 @@ export function Guided({
   const tutorExamples =
     !introActive &&
     !foundationOpen &&
-    ((advancedUnit && (phase !== 3 || chapter === "cadences")) ||
+    ((advancedUnit && !songStage) ||
       (!advanced && !guides && chapter !== "repertoire" && phase !== 3) ||
       (phase === 3 && chapter !== "cadences")) ? (
       <section>
         <h3>Otros ejemplos</h3>
-        {advancedUnit && (phase !== 3 || chapter === "cadences") && (
+        {advancedUnit && !songStage && (
           <div className="example-list" role="group" aria-label="Ejemplos">
             {advancedUnit.examples.map((e, i) => (
               <button
@@ -1122,7 +1153,8 @@ export function Guided({
                 aria-pressed={exampleIndex === i}
                 onClick={() => {
                   setExampleIndex(i);
-                  setPhase(0);
+                  if (workshop) selectPhase(i);
+                  else setPhase(0);
                   setPlan("original");
                   setAuto(true);
                   setReplay((n) => n + 1);
@@ -1174,7 +1206,7 @@ export function Guided({
             </label>
           </div>
         )}
-        {phase === 3 && chapter !== "cadences" && (
+        {songStage && (
           <label className="stack">
             Canción
             <select
@@ -1202,7 +1234,11 @@ export function Guided({
           ← Volver a la lección
         </button>
         <h1>{title}</h1>
-        <Improvisation chapter={chapter} lesson={result.material ?? undefined} />
+        <Improvisation
+          chapter={chapter}
+          lesson={result.material ?? undefined}
+          challenge={advancedUnit?.challenge && instruction(advancedUnit.challenge)}
+        />
         <nav className="lesson-nav">
           <button onClick={() => setImprov(false)}>Volver a practicar</button>
           <button className="primary cta" onClick={next}>
@@ -1434,6 +1470,17 @@ export function Guided({
                     </p>
                   ) : null}
                 </div>
+                {preferred && (
+                  <p className="hint">
+                    {preferred === routeStrings
+                      ? preferred.length === 1
+                        ? "Este ejemplo recorre la tercera cuerda. La selección general se conserva."
+                        : "Formas sobre las cuerdas 3, 2 y 1. La selección general se conserva."
+                      : "Ruta adaptada a tus cuerdas. Para la digitación del estudio, habilita " +
+                        preferred.join(", ") +
+                        "."}
+                  </p>
+                )}
                 {texturesAvailable && (
                   <TextureControls
                     texture={texture}
@@ -1457,6 +1504,7 @@ export function Guided({
                     compact
                     demonstrate
                     autoPlay={auto}
+                    workshop={hasPhases && chapter !== "repertoire" && !songStage}
                     panelKey={"guided." + chapter}
                   />
                 ) : (
@@ -1466,9 +1514,13 @@ export function Guided({
                     onFix={applyFix}
                   />
                 )}
-                {chapter === "phrasing" && <RhythmDiagram example={practiceSource} />}
+                {(chapter === "phrasing" || chapter === "development" || chapter === "solos") && (
+                  <RhythmDiagram example={practiceSource} />
+                )}
                 {chapter === "modes" && <ScaleComparison root={(source.root + delta) % 12} />}
                 {(chapter === "voice" ||
+                  chapter === "harmony" ||
+                  chapter === "timing" ||
                   chapter === "cadences" ||
                   chapter === "sevenths" ||
                   effectivePlan !== "original") && (
@@ -1609,6 +1661,7 @@ export function Guided({
         }
         right={
           <Tutor
+            key={routeSignature}
             eyebrow={
               "Tutor" + (hasPhases ? " · " + phases[phase] : onIntroStep ? " · Paso " + (intro + 1) : "")
             }

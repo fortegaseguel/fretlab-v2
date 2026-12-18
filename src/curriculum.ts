@@ -5,6 +5,12 @@ export type TopicStatus = "ok" | "partial" | "pending";
 export type Topic = { title: string; status: TopicStatus; chapter?: string; where?: string };
 export type Level = { id: string; title: string; chapters: string[]; topics: Topic[]; playground?: boolean };
 export const chapterLabels: Record<string, string> = {
+  navigation: "Rutas y posiciones",
+  development: "Desarrollo melódico y ritmo",
+  colors: "Escalas sobre el dominante",
+  timing: "El momento de resolver",
+  harmony: "Estructuras superiores y voicings",
+  solos: "Del motivo al solo",
   thirds: "Intervalos y segunda voz",
   triads: "Tríadas y construcción",
   sevenths: "Tétradas y arpegios",
@@ -45,18 +51,23 @@ export const curriculum: Level[] = [
   {
     id: "n2",
     title: "Nivel 2 · Navegación armónica del mástil",
-    chapters: [],
-    playground: true,
+    chapters: ["navigation"],
     topics: [
       {
         title: "Visualización mediante CAGED",
         status: "partial",
-        where: "Playground · CAGED (formas mayores)",
+        chapter: "navigation",
+        where: "Rutas y posiciones y formas mayores en Playground",
       },
-      { title: "Superposición de tríadas y escalas", status: "pending" },
-      { title: "Conexión entre posiciones", status: "pending" },
-      { title: "Arpegios verticales, horizontales y diagonales", status: "pending" },
-      { title: "Saltos de cuerda", status: "partial", where: "Configuración instrumental · exigir salto" },
+      { title: "Superposición de tríadas y escalas", status: "ok", chapter: "navigation" },
+      { title: "Conexión entre posiciones", status: "ok", chapter: "navigation" },
+      { title: "Arpegios verticales, horizontales y diagonales", status: "ok", chapter: "navigation" },
+      {
+        title: "Saltos de cuerda",
+        chapter: "navigation",
+        status: "ok",
+        where: "Configuración instrumental · exigir salto",
+      },
       {
         title: "Selección de digitaciones eficientes",
         status: "partial",
@@ -72,7 +83,7 @@ export const curriculum: Level[] = [
   {
     id: "n3",
     title: "Nivel 3 · Construcción de frases musicales",
-    chapters: ["pent", "phrasing"],
+    chapters: ["pent", "phrasing", "development"],
     topics: [
       {
         title: "Notas objetivo",
@@ -82,10 +93,10 @@ export const curriculum: Level[] = [
       },
       { title: "Notas de paso", status: "ok", chapter: "cadences" },
       { title: "Aproximaciones diatónicas y cromáticas", status: "ok", chapter: "phrasing" },
-      { title: "Enclosures superiores, inferiores y combinados", status: "partial", chapter: "phrasing" },
-      { title: "Secuencias interválicas", status: "pending" },
+      { title: "Enclosures superiores, inferiores y combinados", status: "ok", chapter: "development" },
+      { title: "Secuencias interválicas", status: "ok", chapter: "development" },
       { title: "Desarrollo y transformación de motivos", status: "partial", chapter: "pent" },
-      { title: "Fraseo rítmico", status: "partial", chapter: "phrasing", where: "Diagrama rítmico" },
+      { title: "Fraseo rítmico", status: "ok", chapter: "development" },
       {
         title: "Articulaciones y expresión",
         status: "partial",
@@ -96,7 +107,7 @@ export const curriculum: Level[] = [
   {
     id: "n4",
     title: "Nivel 4 · Escalas y aplicación armónica",
-    chapters: ["modes"],
+    chapters: ["modes", "colors"],
     topics: [
       { title: "Escalas mayores, menores y pentatónicas", status: "partial", chapter: "modes" },
       { title: "Modos relativos y paralelos", status: "partial", chapter: "modes" },
@@ -110,6 +121,7 @@ export const curriculum: Level[] = [
       {
         title: "Escalas aplicables según acordes y voicings",
         status: "partial",
+        chapter: "colors",
         where: "Referencia armónica · escalas madres",
       },
       { title: "Notas comunes y diferenciales", status: "partial", where: "Playground · comparar escalas" },
@@ -123,7 +135,7 @@ export const curriculum: Level[] = [
   {
     id: "n5",
     title: "Nivel 5 · Progresiones y resoluciones",
-    chapters: ["cadences", "voice"],
+    chapters: ["cadences", "voice", "timing"],
     topics: [
       { title: "Las cuatro progresiones de referencia", status: "ok", chapter: "cadences" },
       { title: "Función armónica de los acordes", status: "partial", chapter: "cadences" },
@@ -138,9 +150,8 @@ export const curriculum: Level[] = [
       { title: "Relaciones melódicas bidireccionales", status: "ok", chapter: "cadences" },
       {
         title: "Tensiones, anticipaciones y resoluciones retardadas",
-        status: "partial",
-        chapter: "cadences",
-        where: "Tensiones marcadas; faltan anticipaciones y retardos",
+        status: "ok",
+        chapter: "timing",
       },
       {
         title: "Resoluciones alternativas",
@@ -153,32 +164,32 @@ export const curriculum: Level[] = [
   {
     id: "n6",
     title: "Nivel 6 · Expansión del vocabulario armónico",
-    chapters: ["original"],
+    chapters: ["original", "harmony"],
     topics: [
       { title: "Dominantes secundarios", status: "ok", chapter: "original" },
-      { title: "Sustituciones tritonales", status: "partial", where: "Práctica contextual · ii–♭II7–I" },
+      { title: "Sustituciones tritonales", status: "ok", chapter: "harmony" },
       { title: "Dominantes alterados", status: "partial", chapter: "original" },
       { title: "Disminuidos sobre dominantes", status: "ok", chapter: "cadences" },
       { title: "Intercambio modal", status: "ok", chapter: "original" },
       { title: "Superposición de tríadas y arpegios", status: "partial", chapter: "original" },
-      { title: "Estructuras superiores", status: "pending" },
+      { title: "Estructuras superiores", status: "ok", chapter: "harmony" },
       {
         title: "Armonización y rearmonización",
         status: "partial",
         chapter: "cadences",
         where: "Modificar progresión",
       },
-      { title: "Voicings abiertos, cerrados, drop 2 y drop 3", status: "pending" },
+      { title: "Voicings abiertos, cerrados, drop 2 y drop 3", status: "ok", chapter: "harmony" },
     ],
   },
   {
     id: "n7",
     title: "Nivel 7 · Integración musical",
-    chapters: ["styles", "repertoire"],
+    chapters: ["styles", "repertoire", "solos"],
     topics: [
       { title: "Improvisación sobre progresiones", status: "partial", chapter: "original" },
       { title: "Combinación de arpegios, escalas y cromatismos", status: "partial", chapter: "cadences" },
-      { title: "Desarrollo de solos a partir de motivos", status: "pending" },
+      { title: "Desarrollo de solos a partir de motivos", status: "ok", chapter: "solos" },
       {
         title: "Variaciones armónicas de una misma frase",
         status: "partial",

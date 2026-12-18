@@ -214,3 +214,32 @@ No verificado: ergonomía real con la guitarra (los dedos son heurísticos y no 
 - Probar GP3/4/5 y GPX reales, combinaciones simultáneas, cambios de tempo y métrica, repeticiones, afinaciones especiales y persistencia del archivo binario. La práctica usa una pista con digitación por vez y tempo fijo. Quedan la mezcla de pistas simultáneas y los símbolos convencionales de técnicas en pentagrama.
 - Afinar las consignas de improvisación por ejercicio y los objetivos por cambio de acorde. Ampliar las variantes melódicas a voces independientes y escribir en la partitura los nuevos acordes de paso como posiciones de guitarra opcionales. La edición armónica requiere acordes de partida contiguos. Revisar las tensiones resultantes de oído.
 - Vite informa paquetes mayores de 500 kB, entre ellos alphaTab y VexFlow. Revisar la carga inicial y el uso de memoria en dispositivos móviles.
+
+## 0.16 · Transporte y estudios de aplicación en niveles 2 a 7
+
+### Transporte
+
+- El botón Expandir reproductor muestra la guitarra, el estilo de acompañamiento y los cinco volúmenes dentro de la barra. Al contraer o minimizar se ocultan. En modo acoplado se abren con el desplegable de sonido del propio reproductor. El instrumento conserva las preferencias al cambiar de tamaño.
+- La comparación A/B de técnicas continúa junto al ejemplo para poder alternar tomas con el transporte compacto.
+
+### Aprender
+
+Cada uno de los seis capítulos nuevos incluye tres estudios. Cada estudio tiene cuatro ejemplos originales de cuatro compases, una pregunta de escucha con respuesta explicada, una tarea por etapa y una consigna propia de improvisación. Las etapas Descubrir, Comprender, Experimentar y Aplicar cambian el ejemplo audible. Aplicar mantiene el recurso de la lección. Desde la improvisación se puede elegir otra base. Los capítulos están en el temario, la búsqueda y el Atlas.
+
+| Nivel | Capítulo | Estudios |
+| --- | --- | --- |
+| 2 | Rutas y posiciones | Fragmentos CAGED sobre las tres primeras cuerdas, arpegios en tres direcciones, saltos y notas comunes |
+| 3 | Desarrollo melódico y ritmo | Secuencias por terceras y cuartas, enclosures, acentos de tres corcheas en 4/4 |
+| 4 | Escalas sobre el dominante | Cuatro menores paralelas, pentatónica y colores del V, lidio dominante y alterada |
+| 5 | El momento de resolver | Anticipación y retardo, iiø–V–i, cadencia rota y retorno |
+| 6 | Estructuras superiores y voicings | Tríadas sobre V7, disminuido y sustituto tritonal, cerrado y drop 2/3 |
+| 7 | Del motivo al solo | Desarrollo de un solo, blues y funk, rearmonización con la melodía fija |
+
+En los estudios instrumentales de cuatro compases, «Practicar enlaces» calcula los extremos de la voz superior a partir de la partitura realizada. Se puede repetir cada pareja de compases o escuchar los dos primeros y tocar la respuesta sobre la base. El botón de vuelta restaura la frase completa. Las digitaciones sugeridas usan únicamente cuerdas habilitadas. Si el grupo necesario está desactivado, se informa la adaptación.
+
+### Comprobaciones y próximos pasos
+
+- 118 pruebas locales y compilación de producción. Se comprobaron 864 realizaciones de los ejemplos nuevos (72 × 12 tonalidades) con la política de extensión predeterminada. Se verificaron las formas CAGED en Do, las octavaciones drop y los cambios de llegada.
+- En Chromium se recorrieron las cuatro etapas y el cierre de los 18 estudios. Se comprobó la reproducción del enlace 2–3 y el turno de respuesta. Se revisó el transporte a 1440, 800 y 360 px de ancho, el cambio de modo y la conservación de ajustes.
+- Pendientes de revisión musical con guitarra y prueba táctil física. La forma G completa se estudia en Playground. En el ejercicio de tres voces se omite su duplicación de fundamental. El retardo se rearticula al cambiar de compás. Drop 3 se presenta en arpegio. Faltan más posiciones simultáneas y conducción en otros grupos de cuerdas.
+- Extender las preguntas, respuestas y aplicaciones propias al catálogo anterior. Explorar frases de 8 y 12 compases, otras métricas y el uso de articulaciones en las frases de estilo. Siguen vigentes los pendientes de audio e importación de 0.15.

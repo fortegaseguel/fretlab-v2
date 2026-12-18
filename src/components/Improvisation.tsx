@@ -20,7 +20,15 @@ export const challenges: Record<string, string> = {
   repertoire: "Conserva la primera y la última nota de la frase. Improvisa solo el centro.",
 };
 
-export function Improvisation({ chapter, lesson }: { chapter: string; lesson?: Material }) {
+export function Improvisation({
+  chapter,
+  lesson,
+  challenge,
+}: {
+  chapter: string;
+  lesson?: Material;
+  challenge?: string;
+}) {
   const [files, setFiles] = useState(() => readLibrary().filter((m) => m.source === "import"));
   const [choice, choose] = useState(lesson?.harmony?.length ? "lesson" : "song:0");
   const [guide, setGuide] = useState(false);
@@ -64,7 +72,7 @@ export function Improvisation({ chapter, lesson }: { chapter: string; lesson?: M
   return (
     <section className="lesson-card music-lab">
       <h2>Improvisación final</h2>
-      <p>{challenges[chapter]}</p>
+      <p>{challenge ?? challenges[chapter]}</p>
       <div className="controls">
         <label>
           Base musical{" "}

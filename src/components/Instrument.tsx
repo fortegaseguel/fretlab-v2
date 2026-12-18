@@ -1,3 +1,4 @@
+import { PassageLab } from "./PassageLab";
 import { neutral } from "../expression";
 import { TheoryDesk } from "./TheoryDesk";
 import { usePreference } from "../preferences";
@@ -37,6 +38,7 @@ export function Instrument({
   demonstrate = false,
   autoPlay = false,
   improvising = false,
+  workshop = false,
   panelKey,
 }: {
   material: Material;
@@ -44,6 +46,7 @@ export function Instrument({
   demonstrate?: boolean;
   autoPlay?: boolean;
   improvising?: boolean;
+  workshop?: boolean;
   panelKey?: string;
 }) {
   const { score, tuning, root, min, max } = material;
@@ -83,11 +86,15 @@ export function Instrument({
       if ((top.get(e.startTick)?.pitch ?? -1) < (e.pitch ?? -1)) top.set(e.startTick, e);
     return [...top.values()];
   }, [score]);
+  const [respond, setRespond] = useState(false);
+  const [request, setRequest] = useState(0);
   const audible = useMemo(
     () => ({
       ...score,
       events: [
-        ...(muted ? melody : score.events).map((e) => (expressive ? e : neutral(e))),
+        ...(muted ? melody : score.events)
+          .filter((e) => !respond || e.startTick < measures[2].start)
+          .map((e) => (expressive ? e : neutral(e))),
         ...(backing
           ? style === "plain"
             ? backingEvents(harmony)
@@ -112,9 +119,23 @@ export function Instrument({
           : []),
       ],
     }),
-    [expressive, melody, score, muted, backing, harmony, click, measures, style],
+    [respond, expressive, melody, score, muted, backing, harmony, click, measures, style],
   );
   const t = useTransport(audible, bpm, loop, range, mix, tone, countIn);
+  function practice(start: number, end: number, reply: boolean, repeat: boolean) {
+    setFirst(start);
+    setLast(end);
+    setRespond(reply);
+    setLoop(repeat);
+    if (reply) setBacking(true);
+    setRequest((n) => n + 1);
+  }
+  useEffect(() => {
+    if (request) {
+      t.stop();
+      t.play();
+    }
+  }, [request]);
   function hear(value: boolean) {
     t.stop();
     if (value === expressive) t.play();
@@ -164,6 +185,65 @@ export function Instrument({
   );
   const upcoming = upcomingAttacks(score.events, t.tick, range, loop, forecast);
   const expected = upcoming[0] ?? [];
+  const mixer = (
+    <div className="ft-mixer" role="group" aria-label="Sonido, acompañamiento y mezcla">
+      <div className="controls">
+        <label>
+          Guitarra{" "}
+          <select value={tone} onChange={(e) => setTone(e.target.value as Tone)}>
+            {(Object.keys(toneLabels) as Tone[]).map((id) => (
+              <option key={id} value={id}>
+                {toneLabels[id]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Estilo{" "}
+          <select
+            value={style}
+            onChange={(e) => {
+              setStyle(e.target.value as StyleId | "plain");
+              setBacking(true);
+            }}
+          >
+            <option value="plain">Acordes sostenidos</option>
+            {Object.entries(STYLES).map(([id, label]) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <div className="mix-grid">
+        {(
+          [
+            ["lead", "Guitarra"],
+            ["bass", "Bajo"],
+            ["harmony", "Acordes"],
+            ["drums", "Batería"],
+            ["click", "Metrónomo"],
+          ] as const
+        ).map(([id, label]) => (
+          <label key={id}>
+            {label}
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.05}
+              aria-label={"Volumen de " + label}
+              aria-valuetext={Math.round(mix[id] * 100) + "%"}
+              value={mix[id]}
+              onChange={(e) => setMix((m) => ({ ...m, [id]: +e.target.value }))}
+            />
+            <span>{Math.round(mix[id] * 100)}%</span>
+          </label>
+        ))}
+      </div>
+    </div>
+  );
   return (
     <div className="instrument-workspace" ref={workspace}>
       <FloatingTransport label="Reproductor" playing={t.playing} onToggle={t.playing ? t.pause : t.play}>
@@ -269,7 +349,10 @@ export function Instrument({
                     min={1}
                     max={last}
                     value={first}
-                    onChange={(e) => setFirst(Math.max(1, Math.min(last, +e.target.value)))}
+                    onChange={(e) => {
+                      setRespond(false);
+                      setFirst(Math.max(1, Math.min(last, +e.target.value)));
+                    }}
                   />
                 </label>
                 <label>
@@ -279,7 +362,10 @@ export function Instrument({
                     min={first}
                     max={bars}
                     value={last}
-                    onChange={(e) => setLast(Math.max(first, Math.min(bars, +e.target.value)))}
+                    onChange={(e) => {
+                      setRespond(false);
+                      setLast(Math.max(first, Math.min(bars, +e.target.value)));
+                    }}
                   />
                 </label>
                 <label>
@@ -299,6 +385,14 @@ export function Instrument({
                 </button>
               </div>
             )}
+            {mode === "expanded" ? (
+              mixer
+            ) : mode === "docked" ? (
+              <details className="ft-mix-docked">
+                <summary>Sonido, acompañamiento y mezcla</summary>
+                {mixer}
+              </details>
+            ) : null}
           </div>
         )}
       </FloatingTransport>
@@ -313,62 +407,6 @@ export function Instrument({
           </button>
         </div>
       )}
-      <details className="region-settings audio-settings">
-        <summary>Sonido, acompañamiento y mezcla</summary>
-        <div className="controls">
-          <label>
-            Guitarra{" "}
-            <select value={tone} onChange={(e) => setTone(e.target.value as Tone)}>
-              {(Object.keys(toneLabels) as Tone[]).map((id) => (
-                <option key={id} value={id}>
-                  {toneLabels[id]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Estilo{" "}
-            <select
-              value={style}
-              onChange={(e) => {
-                setStyle(e.target.value as StyleId | "plain");
-                setBacking(true);
-              }}
-            >
-              <option value="plain">Acordes sostenidos</option>
-              {Object.entries(STYLES).map(([id, label]) => (
-                <option key={id} value={id}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <div className="mix-grid">
-          {(
-            [
-              ["lead", "Guitarra"],
-              ["bass", "Bajo"],
-              ["harmony", "Acordes"],
-              ["drums", "Batería"],
-              ["click", "Metrónomo"],
-            ] as const
-          ).map(([id, label]) => (
-            <label key={id}>
-              {label}
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.05}
-                value={mix[id]}
-                onChange={(e) => setMix((m) => ({ ...m, [id]: +e.target.value }))}
-              />
-              <span>{Math.round(mix[id] * 100)}%</span>
-            </label>
-          ))}
-        </div>
-      </details>
       {t.count > 0 && (
         <div className="count-in" role="status">
           Preparación · {t.count}
@@ -397,6 +435,22 @@ export function Instrument({
           </select>
         </label>
       </div>
+      {workshop && bars === 4 && (
+        <PassageLab
+          events={score.events}
+          measures={measures}
+          harmony={harmony}
+          root={root}
+          respond={respond}
+          practice={practice}
+        />
+      )}
+      {respond && (
+        <div className="controls">
+          <strong role="status">{current < 2 ? "Escucha la llamada" : "Tu turno · responde"}</strong>
+          <button onClick={() => practice(1, 4, false, false)}>Volver al ejemplo completo</button>
+        </div>
+      )}
       <ChordStrip measures={measures} harmony={harmony} tonic={root} tick={t.tick} onSeek={t.seek} />
       {showRoles && harmony.length > 0 && (
         <NoteRoleStrip
