@@ -1,3 +1,4 @@
+import { newId } from "./ids";
 import type { StyleId } from "./style-backing";
 import type { HarmonySpan } from "./harmonic-map";
 import { inferHarmony } from "./harmonic-map";
@@ -64,7 +65,7 @@ export function makeMaterial(
     beatsPerBar: 4,
   };
   return {
-    id: crypto.randomUUID(),
+    id: newId(),
     title,
     source,
     score,
@@ -101,7 +102,7 @@ export function simplify(m: Material): Material {
   );
   return {
     ...m,
-    id: crypto.randomUUID(),
+    id: newId(),
     parentId: m.id,
     title: m.title + " · voz superior",
     score: { ...m.score, events },
@@ -124,7 +125,7 @@ export function transpose(m: Material, delta: number): Material {
   if (path.length !== rows.length) throw new Error("La transposición no cabe en la región.");
   return {
     ...m,
-    id: crypto.randomUUID(),
+    id: newId(),
     parentId: m.id,
     harmony: m.harmony?.map((h) => ({
       ...h,

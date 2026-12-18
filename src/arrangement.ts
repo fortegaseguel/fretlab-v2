@@ -1,3 +1,4 @@
+import { newId } from "./ids";
 import { chordName, inferHarmony, type HarmonySpan } from "./harmonic-map";
 import type { Material } from "./session";
 import { scoreMeasures } from "./components/score-measures";
@@ -44,7 +45,7 @@ export function insertApproach(m: Material, index: number, kind: Approach): Mate
   return {
     ...m,
     lesson: undefined,
-    id: crypto.randomUUID(),
+    id: newId(),
     parentId: m.id,
     source: "playground",
     title: m.title + " · " + name,
@@ -113,7 +114,7 @@ export function varyMelody(m: Material, enrich: boolean): Material {
     if (!d) continue;
     e.durationTicks -= 240;
     events.push({
-      id: "approach:" + crypto.randomUUID(),
+      id: "approach:" + newId(),
       track: "lead",
       pitch: next.pitch + d,
       string: next.string,
@@ -132,7 +133,7 @@ export function varyMelody(m: Material, enrich: boolean): Material {
   return {
     ...m,
     source: "playground",
-    id: crypto.randomUUID(),
+    id: newId(),
     parentId: m.id,
     lesson: undefined,
     fingering: undefined,

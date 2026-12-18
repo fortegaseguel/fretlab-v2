@@ -1,3 +1,4 @@
+import { newId } from "./ids";
 import type { StyleId } from "./style-backing";
 import repertoire from "./pilot-repertoire.json";
 import original from "./original-studies.json";
@@ -537,7 +538,7 @@ export function realize(
     ),
   };
   return {
-    id: crypto.randomUUID(),
+    id: newId(),
     title: e.title,
     source: "study",
     style: e.style,
@@ -627,7 +628,7 @@ export function realizeVoiced(
     span,
     reattacks,
     material: {
-      id: crypto.randomUUID(),
+      id: newId(),
       title: e.title,
       source: "study",
       score: {

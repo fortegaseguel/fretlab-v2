@@ -371,3 +371,10 @@ En los estudios instrumentales de cuatro compases, «Practicar enlaces» calcula
 
 - Validar de oído y con guitarra los ejemplos, tempos y posturas.
 - Probar archivos Guitar Pro reales y un teléfono físico.
+
+## 0.24 · Despliegue en Jarvis
+
+- V2 se publica en `fretlab.local` y sustituye a V1. Los comandos están en [DEPLOY.md](DEPLOY.md).
+- Se conserva el flujo de V1: GitHub, construcción en el HP, prueba previa, cambio y restauración automática. Se guarda una sola imagen anterior.
+- Los identificadores ya no usan `crypto.randomUUID`, que no existe en `http://fretlab.local`.
+- V2 no incluye la API privada, el tutor de Jarvis ni la biblioteca de servidor de V1. Siguen en P2-04.

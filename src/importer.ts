@@ -1,3 +1,4 @@
+import { newId } from "./ids";
 import { effects } from "./expression";
 import { importer, type model } from "@coderline/alphatab";
 import type { Material } from "./session";
@@ -100,7 +101,7 @@ export async function importGuitarPro(file: File): Promise<Material[]> {
       if (events.length) {
         const first = staff.bars[order[0]];
         results.push({
-          id: crypto.randomUUID(),
+          id: newId(),
           title: (score.title || file.name) + " · " + track.name,
           source: "import",
           tuning,
