@@ -1,5 +1,5 @@
 import type { model } from "@coderline/alphatab";
-import type { MusicalEvent, Articulation } from "./components/model";
+import { soundingPitch, type MusicalEvent, type Articulation } from "./components/model";
 import type { Material } from "./session";
 
 // GP encodes bend positions in sixtieths and heights in quarter tones.
@@ -52,6 +52,8 @@ export function effects(n: model.Note): Partial<MusicalEvent> {
 export function neutral(e: MusicalEvent): MusicalEvent {
   return {
     ...e,
+    // Without its bend, the melody still needs the note it was reaching.
+    pitch: e.pitch === undefined ? undefined : soundingPitch(e),
     articulation: e.articulation === "tie" ? "tie" : "normal",
     continued: undefined,
     pitchCurve: undefined,

@@ -1,12 +1,30 @@
 import type { StyleId } from "./style-backing";
 import repertoire from "./pilot-repertoire.json";
 import original from "./original-studies.json";
-import { fingerPhraseWithAnchors, voicings, harmony, type FingeringOptions, type Position } from "./music";
+import {
+  fingerPhraseWithAnchors,
+  joinable,
+  voicings,
+  harmony,
+  type FingeringOptions,
+  type Position,
+} from "./music";
 import { widen, diagnose, revoice, FingeringError, assignFingers, positionShifts } from "./fingering";
 import { type Material, tuning } from "./session";
 import { type HarmonySpan, formulas } from "./harmonic-map";
-import type { MusicalEvent } from "./components/model";
-export type Attack = { notes: number[]; beat: number; duration: number };
+import type { MusicalEvent, Technique } from "./components/model";
+export type Attack = { notes: number[]; beat: number; duration: number; technique?: Technique };
+/** The same phrase picked note by note. A bend becomes the note it reaches. */
+export function plain(e: Example): Example {
+  if (!e.attacks.some((a) => a.technique)) return e;
+  return {
+    ...e,
+    attacks: e.attacks.map(({ technique, ...a }) => ({
+      ...a,
+      notes: technique?.articulation === "bend" ? a.notes.map((n) => n + (technique.bend ?? 0)) : a.notes,
+    })),
+  };
+}
 export type Example = {
   title: string;
   intention: string;
@@ -376,6 +394,8 @@ export function nearestRegion(
   )
     return null;
   const cache = new Map<string, boolean>();
+  // Written techniques may have no route in some keys. Give up after the closest regions.
+  let attempts = 0;
   for (const r of ranges) {
     const valid = unique.every((ns) => {
       const key = ns.join(",") + ":" + r.min + ":" + r.max + ":" + r.octave;
@@ -399,6 +419,7 @@ export function nearestRegion(
       policy,
     );
     if (path.length === notes.length) return { ...r, path, anchors };
+    if (policy.techniques && ++attempts >= 24) return null;
   }
   return null;
 }
@@ -412,10 +433,21 @@ export function realize(
 ): Material {
   e = extendExample(e);
   let notes = e.attacks.map((a) => a.notes.map((n) => n + delta));
+  let techniques = e.attacks.map((a) => a.technique);
+  const written = techniques.some(Boolean);
   const reach = policy.maxReach ?? 4;
   const beats = e.attacks.map((a) => a.beat);
   const tonic = pc(e.root + delta);
-  let found = widen(policy, reach, (p) => nearestRegion(notes, min, max, p, register));
+  let found = widen(written ? { ...policy, techniques } : policy, reach, (p) =>
+    nearestRegion(notes, min, max, p, register),
+  );
+  const adapted = written && !found;
+  if (adapted) {
+    // This key has no route for every written technique. Keep the sounding notes.
+    notes = plain(e).attacks.map((a) => a.notes.map((n) => n + delta));
+    techniques = techniques.map((t) => (t?.bend ? { vibrato: t.vibrato } : t));
+    found = widen(policy, reach, (p) => nearestRegion(notes, min, max, p, register));
+  }
   let revoiced: string[] = [];
   if (!found) {
     // Written dispositions that no hand can play: try drop voicings, keeping the melody.
@@ -440,6 +472,8 @@ export function realize(
   max = solution.max;
   const events: MusicalEvent[] = e.attacks.flatMap((a, i) => {
     const fingers = assignFingers(path[i], anchors[i]);
+    const t = techniques[i];
+    const possible = t && (!i || joinable(path[i - 1], path[i], t)) ? t.articulation : undefined;
     return notes[i].map((n, j) => ({
       id: i + ":" + j,
       track: "lead",
@@ -453,12 +487,19 @@ export function realize(
       stretch: fingers[j].stretch || undefined,
       barre: fingers[j].barre || undefined,
       position: anchors[i],
+      ...(t && {
+        articulation: possible,
+        bendSemitones: t.bend,
+        vibrato: (t.vibrato && path[i][j].fret > 0) || undefined,
+        palm: t.palm,
+      }),
     }));
   });
   const fingering = {
     span: found.span,
     reach,
     revoiced,
+    adapted: adapted || undefined,
     shifts: positionShifts(
       anchors,
       e.attacks.map((a) => a.beat),

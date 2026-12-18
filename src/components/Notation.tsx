@@ -139,6 +139,11 @@ async function draw(
           const y = first.getStemDirection() < 0 ? Math.min(...ys) - 15 : Math.max(...ys) + 24;
           joins.push({ x: (first.getAbsoluteX() + note.getAbsoluteX()) / 2 + 6, y, text: figure.join });
         }
+        if (figure.mark) {
+          const stem = note.hasStem() ? Object.values(note.getStemExtents()) : [];
+          const y = Math.min(...note.getYs(), ...stem) - (figure.join ? 24 : 11);
+          joins.push({ x: note.getAbsoluteX() + 6, y, text: figure.mark });
+        }
         if (figure.onset === undefined) return;
         const group = note.getSVGElement();
         group?.setAttribute("data-onset", String(figure.onset));
@@ -157,7 +162,13 @@ async function draw(
       if (!figure.pitches) return [];
       const ys = note.getYs();
       const stem = note.hasStem() ? Object.values(note.getStemExtents()) : [];
-      return [...ys.map((y) => y - 8), ...ys.map((y) => y + 8 + (figure.triplet ? 34 : 0)), ...stem];
+      return [
+        ...ys.map((y) => y - 8),
+        ...ys.map((y) => y + 8 + (figure.triplet ? 34 : 0)),
+        ...stem,
+        // Room for the number of the triplet, beyond the beam.
+        ...(figure.triplet ? stem.map((y) => y + (note.getStemDirection() < 0 ? 34 : -30)) : []),
+      ];
     });
     for (const { x, y, text } of joins) {
       const letter = document.createElementNS("http://www.w3.org/2000/svg", "text");

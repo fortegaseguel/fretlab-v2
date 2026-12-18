@@ -17,6 +17,8 @@ export interface Figure {
   triplet?: boolean;
   /** Technique that joins this note to the previous one. */
   join?: "H" | "P" | "sl.";
+  /** Technique of this note alone, written above it. */
+  mark?: string;
 }
 
 const plain: [number, string, boolean][] = [
@@ -37,6 +39,28 @@ const triplets: [number, string, boolean][] = [
   [80, "16", false],
 ];
 const joins = { "hammer-on": "H", "pull-off": "P", "slide-up": "sl.", "slide-down": "sl." } as const;
+
+/** Size of a bend in whole tones, as guitarists read it: ½, 1, 1½. */
+export function bendTones(semitones: number) {
+  const halves = Math.round(semitones);
+  return (halves >= 2 || !halves ? Math.floor(halves / 2) : "") + (halves % 2 ? "½" : "");
+}
+function markOf(e: MusicalEvent) {
+  const tones = bendTones(e.bendSemitones ?? 2);
+  const own =
+    e.articulation === "bend"
+      ? "↑" + tones
+      : e.articulation === "bend-release"
+        ? "↑" + tones + "↓"
+        : e.articulation === "dead"
+          ? "×"
+          : e.articulation === "ghost"
+            ? "( )"
+            : e.palm || e.articulation === "palm-mute"
+              ? "P.M."
+              : "";
+  return [own, e.vibrato || e.articulation === "vibrato" ? "∿" : ""].filter(Boolean).join(" ") || undefined;
+}
 
 /** Splits a span into figures that keep the beats visible. Null when it needs an unsupported value. */
 function split(from: number, to: number, barStart: number, thirds: Set<number>) {
@@ -113,6 +137,7 @@ export function barFigures(events: MusicalEvent[], start: number, end: number): 
         release,
         pitches,
         tieNext: i < figures.length - 1 || release > end || undefined,
+        mark: !i && onset >= start ? markOf(notes[0]) : undefined,
         join: !i && onset >= start && articulation ? joins[articulation as keyof typeof joins] : undefined,
       }),
     );

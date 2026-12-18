@@ -1053,6 +1053,8 @@ export function Guided({
   }
   const onExample = !introActive && !foundationOpen;
   const practising = onExample && focus === "practice";
+  // On a phone the task folds so that the neck stays near the top.
+  const narrow = window.matchMedia("(max-width: 760px)").matches;
   const tutorTask = study ? (
     <p>{instruction(study.intention)}</p>
   ) : (
@@ -1144,13 +1146,13 @@ export function Guided({
   ].filter((x): x is string => !!x);
   const tutorQuestion = introActive
     ? stepQuestions[chapter]?.[intro] && localizeStep(stepQuestions[chapter][intro], stepTonic)
-    : advancedUnit?.question
+    : advancedUnit?.question && !study
       ? instruction(advancedUnit.question)
       : (guide?.check ?? "¿Dónde llega la frase, qué acorde la sostiene y cuánto se mueve la mano?");
   const tutorExplanation =
     introActive || foundationOpen ? undefined : (
       <>
-        {advancedUnit?.answer && (
+        {advancedUnit?.answer && !study && (
           <p>
             <strong>{instruction(advancedUnit.answer)}</strong>
           </p>
@@ -1231,7 +1233,8 @@ export function Guided({
           <div className="example-list" role="group" aria-label="Extensión del ejemplo">
             {(
               [
-                [0, "Ejemplo breve"],
+                // The workshops already list their short examples above.
+                ...(advancedUnit ? [] : [[0, "Ejemplo breve"] as const]),
                 [STUDY, "Estudio completo · " + offered.title],
               ] as const
             ).map(([index, label]) => {
@@ -1243,7 +1246,10 @@ export function Guided({
                   aria-pressed={selected}
                   onClick={() => {
                     setExampleIndex(index);
-                    setPhase(0);
+                    // In a workshop the study gathers the four stages.
+                    setPhase(workshop ? 3 : 0);
+                    setTexture("original");
+                    setMuted([]);
                     setVariation("original");
                     setPlan("original");
                     setAuto(true);
@@ -1567,6 +1573,12 @@ export function Guided({
                   {!practising && (
                     <button onClick={() => setFoundationOpen(true)}>Repasar fundamentos</button>
                   )}
+                  {result.material?.fingering?.adapted && (
+                    <p className="meta revoice-note" role="status">
+                      En esta tonalidad y región, algún bend o ligado no cabe en la mano. Esas notas se pulsan
+                      y la melodía se conserva.
+                    </p>
+                  )}
                   {result.material?.fingering?.revoiced.length ? (
                     <p className="meta revoice-note" role="status">
                       Algunos acordes se tocan en otra disposición que la escrita para que quepan en la mano:{" "}
@@ -1587,10 +1599,17 @@ export function Guided({
                 )}
                 {practising && (
                   <div className="practice-brief">
-                    <div className="practice-task">
-                      <h3>Ahora tú</h3>
-                      {tutorTask}
-                    </div>
+                    {narrow ? (
+                      <details className="practice-task">
+                        <summary>Ahora tú · ver la tarea</summary>
+                        {tutorTask}
+                      </details>
+                    ) : (
+                      <div className="practice-task">
+                        <h3>Ahora tú</h3>
+                        {tutorTask}
+                      </div>
+                    )}
                     {tutorExamples}
                     {changes.length > 0 && (
                       <p className="practice-changes" role="status">

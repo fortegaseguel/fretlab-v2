@@ -1,6 +1,6 @@
 import { formulas, type HarmonySpan } from "./harmonic-map";
 import { chordDegrees, pc, spellOver } from "./theory";
-import type { MusicalEvent } from "./components/model";
+import { soundingPitch, type MusicalEvent } from "./components/model";
 // Melodic function of each note relative to the chord that sounds under it.
 // Rule set (explicit, not stylistic judgement):
 // - chord tone: root, guide (3rd/7th family) or other chord tone (5th, 6th, ♭9 written in the symbol);
@@ -84,8 +84,9 @@ export function analyzeRoles(
   for (const e of lead) {
     const chord = harmony.find((h) => h.start <= e.startTick && h.end > e.startTick);
     const strong = e.startTick % 480 === 0 || e.durationTicks >= 480;
-    const r = noteRole(e.pitch!, chord, scale, strong);
-    const name = spellOver(e.pitch!, chord, keyRoot);
+    const pitch = soundingPitch(e);
+    const r = noteRole(pitch, chord, scale, strong);
+    const name = spellOver(pitch, chord, keyRoot);
     const isChordTone = r.role === "root" || r.role === "guide" || r.role === "chord";
     const target = isChordTone && (arrivals.has(e.startTick) || e.startTick === lastStart);
     result.set(e.id, { ...r, name, target, label: r.label + (target ? " · objetivo" : "") });

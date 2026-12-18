@@ -51,6 +51,16 @@ export interface MusicalEvent {
   /** Fret of the index finger (hand position) for this attack. */
   position?: number;
 }
+/** Pitch heard once the bend has arrived. Other notes sound as fretted. */
+export const soundingPitch = (e: MusicalEvent) =>
+  e.pitch! + (e.articulation === "bend" ? (e.bendSemitones ?? 2) : 0);
+/** Technique written by the author of a phrase for one attack. */
+export interface Technique {
+  articulation?: Articulation;
+  bend?: number;
+  vibrato?: boolean;
+  palm?: boolean;
+}
 export interface TempoPoint {
   tick: number;
   bpm: number;

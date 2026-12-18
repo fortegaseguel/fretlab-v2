@@ -2103,7 +2103,7 @@ body:has(.floating-transport) .app-shell > main {
   fill: var(--ink);
   stroke: none;
   font:
-    600 10px/1 system-ui,
+    600 12px/1 system-ui,
     sans-serif;
   text-anchor: middle;
 }
@@ -2248,4 +2248,92 @@ body:has(.floating-transport) .app-shell > main {
 .lesson-bar .phase-stepper {
   flex: 1 1 min(100%, 560px);
   margin: 0;
+}
+/* On a phone the practice view keeps what is needed to play. The rest stays in Analizar. */
+@media (max-width: 760px) {
+  .lesson-view:has([data-focus="practice"]) .lesson-head {
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  .lesson-view:has([data-focus="practice"]) .lesson-head :is(.eyebrow, .lede, button) {
+    display: none;
+  }
+  :root .lesson-view:has([data-focus="practice"]) .lesson-head h1 {
+    font-size: 20px;
+    line-height: 1.25;
+  }
+  :root .layout-compact.workbench .workbench-center:has([data-focus="practice"]) {
+    padding: 10px 10px 20px;
+  }
+  .lesson-view:has([data-focus="practice"]) .breadcrumb {
+    margin-block: -12px 4px;
+  }
+  .practice-task {
+    display: block;
+  }
+  .practice-task > summary {
+    padding-block: 10px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  /* The transport already shows the bar. */
+  .instrument-workspace[data-focus="practice"] > .sectionhead {
+    display: none;
+  }
+  .lesson-card:has([data-focus="practice"]) .lesson-bar {
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  :root .app-shell .lesson-card:has([data-focus="practice"]) .focus-switch {
+    flex: 1 1 100%;
+  }
+  :root .app-shell .lesson-card:has([data-focus="practice"]) .focus-switch button {
+    flex: 1;
+  }
+  .lesson-card:has([data-focus="practice"]) .phase-stepper {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+  :root .app-shell .lesson-card:has([data-focus="practice"]) .phase-stepper button {
+    justify-content: center;
+    min-height: 44px;
+    padding: 4px 1px;
+    font-size: 12px;
+    letter-spacing: -0.01em;
+    text-align: center;
+  }
+  .lesson-card:has([data-focus="practice"]) .phase-num,
+  .lesson-card:has([data-focus="practice"]) .example-head .pill {
+    display: none;
+  }
+  :root .lesson-card:has([data-focus="practice"]) .example-head h2 {
+    font-size: 17px;
+  }
+  .lesson-card:has([data-focus="practice"]) .example-head .meta:not(.revoice-note) {
+    display: none;
+  }
+  .practice-brief {
+    gap: 8px;
+    margin-top: 6px;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  /* Examples in one row that scrolls sideways. */
+  :root .practice-brief > section {
+    flex-wrap: nowrap;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .practice-brief > section > h3 {
+    display: none;
+  }
+  .practice-brief .example-list {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+  :root .app-shell .practice-brief .example-list button {
+    min-height: 40px;
+    white-space: nowrap;
+  }
 }

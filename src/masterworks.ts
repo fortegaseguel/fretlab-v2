@@ -5,7 +5,7 @@ import type { StyleId } from "./style-backing";
 // Complete phrases for players who already know the concept. Each token is
 // pitches:value. Values are h, q, e, s (sixteenth) and t (triplet eighth).
 // A trailing dot lengthens the value. "r" rests. Pitches sound as written (C4 = 60).
-const values: Record<string, number> = {
+export const values: Record<string, number> = {
   h: 2,
   "h.": 3,
   q: 1,
@@ -16,8 +16,10 @@ const values: Record<string, number> = {
   t: 1 / 3,
 };
 const names = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "G#", "A", "Bb", "B"];
-const midi = (text: string) => {
-  const pc = names.indexOf(text.slice(0, -1));
+const flats: Record<string, string> = { Db: "C#", "D#": "Eb", Gb: "F#", Ab: "G#", "A#": "Bb" };
+export const pitchClass = (name: string) => names.indexOf(flats[name] ?? name);
+export const midi = (text: string) => {
+  const pc = pitchClass(text.slice(0, -1));
   if (pc < 0) throw new Error("Nota inválida " + text);
   return pc + 12 * (Number(text.slice(-1)) + 1);
 };

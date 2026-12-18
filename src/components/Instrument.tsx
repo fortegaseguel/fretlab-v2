@@ -91,8 +91,10 @@ export function Instrument({
   const [expressive, setExpressive] = useState(true);
   const compare = useRef(false);
   const hasEffects = useMemo(
-    () => score.events.some((e) => !e.muted && e.articulation && !["normal", "tie"].includes(e.articulation)),
-    [score],
+    () =>
+      material.source !== "study" &&
+      score.events.some((e) => !e.muted && e.articulation && !["normal", "tie"].includes(e.articulation)),
+    [score, material.source],
   );
   // Lessons are written plain. The performer's reading is added here and can be switched off.
   const reading = useMemo(
@@ -141,6 +143,9 @@ export function Instrument({
                     },
                   ],
                   style,
+                  undefined,
+                  undefined,
+                  score.beatsPerBar,
                 ).map((e) => ({ ...e, id: h.start + ":" + e.id, startTick: e.startTick + h.start })),
               )
           : []),
@@ -479,10 +484,10 @@ export function Instrument({
         <div className="interpretation">
           <div className="controls" role="group" aria-label="Interpretación">
             <button aria-pressed={!expressive} onClick={() => hear(false)}>
-              A · Como está escrito
+              {reading.designed ? "A · Solo notas" : "A · Como está escrito"}
             </button>
             <button aria-pressed={expressive} onClick={() => hear(true)}>
-              B · Interpretado
+              {reading.designed ? "B · Con técnicas" : "B · Interpretado"}
             </button>
           </div>
           {analysing && expressive && (

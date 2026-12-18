@@ -26,6 +26,8 @@ export interface Material {
     reach: number;
     /** Chords played in another disposition than written, explained. */
     revoiced: string[];
+    /** Some written technique had no route in this key and is picked instead. */
+    adapted?: boolean;
     shifts: { beat: number; from: number; to: number }[];
   };
 }

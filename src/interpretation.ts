@@ -1,4 +1,4 @@
-import { PPQ, type MusicalEvent, type ScoreMeasure } from "./components/model";
+import { PPQ, soundingPitch, type MusicalEvent, type ScoreMeasure } from "./components/model";
 import { measureIndex } from "./components/score-measures";
 import type { HarmonySpan } from "./harmonic-map";
 import { spellOver } from "./theory";
@@ -7,6 +7,7 @@ import { spellOver } from "./theory";
  * A performer's reading of a written phrase. Pitches, rhythm, strings and frets
  * stay as written. Accents, joined notes and vibrato are added by explicit
  * rules, and every technique is reported so that the student can judge it.
+ * When the phrase brings its own techniques, only the accents are added.
  */
 export interface Choice {
   tick: number;
@@ -15,12 +16,46 @@ export interface Choice {
 }
 const fretted = (e: MusicalEvent) => e.fret !== undefined && e.fret > 0;
 
+const technical = (e: MusicalEvent) =>
+  !!e.vibrato || !!e.palm || !!(e.articulation && !["normal", "tie"].includes(e.articulation));
+const size = (semitones: number) =>
+  semitones === 1 ? "medio tono" : semitones === 2 ? "un tono" : semitones + " semitonos";
+function describe(
+  e: MusicalEvent,
+  p: MusicalEvent | undefined,
+  name: (e: MusicalEvent, pitch?: number) => string,
+) {
+  const path = p ? `de ${name(p)} a ${name(e)}` : `hacia ${name(e)}`;
+  const tail = e.vibrato ? " Añade vibrato cuando llegue a su altura." : "";
+  switch (e.articulation) {
+    case "bend":
+      return `Bend de ${size(e.bendSemitones ?? 2)}, de ${name(e)} a ${name(e, soundingPitch(e))}. Canta la llegada antes de empujar la cuerda.${tail}`;
+    case "bend-release":
+      return `Bend y retorno de ${size(e.bendSemitones ?? 2)} desde ${name(e)}. Controla también la bajada.`;
+    case "hammer-on":
+      return `Hammer-on ${path}.${tail}`;
+    case "pull-off":
+      return `Pull-off ${path}. Deja el dedo de destino preparado.${tail}`;
+    case "slide-up":
+    case "slide-down":
+      return `Slide ${path}. Conserva la presión durante el recorrido.${tail}`;
+    case "dead":
+      return "Golpe apagado. Marca el ritmo sin altura definida.";
+    case "ghost":
+      return `Nota fantasma en ${name(e)}. Se intuye más que se oye.`;
+    case "staccato":
+      return `${name(e)} corta. Levanta la presión en cuanto suene.`;
+  }
+  if (e.palm) return `Palm mute en ${name(e)}. Apoya la palma junto al puente.`;
+  return e.vibrato ? `Vibrato en ${name(e)}. Afina primero y oscila después.` : "";
+}
+
 export function interpret(
   events: MusicalEvent[],
   measures: ScoreMeasure[],
   harmony: HarmonySpan[],
   root: number,
-): { events: MusicalEvent[]; choices: Choice[] } {
+): { events: MusicalEvent[]; choices: Choice[]; designed: boolean } {
   const attacks = new Map<number, MusicalEvent[]>();
   for (const e of events)
     if (e.track === "lead" && e.pitch !== undefined && !e.muted)
@@ -30,9 +65,10 @@ export function interpret(
   const choices: Choice[] = [];
   const arrivals = new Set(harmony.filter((h, i) => i && h.root !== harmony[i - 1].root).map((h) => h.start));
   const peak = Math.max(...groups.flatMap(([, notes]) => notes.map((n) => n.pitch!)));
-  const name = (e: MusicalEvent) =>
+  const designed = events.some((e) => e.track === "lead" && technical(e));
+  const name = (e: MusicalEvent, pitch = e.pitch!) =>
     spellOver(
-      e.pitch!,
+      pitch,
       harmony.find((h) => h.start <= e.startTick && e.startTick < h.end),
       root,
     );
@@ -60,6 +96,13 @@ export function interpret(
         attackOffsetTicks: voice ? voice * 7 : undefined,
       });
     });
+    if (designed) {
+      const e = notes[0],
+        p = groups[i - 1]?.[1].at(-1);
+      const text = technical(e) && describe(e, p, name);
+      if (text) choices.push({ tick, bar, text });
+      return;
+    }
     if (notes.length !== 1) return;
     const e = notes[0];
     const next = groups[i + 1]?.[0] ?? Infinity;
@@ -110,6 +153,7 @@ export function interpret(
   return {
     events: events.map((e) => (changes.has(e) ? { ...e, ...changes.get(e) } : e)),
     choices: choices.sort((a, b) => a.tick - b.tick),
+    designed,
   };
 }
 

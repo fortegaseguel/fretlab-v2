@@ -1,3 +1,4 @@
+import { bendTones } from "./notation-figures";
 import { memo, useEffect, useMemo, useRef, type CSSProperties } from "react";
 import { measureIndex } from "./score-measures";
 import type { MusicalEvent, ScoreMeasure } from "./model";
@@ -267,7 +268,7 @@ export const Tablature = memo(function Tablature({
                   ...(event.articulation && event.articulation !== "normal" ? [event.articulation] : []),
                   ...(event.vibrato ? ["vibrato"] : []),
                   ...(event.palm ? ["palm-mute"] : []),
-                  ...(event.bendSemitones ? [event.bendSemitones + " st"] : []),
+                  ...(event.bendSemitones ? [bendTones(event.bendSemitones)] : []),
                 ]),
               ),
             ];

@@ -312,3 +312,28 @@ En los estudios instrumentales de cuatro compases, «Practicar enlaces» calcula
 - Los veinte se abrieron en Chromium sin errores. Se comprobó la reproducción, el cambio a Ejemplo breve, las etapas y la transposición de la consigna.
 - Falta validarlos con guitarra: tempo, comodidad de las digitaciones e interés musical.
 - Varios ejemplos originales de conducción bidireccional usan duraciones como 0,65 pulsos, sin figura convencional. En ellos la partitura remite a la tablatura.
+
+## 0.21 · Estudios avanzados con técnicas escritas
+
+### Contenido
+
+- Quince estudios originales de 8 a 16 compases, uno por unidad en Desarrollo melódico y ritmo, Escalas sobre el dominante, El momento de resolver, Estructuras superiores y voicings, y Del motivo al solo. Incluyen un 5/4 dórico, un vals en menor, un blues menor de doce compases con bends, funk con palm mute y golpes apagados, balada en drop 2, tríadas superpuestas, sustitución tritonal y una melodía con tres armonizaciones. Navegación conserva sus ejemplos breves.
+- En los talleres aparecen como «Estudio completo» junto a los cuatro ejemplos, que no cambian. Al elegirlo se pasa a la última etapa y «Ahora tú» muestra su consigna.
+
+### Técnicas, digitación y lectura
+
+- Un estudio puede indicar bend, bend con retorno, slide, hammer-on, pull-off, vibrato, palm mute, nota apagada y staccato. La digitación los tiene en cuenta: los ligados y slides comparten cuerda, y los bends van en las tres primeras cuerdas desde el traste 5.
+- Si una tonalidad o región no admite todas las técnicas escritas, los bends pasan a la nota de llegada, se conserva la melodía y la lección lo avisa. Ocurre en 5 de las 12 tonalidades del blues menor con la región inicial.
+- Con técnicas escritas, el intérprete solo añade acentos. A reproduce las notas solas y B las técnicas, explicadas por compás en Analizar.
+- La partitura señala bends, vibrato, palm mute y notas apagadas. Los bends se leen en tonos (½, 1, 1½) también en la tablatura. Las funciones de las notas usan la altura de llegada del bend.
+- La base acompaña compases de 3, 5 y 7 tiempos y dos acordes por compás.
+
+### Móvil
+
+- A 375 px, la vista Practicar compacta cabecera, etapas y ejemplos y pliega la consigna. El mástil empieza a 609 px en los talleres. El reproductor flotante todavía puede taparlo y se puede minimizar o acoplar.
+
+### Verificación y pendientes
+
+- 175 pruebas, tipos y compilación de producción. Los quince estudios se digitan en 12 tonalidades sin cambiar voicings. En la tonalidad original todos usan una mano de cuatro trastes y solo uno tiene un cambio de posición de más de dos trastes en menos de 0,3 s.
+- Los quince se abrieron en Chromium sin errores. Se reprodujeron el funk y el 5/4 durante varios compases.
+- Sin validar de oído con guitarra: interés musical, tempo, comodidad de los bends y base en 3/4 y 5/4. Sin probar en teléfono ni tablet físicos.

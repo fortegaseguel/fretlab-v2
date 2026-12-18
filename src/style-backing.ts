@@ -86,12 +86,24 @@ const patterns: Record<StyleId, BackingPattern> = {
     chord: [0, 2.5],
   },
 };
+/** Bars of five and seven are felt as 3+2 and 4+3. Others repeat the four-beat pattern. */
+function groups(duration: number, meter: number) {
+  const cycle = meter === 5 ? [3, 2] : meter === 7 ? [4, 3] : meter === 6 || meter === 3 ? [3] : [4];
+  const out: [number, number][] = [];
+  for (let at = 0, i = 0; at < duration; i++) {
+    const limit = Math.min(cycle[i % cycle.length], duration - at);
+    out.push([at, limit]);
+    at += limit;
+  }
+  return out;
+}
 /** Deterministic patterns; pitches follow each chord rather than a global scale. */
 export function backingEvents(
   chords: BackingChord[],
   style: StyleId,
   seed = 17,
   overrides?: Partial<BackingPattern>,
+  meter = 4,
 ): MusicalEvent[] {
   const events: MusicalEvent[] = [];
   let beat = 0,
@@ -121,9 +133,8 @@ export function backingEvents(
   chords.forEach((chord, chordIndex) => {
     const root = chord.bassMidi ?? 36 + pc(chord.bass ?? chord.root),
       upper = chord.intervals.filter((i) => i !== 0).slice(0, 4);
-    for (let bar = 0; bar < chord.duration; bar += 4) {
-      const limit = Math.min(4, chord.duration - bar),
-        at = beat + bar;
+    for (const [bar, limit] of groups(chord.duration, meter)) {
+      const at = beat + bar;
       const drums = (hits: readonly number[], pitch: number, velocity: number) =>
         hits
           .filter((h) => h < limit)
@@ -139,7 +150,7 @@ export function backingEvents(
             chord.next !== undefined &&
             i > 0 &&
             i === hits.length - 1 &&
-            bar + 4 >= chord.duration;
+            bar + limit >= chord.duration;
           const arrival = leading ? 36 + pc(chord.next!) : 0;
           // Boogie line on dominants, chord tones on every other quality.
           const line = [4, 10].every((n) => chord.intervals.includes(n)) ? [0, 4, 7, 9] : chord.intervals;

@@ -5,6 +5,7 @@ import { curriculum, chapterLabels, chapterOrder } from "./curriculum";
 import { originalLevels, tunes } from "./guided-material";
 import { thirds, triads } from "./pilot-guides";
 import { legacyStudies } from "./legacy-studies";
+import { advancedStudies } from "./advanced-studies";
 
 export const structuredChapters = ["thirds", "triads", "sevenths"];
 
@@ -50,6 +51,7 @@ export function levelsFor(chapter: string) {
 export const STUDY = -1;
 /** Complete study of a unit inherited from V1, if it has one. */
 export function studyFor(chapter: string, unit: number) {
+  if (advancedStudies[chapter]) return advancedStudies[chapter][unit];
   const units =
     chapter === "thirds"
       ? thirds
