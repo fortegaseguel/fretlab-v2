@@ -428,3 +428,21 @@ En los estudios instrumentales de cuatro compases, «Practicar enlaces» calcula
 - Navegador: todos los capítulos, estudios y etapas, y los accesos desde índice, objetivos, temas y Consulta, en escritorio y en ancho de móvil.
 - Falta validar de oído y con guitarra las rearmonizaciones y los estudios nuevos.
 - El progreso se guarda por posición: en Repertorio, las piezas cambiadas heredan la marca de la que ocupaba su lugar.
+
+## 0.27 · Piloto «Por capas»
+
+Un hilo para toda la app: qué notas tienes sobre este acorde y cuál puedes añadir. El enfoque se inspira en *Armonía en Capas*, de Pedro Bellora. Los textos, los ejercicios y el código son propios, y la lección cita la fuente.
+
+### Nuevo
+
+- **Capítulo «Por capas: una nota, dos, tres»**, el primero del nivel 1: 8 lecciones con cuatro ejercicios, para fundamental, tercera y quinta. Cada una se abre con «Ya tienes · Sumas · Qué cambia al oírlo».
+- **Control de capas:** la misma frase con una, dos o tres notas por acorde, sobre blues, ii–V–I mayor y ii–V–i menor, en cinco zonas y doce tonalidades. Sustituye a la barra de región solo en este capítulo.
+- **Mástil por capas:** muestra las notas disponibles del acorde que suena, con un color por función. Añadir una capa no mueve las notas anteriores.
+- **Hilo conductor:** se elige una nota por acorde y la app añade adornos de la tríada o de la escala.
+- **Improvisación restringida:** el mástil ofrece solo las notas de la capa, también sobre las canciones. La base sigue sonando al cambiar de capa o de zona.
+- La portada y el objetivo «Empiezo desde cero» llevan a este capítulo. Los selectores de tonalidad escriben B♭ y no A♯.
+
+### Verificación y pendientes
+
+- `layers.test.ts` comprueba cada ejercicio en todas las combinaciones: notas de la capa, zona y tres cuerdas agudas.
+- Falta probarlo con guitarra y decidir si el método ayuda. Si convence, siguen cuatríada, pentatónica, modos, bebop y cromática, y las tres frases de apertura en los demás capítulos.

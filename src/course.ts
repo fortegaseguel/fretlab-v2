@@ -117,6 +117,7 @@ export const chapterSummaries: Record<string, string> = {
   timing: "Anticipaciones, retardos, cadencia rota y resolución en menor.",
   harmony: "Tríadas sobre dominantes, disminuidos, sustitución tritonal, drop 2 y drop 3.",
   solos: "Desarrollo de un solo, diálogo de blues y funk y rearmonización de una melodía.",
+  layers: "Qué tocar sobre un acorde: empieza con una nota, suma otra y escucha qué cambia.",
   thirds: "Distancias, terceras y sextas: el material de una segunda voz.",
   triads: "Apilar terceras, reconocer cualidades e inversiones y enlazarlas.",
   sevenths: "La cuarta voz: maj7, m7, 7 y m7♭5 como arpegios y notas guía.",
@@ -132,7 +133,7 @@ export const chapterSummaries: Record<string, string> = {
 };
 
 export const levelSummaries: Record<string, string> = {
-  n1: "Intervalos, tríadas y tétradas: la base de todo lo demás.",
+  n1: "Qué nota tocar sobre un acorde, y cómo se suman las demás hasta la tétrada.",
   n2: "Encontrar cualquier estructura dentro de una región del mástil.",
   n3: "Convertir notas en frases con dirección, ritmo y llegada.",
   n4: "Elegir escalas por el acorde y oír su color característico.",
@@ -143,7 +144,8 @@ export const levelSummaries: Record<string, string> = {
 
 /** Goal-oriented entry points: no placement test, enter wherever you want. */
 export const goals: { label: string; chapter: string }[] = [
-  { label: "Empiezo desde cero", chapter: "thirds" },
+  { label: "Empiezo desde cero", chapter: "layers" },
+  { label: "Conozco las notas y no sé qué tocar", chapter: "layers" },
   { label: "Quiero entender los acordes", chapter: "triads" },
   { label: "Quiero tocar séptimas", chapter: "sevenths" },
   { label: "Ya improviso con pentatónicas", chapter: "pent" },

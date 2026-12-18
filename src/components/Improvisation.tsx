@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { readLibrary, type Material } from "../session";
 import { realize, tuneExample, tunes } from "../guided-material";
 import { importGuitarPro } from "../importer";
@@ -34,6 +34,7 @@ export function Improvisation({
   onRegion,
   strings,
   onStrings,
+  bar,
 }: {
   chapter: string;
   lesson?: Material;
@@ -46,6 +47,8 @@ export function Improvisation({
   onRegion: (min: number, max: number) => void;
   strings: number[];
   onStrings: (strings: number[]) => void;
+  /** Controls of the lesson, in place of the region ones. */
+  bar?: ReactNode;
 }) {
   const [files, setFiles] = useState(() => readLibrary().filter((m) => m.source === "import"));
   const [choice, choose] = useState(lesson?.harmony?.length ? "lesson" : "song:0");
@@ -64,15 +67,25 @@ export function Improvisation({
       return realize(tune, a, b, {}, delta);
     }
   }, [lesson, choice, files, gp, min, max, strings, delta]);
+  // By layers, a song keeps the same restriction: the notes in play and the zone.
+  const layer = gp ? undefined : lesson?.layer;
+  const harmonyKey = JSON.stringify(base.harmony);
+  const silence = useMemo(
+    () => ({ harmony: base.harmony, score: { ...base.score, events: [] } }),
+    [harmonyKey, base.score.durationTicks],
+  );
   const material = useMemo(
     () =>
-      gp || guide
-        ? base
-        : {
-            ...base,
-            score: { ...base.score, events: base.score.events.map((e) => ({ ...e, muted: true })) },
-          },
-    [base, gp, guide],
+      layer
+        ? // The accompaniment goes on while the student changes the layer or the zone.
+          { ...base, layer, ...(guide ? {} : { ...silence, min, max }) }
+        : gp || guide
+          ? base
+          : {
+              ...base,
+              score: { ...base.score, events: base.score.events.map((e) => ({ ...e, muted: true })) },
+            },
+    [base, gp, guide, layer, silence, min, max],
   );
   async function upload(file: File) {
     try {
@@ -157,7 +170,7 @@ export function Improvisation({
           )}
           {changes.length > 0 && (
             <>
-              <h3>Qué tocar en cada acorde</h3>
+              <h3>{layer ? "Tus notas en cada acorde" : "Qué tocar en cada acorde"}</h3>
               <ul className="improv-chords">
                 {changes.map(([name, h]) => {
                   const origin = chordOrigins(h, base.root)[0];
@@ -168,10 +181,11 @@ export function Improvisation({
                       <strong>{name}</strong>
                       <span>
                         {formation(h)
+                          .slice(0, layer?.size)
                           .map((x) => x.note)
                           .join(" · ")}
                       </span>
-                      {scale && (
+                      {scale && !layer && (
                         <small>
                           {spell(h.root, 0, "1")} {scale.name.toLowerCase()}:{" "}
                           {scale.notes.map((n, i) => spell(h.root, n, String(i + 1))).join(" ")}
@@ -192,7 +206,8 @@ export function Improvisation({
       }
       center={
         <section className="lesson-card improv-stage" aria-label="Instrumento para improvisar">
-          {!gp && (
+          {!gp && bar}
+          {!gp && !bar && (
             <RegionBar
               min={min}
               max={max}
@@ -204,7 +219,7 @@ export function Improvisation({
             />
           )}
           <Instrument
-            key={choice + ":" + base.root + ":" + min + "-" + max}
+            key={choice + ":" + base.root + (bar ? "" : ":" + min + "-" + max)}
             material={material}
             improvising
             demonstrate={!gp}

@@ -20,6 +20,8 @@ export interface Material {
   style?: StyleId;
   parentId?: string;
   registerShift?: number;
+  /** Lessons by layers: how many notes of each chord are in play, and the strings they use. */
+  layer?: { size: number; strings: number[]; neckEnd: number };
   lesson?: LessonContext;
   /** How the route was fingered: hand opening used, allowed maximum and position shifts. */
   fingering?: {

@@ -13,6 +13,7 @@ export const chapterLabels: Record<string, string> = {
   interchange: "Intercambio modal",
   harmony: "Estructuras superiores y voicings",
   solos: "Del motivo al solo",
+  layers: "Por capas: una nota, dos, tres",
   thirds: "Intervalos y segunda voz",
   triads: "Tríadas y construcción",
   sevenths: "Tétradas y arpegios",
@@ -29,8 +30,10 @@ export const curriculum: Level[] = [
   {
     id: "n1",
     title: "Nivel 1 · Fundamentos y lenguaje musical",
-    chapters: ["thirds", "triads", "sevenths"],
+    chapters: ["layers", "thirds", "triads", "sevenths"],
     topics: [
+      { title: "Fundamental, tercera y quinta sobre una progresión", status: "ok", chapter: "layers" },
+      { title: "Ritmo, anticipación y retraso con pocas notas", status: "ok", chapter: "layers" },
       { title: "Intervalos ascendentes y descendentes", status: "ok", chapter: "thirds" },
       { title: "Inversiones interválicas", status: "ok", chapter: "thirds" },
       { title: "Construcción y reconocimiento de tríadas", status: "ok", chapter: "triads" },
