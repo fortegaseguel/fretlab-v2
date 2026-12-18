@@ -139,3 +139,37 @@
 .rhythm-diagram > .pulse { border-left:1px solid #64748b88; }
 .rhythm-diagram > .attack { background:#16a34a30; }
 .rhythm-diagram > .held { background:#2563eb22; }
+
+/* Funciones de las notas: mismo código de color en mástil y franja. */
+:root { --role-root:#f3b583; --role-guide:#3fb950; --role-chord:#58a6ff; --role-tension:#d29922; --role-passing:#8b949e; --role-chromatic:#bc8cff; }
+:root[data-theme="light"] { --role-root:#b4591d; --role-guide:#1a7f37; --role-chord:#0969da; --role-tension:#9a6700; --role-passing:#656d76; --role-chromatic:#8250df; }
+.note-roles { display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:center; justify-content:space-between; margin:.4rem 0; }
+.note-role-chips { display:flex; flex-wrap:wrap; gap:4px; }
+.note-role { display:grid; min-width:42px; padding:.2rem .35rem; text-align:center; border-radius:var(--control-radius); border:1px solid var(--line); border-bottom:3px solid var(--role-color,var(--line)); background:var(--surface); }
+.note-role small { color:var(--faint); }
+.note-role.sounding { background:var(--active-surface); outline:2px solid var(--accent); }
+.note-role.role-target { box-shadow:inset 0 0 0 2px var(--role-color); }
+.role-root { --role-color:var(--role-root); } .role-guide { --role-color:var(--role-guide); } .role-chord { --role-color:var(--role-chord); }
+.role-tension { --role-color:var(--role-tension); } .role-passing { --role-color:var(--role-passing); } .role-chromatic { --role-color:var(--role-chromatic); }
+.note-role-legend { display:flex; flex-wrap:wrap; gap:.3rem .8rem; font-size:.8rem; color:var(--faint); }
+.note-role-legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:4px; background:var(--role-color); vertical-align:middle; }
+.note-role-legend .role-target i { --role-color:transparent; border:2px solid var(--ink); width:8px; height:8px; }
+.fretboard .fret-cell.playing[class*="role-"] span { background:var(--role-color); color:var(--desk); outline:2px solid var(--finger-ring); }
+.fretboard .fret-cell.playing.role-target span { outline:3px double var(--finger-ring); outline-offset:1px; }
+
+/* Editor de progresión */
+.progression-editor-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:.5rem; margin:.5rem 0; }
+.progression-slot { display:grid; gap:.3rem; padding:.45rem; border:1px solid var(--line); border-radius:var(--panel-radius); background:var(--surface); }
+.progression-slot.changed { border-color:var(--warning); }
+.progression-slot label { display:grid; font-size:.8rem; color:var(--faint); }
+
+/* Catálogo por niveles */
+.curriculum-level { margin:.6rem 0 .9rem; }
+.curriculum-level h4 { margin:.2rem 0 .3rem; font-size:.78rem; letter-spacing:.02em; color:var(--faint); text-transform:uppercase; }
+.curriculum-topics summary { font-size:.8rem; color:var(--faint); cursor:pointer; }
+.curriculum-topics ul { list-style:none; padding:0; margin:.3rem 0; display:grid; gap:.25rem; }
+.curriculum-topics li { display:grid; font-size:.82rem; padding-left:.5rem; border-left:3px solid var(--line); }
+.curriculum-topics li button { all:unset; cursor:pointer; text-decoration:underline dotted; }
+.curriculum-topics li small { color:var(--faint); }
+.curriculum-topics .topic-ok { border-left-color:var(--success); } .curriculum-topics .topic-partial { border-left-color:var(--warning); } .curriculum-topics .topic-pending { border-left-color:var(--line); opacity:.75; }
+.imported-context { display:grid; gap:.5rem; margin:.5rem 0; }
