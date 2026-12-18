@@ -23,14 +23,14 @@ export function TheoryDesk({
     notes = formation(h);
   return (
     <details className="theory-desk">
-      <summary>Referencia armónica · {chordName(h)}</summary>
+      <summary>Referencia armónica · {chordName(h, root)}</summary>
       <label>
         Acorde{" "}
         <select value={selected} onChange={(e) => setSelected(e.target.value)}>
           <option value="follow">Seguir reproducción</option>
           {unique.map((c) => (
             <option key={c.root + ":" + c.quality} value={c.root + ":" + c.quality}>
-              {chordName(c)}
+              {chordName(c, root)}
             </option>
           ))}
         </select>

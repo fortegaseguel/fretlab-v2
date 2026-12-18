@@ -68,7 +68,12 @@ export function useTransport(
     for (let i = 0; i < lead; i++)
       a.play(i === 0 ? 84 : 79, "click", startAudio + i * 480 * seconds, 0.08, 0.7, tone);
     for (const [i, e] of score.events.entries()) {
-      if (e.pitch === undefined || e.startTick >= range[1] || e.startTick + e.durationTicks <= start)
+      if (
+        e.muted ||
+        e.pitch === undefined ||
+        e.startTick >= range[1] ||
+        e.startTick + e.durationTicks <= start
+      )
         continue;
       const attack = Math.max(start, e.startTick);
       const end = Math.min(range[1], e.startTick + e.durationTicks);

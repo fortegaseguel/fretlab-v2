@@ -25,9 +25,22 @@ export const formulas = {
   m7b5: [0, 3, 6, 10],
 };
 const pc = (n: number) => ((n % 12) + 12) % 12;
-export function chordName(h: HarmonySpan) {
+const tonicNames = ["C", "D♭", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
+const letterNames = ["C", "D", "E", "F", "G", "A", "B"];
+const letterPcs = [0, 2, 4, 5, 7, 9, 11];
+const degreeSteps = [0, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 6];
+/** Spell a pitch class by its degree in a key (B♭ in F, A♯ never), or plainly without a key. */
+export function spellIn(pitch: number, tonic?: number) {
+  if (tonic === undefined) return noteName(pc(pitch));
+  const semis = pc(pitch - tonic);
+  const letter = (letterNames.indexOf(tonicNames[pc(tonic)][0]) + degreeSteps[semis]) % 7;
+  const diff = pc(pitch - letterPcs[letter]);
+  if (diff > 2 && diff < 10) return noteName(pc(pitch));
+  return letterNames[letter] + (diff <= 2 ? "♯".repeat(diff) : "♭".repeat(12 - diff));
+}
+export function chordName(h: HarmonySpan, tonic?: number) {
   return (
-    noteName(pc(h.root)) +
+    spellIn(h.root, tonic) +
     {
       major: "",
       minor: "m",
@@ -42,7 +55,7 @@ export function chordName(h: HarmonySpan) {
       m6: "m6",
       m7b5: "m7♭5",
     }[h.quality] +
-    (h.bass !== undefined && pc(h.bass) !== pc(h.root) ? "/" + noteName(pc(h.bass)) : "")
+    (h.bass !== undefined && pc(h.bass) !== pc(h.root) ? "/" + spellIn(h.bass, tonic) : "")
   );
 }
 export function chordAt(notes: number[], start: number, end: number): HarmonySpan | undefined {

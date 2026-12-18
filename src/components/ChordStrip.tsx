@@ -3,11 +3,13 @@ import type { ScoreMeasure } from "./model";
 export function ChordStrip({
   measures,
   harmony,
+  tonic,
   tick,
   onSeek,
 }: {
   measures: ScoreMeasure[];
   harmony: HarmonySpan[];
+  tonic?: number;
   tick: number;
   onSeek: (n: number) => void;
 }) {
@@ -40,7 +42,7 @@ export function ChordStrip({
                               : "Escrito"
                     }
                   >
-                    {chordName(h)}
+                    {chordName(h, tonic)}
                     {h.partial ? "*" : ""}
                     <small>
                       {h.origin === "inferred"

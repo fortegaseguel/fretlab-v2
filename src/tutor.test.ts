@@ -52,6 +52,8 @@ const snap: TutorSnapshot = {
   strings: 6,
   region: "0-12",
   edits: 0,
+  texture: "original",
+  voices: "",
 };
 
 describe("tutor", () => {
@@ -93,5 +95,12 @@ describe("tutor", () => {
     expect(later.map((s) => s.id)).not.toContain("variation:thirds");
     const intro = suggestFor({ ...base, introStep: 0 });
     expect(intro.map((s) => s.action.type)).toEqual(["listen", "transpose", "playground"]);
+  });
+  it("spells chord roots from the key", () => {
+    const e = {
+      ...line(5, "major", [65, 67, 69]),
+      chords: [{ root: 10, quality: "major", start: 0, end: 1920 }],
+    };
+    expect(describeMaterial(e as never, 0).join(" ")).toContain("Acordes: B♭.");
   });
 });

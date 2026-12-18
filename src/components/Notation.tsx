@@ -137,6 +137,28 @@ function measure(events: MusicalEvent[], bar: number, barTicks = 4 * PPQ, start 
   return rest(end - cursor) ? notes : null;
 }
 
+type MeasureNotes = NonNullable<ReturnType<typeof measure>>;
+/** One or two notation voices: a lone line, or upper (melody) over lower (accompaniment). */
+function measureParts(events: MusicalEvent[], bar: number, barTicks: number, start?: number) {
+  const lower = events.filter((e) => e.part === "lower");
+  if (!lower.length) {
+    const single = measure(events, bar, barTicks, start);
+    return single ? { upper: single } : null;
+  }
+  const from = start ?? bar * barTicks;
+  const inBar = lower.some((e) => e.startTick < from + barTicks && e.startTick + e.durationTicks > from);
+  const upper = measure(
+    events.filter((e) => e.part !== "lower"),
+    bar,
+    barTicks,
+    start,
+  );
+  const below = inBar ? measure(lower, bar, barTicks, start) : null;
+  if (!upper || (inBar && !below)) return null;
+  return below ? { upper, lower: below } : { upper };
+}
+type Parts = { upper: MeasureNotes; lower?: MeasureNotes } | null;
+
 function StaffMeasure({
   notes,
   bar,
@@ -146,7 +168,7 @@ function StaffMeasure({
   onSeek,
   beatsPerBar = 4,
 }: {
-  notes: ReturnType<typeof measure>;
+  notes: Parts;
   bar: number;
   clef: "treble" | "bass";
   concertPitch?: boolean;
@@ -172,28 +194,35 @@ function StaffMeasure({
           .addClef(clef)
           .addTimeSignature(`${beatsPerBar}/4`);
         stave.setContext(context).draw();
-        const tickables = notes.map(({ duration, dotted, pitches }) => {
-          const note = new StaveNote({
-            keys: pitches
-              ?.sort((a, b) => a - b)
-              .map(
-                (pitch) => `${pitchNames[pitch % 12]}/${Math.floor(pitch / 12) - (concertPitch ? 1 : 0)}`,
-              ) ?? ["b/4"],
-            duration,
-            clef,
-            type: pitches ? "n" : "r",
-            dots: dotted ? 1 : 0,
+        const build = (part: MeasureNotes, stemDirection?: number) =>
+          part.map(({ duration, dotted, pitches }) => {
+            const note = new StaveNote({
+              keys: pitches
+                ?.slice()
+                .sort((a, b) => a - b)
+                .map(
+                  (pitch) => `${pitchNames[pitch % 12]}/${Math.floor(pitch / 12) - (concertPitch ? 1 : 0)}`,
+                ) ?? [stemDirection === -1 ? "d/4" : "b/4"],
+              duration,
+              clef,
+              type: pitches ? "n" : "r",
+              dots: dotted ? 1 : 0,
+              ...(stemDirection ? { stemDirection } : {}),
+            });
+            if (dotted) Dot.buildAndAttach([note]);
+            return note;
           });
-          if (dotted) Dot.buildAndAttach([note]);
-          return note;
-        });
-        const voice = new Voice({
-          numBeats: beatsPerBar,
-          beatValue: 4,
-        }).addTickables(tickables);
-        Accidental.applyAccidentals([voice], "C");
-        new Formatter().joinVoices([voice]).formatToStave([voice], stave);
-        voice.draw(context, stave);
+        const two = !!notes.lower;
+        const upperNotes = build(notes.upper, two ? 1 : undefined);
+        const lowerNotes = notes.lower ? build(notes.lower, -1) : [];
+        const voices = [upperNotes, ...(two ? [lowerNotes] : [])].map((tickables) =>
+          new Voice({ numBeats: beatsPerBar, beatValue: 4 }).addTickables(tickables),
+        );
+        Accidental.applyAccidentals(voices, "C");
+        new Formatter().joinVoices(voices).formatToStave(voices, stave);
+        voices.forEach((v) => v.draw(context, stave));
+        const tickables = [...upperNotes, ...lowerNotes];
+        const onsets = [...notes.upper, ...(notes.lower ?? [])];
         {
           const svg = element.querySelector("svg");
           if (svg) {
@@ -207,7 +236,7 @@ function StaffMeasure({
           }
         }
         tickables.forEach((tickable, index) => {
-          const onset = notes[index];
+          const onset = onsets[index];
           if (onset.tick === undefined || onset.endTick === undefined) return;
           const element = tickable.getSVGElement();
           element?.setAttribute("data-onset", String(onset.tick));
@@ -294,9 +323,9 @@ export function Notation({
   const bar = Math.min(bounds[1], Math.max(bounds[0], activeBar));
   const item = measures?.[bar];
   const measureKey = JSON.stringify(
-    measure(events, bar, item ? item.end - item.start : barTicks, item?.start),
+    measureParts(events, bar, item ? item.end - item.start : barTicks, item?.start),
   );
-  const notes = useMemo(() => JSON.parse(measureKey) as ReturnType<typeof measure>, [measureKey]);
+  const notes = useMemo(() => JSON.parse(measureKey) as Parts, [measureKey]);
 
   return (
     <div className="study-notation">
@@ -354,7 +383,7 @@ export function NotationSystems({
 }) {
   const host = useRef<HTMLDivElement>(null);
   const measures = useMemo(
-    () => layout.map(({ start, end }, bar) => measure(events, bar, end - start, start)),
+    () => layout.map(({ start, end }, bar) => measureParts(events, bar, end - start, start)),
     [events, layout],
   );
   useEffect(() => {

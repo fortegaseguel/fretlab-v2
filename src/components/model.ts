@@ -32,6 +32,12 @@ export interface MusicalEvent {
   pitchCurve?: { at: number; semitones: number }[];
   continued?: boolean;
   attackOffsetTicks?: number;
+  /** Written voice of a polyphonic texture (melody, second, inner, bass). */
+  voice?: string;
+  /** Notation part: "upper" stems up (melody), "lower" stems down (accompaniment). */
+  part?: "upper" | "lower";
+  /** Shown but not heard: the learner plays this voice. */
+  muted?: boolean;
 }
 export interface TempoPoint {
   tick: number;

@@ -73,7 +73,7 @@ function localCost(v: Position[], options: FingeringOptions) {
 }
 function anchors(v: Position[], min: number, max: number, options: FingeringOptions) {
   const frets = v.filter((p) => p.fret > 0).map((p) => p.fret);
-  const low = Math.max(1, min, frets.length ? Math.max(...frets) - 3 : 1);
+  const low = Math.max(1, min, frets.length ? Math.max(...frets) - Math.max(3, options.maxSpan ?? 3) : 1);
   const high = Math.min(Math.max(1, max), frets.length ? Math.min(...frets) : Math.max(1, max));
   return Array.from({ length: Math.max(0, high - low + 1) }, (_, i) => low + i).sort(
     (a, b) => Math.abs(a - (options.anchor ?? 5)) - Math.abs(b - (options.anchor ?? 5)),

@@ -306,7 +306,7 @@ export function Instrument({
           </select>
         </label>
       </div>
-      <ChordStrip measures={measures} harmony={harmony} tick={t.tick} onSeek={t.seek} />
+      <ChordStrip measures={measures} harmony={harmony} tonic={root} tick={t.tick} onSeek={t.seek} />
       {showRoles && harmony.length > 0 && (
         <NoteRoleStrip
           events={score.events}

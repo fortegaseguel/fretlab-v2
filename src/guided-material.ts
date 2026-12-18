@@ -379,3 +379,95 @@ export function realize(
     registerShift: octave,
   };
 }
+
+/**
+ * Realize independent written voices (different rhythms allowed). Each onset is fingered with every
+ * note sounding at that instant, so held notes keep a string free. A held note re-attacks only if the
+ * fingering has to move it. The hand stretch widens from the requested span to 5 frets if needed.
+ */
+export function realizeVoiced(
+  e: Example,
+  voiced: VoicedNoteInput[],
+  min: number,
+  max: number,
+  policy: FingeringOptions = {},
+  delta = 0,
+  register: number | "auto" = "auto",
+): { material: Material; span: number; reattacks: number } {
+  const EPS = 1e-6;
+  const notes = voiced.map((n, id) => ({ ...n, id, pitch: n.pitch + delta }));
+  const onsets = [...new Set(notes.map((n) => +n.start.toFixed(6)))].sort((a, b) => a - b);
+  const sets = onsets.map((t) =>
+    notes.filter((n) => n.start <= t + EPS && n.start + n.dur > t + EPS).sort((a, b) => a.pitch - b.pitch),
+  );
+  const requested = policy.maxSpan ?? 3;
+  let solution: ReturnType<typeof nearestRegion> = null,
+    span = requested;
+  for (span = requested; span <= 5 && !solution; span++)
+    solution = nearestRegion(
+      sets.map((s) => s.map((n) => n.pitch)),
+      min,
+      max,
+      { ...policy, maxSpan: span },
+      register,
+    );
+  span--;
+  if (!solution)
+    throw new Error(
+      "No existe una digitación para todas las voces con las cuerdas habilitadas, ni siquiera abriendo la mano a 5 trastes. Prueba una textura más simple, otra región o habilita más cuerdas.",
+    );
+  const { path, octave } = solution;
+  const events: MusicalEvent[] = [];
+  let reattacks = 0;
+  const open = new Map<number, MusicalEvent>();
+  sets.forEach((set, i) => {
+    const t = onsets[i];
+    set.forEach((n, j) => {
+      const pos = path[i][j];
+      const string = 6 - pos.string;
+      const current = open.get(n.id);
+      if (current && current.string === string && current.fret === pos.fret) return;
+      if (current) {
+        current.durationTicks = Math.round(t * 480) - current.startTick;
+        reattacks++;
+      }
+      const event: MusicalEvent = {
+        id: n.id + ":" + i,
+        track: "lead",
+        pitch: n.pitch + octave,
+        startTick: Math.round(t * 480),
+        durationTicks: Math.round((n.start + n.dur - t) * 480),
+        velocity: n.voice === "melody" ? 96 : n.voice === "bass" ? 80 : 68,
+        string,
+        fret: pos.fret,
+        voice: n.voice,
+        part: n.voice === "melody" || n.voice === "second" ? "upper" : "lower",
+      };
+      open.set(n.id, event);
+      events.push(event);
+    });
+  });
+  events.sort((a, b) => a.startTick - b.startTick || (b.pitch ?? 0) - (a.pitch ?? 0));
+  return {
+    span,
+    reattacks,
+    material: {
+      id: crypto.randomUUID(),
+      title: e.title,
+      source: "study",
+      score: {
+        events,
+        durationTicks: Math.round(e.beats * 480),
+        tempo: [{ tick: 0, bpm: 84 }],
+        beatsPerBar: e.meter,
+      },
+      harmony: e.chords.map((h) => ({ ...h, root: pc(h.root + delta) })),
+      tuning: [...tuning],
+      root: pc(e.root + delta),
+      min: solution.min,
+      max: solution.max,
+      registerShift: octave,
+    },
+  };
+}
+export type VoicedNoteInput = { pitch: number; start: number; dur: number; voice: string };

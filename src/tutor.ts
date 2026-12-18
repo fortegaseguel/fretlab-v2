@@ -5,6 +5,7 @@ import type { Example } from "./guided-material";
 import { chordName } from "./harmonic-map";
 import { noteName } from "./music";
 import { spell } from "./theory";
+import { textureInsights, textureLabels, textureLadder, type TextureId } from "./textures";
 
 export type TutorAction =
   | { type: "variation"; mode: string }
@@ -18,7 +19,9 @@ export type TutorAction =
   | { type: "version"; key: string }
   | { type: "listen" }
   | { type: "demo" }
-  | { type: "playground" };
+  | { type: "playground" }
+  | { type: "texture"; texture: string }
+  | { type: "mute"; voice: string };
 
 export type Suggestion = { id: string; label: string; why: string; action: TutorAction };
 
@@ -36,6 +39,8 @@ export type TutorSnapshot = {
   strings: number;
   region: string;
   edits: number;
+  texture: string;
+  voices: string;
 };
 
 export const variantInsights: Record<string, { name: string; text: string }> = {
@@ -74,7 +79,7 @@ const resourceFor: Record<string, string> = {
 export function describeMaterial(
   example: Example,
   delta: number,
-  realized?: { bars?: number; frets?: [number, number] },
+  realized?: { bars?: number; frets?: [number, number]; voices?: number },
 ): string[] {
   const frets = realized?.frets;
   const key = noteName((example.root + delta) % 12);
@@ -82,10 +87,12 @@ export function describeMaterial(
   const bars = realized?.bars ?? Math.max(1, Math.ceil(example.beats / beatsPerBar));
   const symbols: string[] = [];
   for (const h of example.chords) {
-    const name = chordName({ ...h, root: (h.root + delta) % 12 });
+    const root = (h.root + delta) % 12,
+      tonic = (example.root + delta) % 12;
+    const name = chordName({ ...h, root }, tonic);
     if (symbols[symbols.length - 1] !== name) symbols.push(name);
   }
-  const voices = Math.max(1, ...example.attacks.map((a) => a.notes.length));
+  const voices = realized?.voices ?? Math.max(1, ...example.attacks.map((a) => a.notes.length));
   const shortest = Math.min(...example.attacks.map((a) => a.duration));
   const rests = example.attacks.some((a, i) => {
     const following = example.attacks[i + 1];
@@ -148,7 +155,19 @@ export function explainChange(
             : "Etapa de aplicación: el recurso pasa a una melodía o progresión nueva.",
     );
   }
-  if (before.mode !== after.mode && variantInsights[after.mode])
+  if (before.texture !== after.texture)
+    parts.push(
+      textureLabels[after.texture as TextureId] + ". " + textureInsights[after.texture as TextureId],
+    );
+  else if (before.voices !== after.voices && after.voices)
+    parts.push(
+      "Silenciaste " +
+        after.voices +
+        ". Toca tú esa voz mientras suena el resto: así se aprende a sostener una línea dentro de la textura.",
+    );
+  else if (before.voices !== after.voices)
+    parts.push("Vuelven a sonar todas las voces. Escucha cómo encaja la que practicaste.");
+  if (before.mode !== after.mode && after.texture === "original" && variantInsights[after.mode])
     parts.push(variantInsights[after.mode].name + ". " + variantInsights[after.mode].text);
   if (before.delta !== after.delta)
     parts.push(
@@ -222,6 +241,8 @@ export function suggestFor(ctx: {
   version?: string;
   firstCadence: { id: string; label: string };
   tried: string[];
+  texture?: string;
+  texturesAvailable?: boolean;
 }): Suggestion[] {
   const out: Suggestion[] = [];
   const transposeBy = ctx.delta === 0 ? 5 : 0;
@@ -275,6 +296,27 @@ export function suggestFor(ctx: {
         action: { type: "version", key: following.key },
       });
     }
+    if (ctx.texturesAvailable) {
+      const at = textureLadder.indexOf((ctx.texture ?? "original") as TextureId);
+      const following = textureLadder[at + 1];
+      if (following)
+        out.push({
+          id: "texture:" + following,
+          label: at < 0 ? "Quédate solo con la melodía" : "Añade: " + textureLabels[following].toLowerCase(),
+          why:
+            at < 0
+              ? "Antes de armonizar, toca la línea sola: es lo que el oyente debe reconocer en cualquier arreglo."
+              : textureInsights[following],
+          action: { type: "texture", texture: following },
+        });
+    }
+    if (ctx.texture && ["bass", "three", "full"].includes(ctx.texture))
+      out.push({
+        id: "mute:melody",
+        label: "Silencia la melodía y tócala tú",
+        why: "El acompañamiento sigue sonando: comprueba que tu melodía cae sobre cada acorde.",
+        action: { type: "mute", voice: "melody" },
+      });
     if (ctx.phase === 0 && ctx.separable)
       out.push({
         id: "phase:1",
@@ -342,6 +384,8 @@ export function triedLabel(id: string, root: number): string | null {
   if (kind === "listen") return "Escuchar en el instrumento";
   if (kind === "demo") return "Demostración";
   if (kind === "phase") return null;
+  if (kind === "mute") return "Tocar la melodía con acompañamiento";
+  if (kind === "texture") return textureLabels[value as TextureId] ?? null;
   return null;
 }
 

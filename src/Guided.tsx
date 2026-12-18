@@ -23,6 +23,17 @@ import {
 import { stepGuides, phaseGuides, stepQuestions, localizeStep } from "./lesson-steps";
 import { CourseHome, type ResumePoint } from "./components/CourseHome";
 import { Tutor } from "./components/Tutor";
+import { TextureControls } from "./components/TextureControls";
+import {
+  applyTexture,
+  playableWith,
+  texturePresets,
+  textureLabels,
+  voiceLabels,
+  type TextureId,
+  type TextureOptions,
+  type VoiceRole,
+} from "./textures";
 import {
   describeMaterial,
   explainChange,
@@ -42,7 +53,16 @@ import { Workbench } from "./components/Workbench";
 import { Instrument } from "./components/Instrument";
 import { RegionSettings } from "./components/RegionSettings";
 import { EarTraining } from "./components/EarTraining";
-import { originalExample, tunes, tuneExample, applyVariant, realize, type Example } from "./guided-material";
+import {
+  originalExample,
+  tunes,
+  tuneExample,
+  applyVariant,
+  realize,
+  realizeVoiced,
+  extendExample,
+  type Example,
+} from "./guided-material";
 import { thirds, triads } from "./pilot-guides";
 import { intervalContext } from "./harmonic-map";
 import { noteName } from "./music";
@@ -270,6 +290,9 @@ export function Guided({
     [unit, setUnit] = useState(saved?.unit ?? 0),
     [phase, setPhase] = useState(0),
     [variation, setVariation] = useState("original"),
+    [texture, setTexture] = useState<TextureId>("original"),
+    [customTexture, setCustomTexture] = useState<TextureOptions>(texturePresets.three),
+    [muted, setMuted] = useState<VoiceRole[]>([]),
     [seed, setSeed] = useState(0),
     [variantKey, setVariantKey] = useState("A"),
     [exampleIndex, setExampleIndex] = useState(0),
@@ -368,8 +391,34 @@ export function Guided({
             ? "targets"
             : "original"
       : variation;
+  const texturesAvailable = !introActive;
+  const activeTexture: TextureId = texturesAvailable ? texture : "original";
   const result = useMemo(() => {
     try {
+      if (activeTexture !== "original") {
+        const policy = { maxSpan: 3, stringPolicy: (skip ? "skip" : "auto") as "skip" | "auto", strings };
+        const base = extendExample(practiceSource);
+        const fits = playableWith({ strings });
+        const built = applyTexture(base, activeTexture, customTexture, (ps) =>
+          fits(ps.map((p) => p + delta)),
+        );
+        const voiced = realizeVoiced(
+          base,
+          built.notes,
+          Math.min(min, max),
+          Math.max(min, max),
+          policy,
+          delta,
+          register,
+        );
+        return {
+          material: voiced.material,
+          error: "",
+          report: built.report,
+          span: voiced.span,
+          reattacks: voiced.reattacks,
+        };
+      }
       return {
         material: realize(
           effectivePlan !== "original"
@@ -382,11 +431,16 @@ export function Guided({
           register,
         ),
         error: "",
+        report: [] as string[],
+        span: 3,
+        reattacks: 0,
       };
     } catch (e) {
-      return { material: null, error: String(e) };
+      return { material: null, error: String(e), report: [] as string[], span: 3, reattacks: 0 };
     }
   }, [
+    activeTexture,
+    customTexture,
     source,
     practiceSource,
     effectivePlan,
@@ -424,6 +478,25 @@ export function Guided({
       max,
     };
   }
+  const shown = useMemo(() => {
+    const m = result.material;
+    if (!m || !muted.length) return m;
+    return {
+      ...m,
+      id: m.id + ":" + muted.join(","),
+      score: {
+        ...m.score,
+        events: m.score.events.map((e) => (muted.includes(e.voice as VoiceRole) ? { ...e, muted: true } : e)),
+      },
+    };
+  }, [result.material, muted]);
+  const presentVoices = useMemo(
+    () =>
+      (["melody", "second", "inner", "bass"] as VoiceRole[]).filter((v) =>
+        result.material?.score.events.some((e) => e.voice === v),
+      ),
+    [result.material],
+  );
   const actualMin = result.material?.min ?? min,
     actualMax = result.material?.max ?? max;
   const adjusted = actualMin !== min || actualMax !== max || !!result.material?.registerShift;
@@ -455,6 +528,8 @@ export function Guided({
     setExampleIndex(0);
     setVariantKey("A");
     setVariation("original");
+    setTexture("original");
+    setMuted([]);
     setSeed(0);
   }
   function openStep(i: number) {
@@ -466,6 +541,8 @@ export function Guided({
     setAuto(false);
     setPhase(0);
     setVariation("original");
+    setTexture("original");
+    setMuted([]);
     setPlan(i === progressionStep ? "cadence" : "original");
     setResource(chapter === "thirds" ? "thirds" : chapter === "triads" ? "triads" : "sevenths");
   }
@@ -573,6 +650,8 @@ export function Guided({
     strings: strings.length,
     region: min + "-" + max,
     edits: progEdits.length,
+    texture: activeTexture,
+    voices: muted.map((v) => voiceLabels[v].toLowerCase()).join(" y "),
   };
   const snapshotKey = JSON.stringify(snapshot);
   const soundingPitches = useMemo(
@@ -618,6 +697,8 @@ export function Guided({
     if (b.strings !== strings.length) ids.push("strings");
     if (b.region !== snapshot.region) ids.push("region");
     if (b.edits !== progEdits.length) ids.push("edits");
+    if (b.texture !== activeTexture) ids.push("texture:" + activeTexture);
+    if (b.voices !== snapshot.voices && muted.includes("melody")) ids.push("mute:melody");
     if (ids.length) setTried((old) => [...new Set([...old, ...ids])]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [snapshotKey, routeSignature]);
@@ -628,7 +709,15 @@ export function Guided({
     const a = s.action;
     if (a.type === "variation") {
       setVariation(a.mode);
+      setTexture("original");
+      setMuted([]);
       setAuto(false);
+    } else if (a.type === "texture") {
+      setTexture(a.texture as TextureId);
+      setMuted([]);
+      setAuto(false);
+    } else if (a.type === "mute") {
+      setMuted([a.voice as VoiceRole]);
     } else if (a.type === "transpose") setDelta(a.delta);
     else if (a.type === "plan") {
       setPlan(a.plan);
@@ -802,6 +891,7 @@ export function Guided({
       .filter((e) => e.track === "lead" && e.fret !== undefined && !e.countIn)
       .map((e) => e.fret!);
     return {
+      voices: activeTexture !== "original" ? presentVoices.length : undefined,
       bars: Math.ceil(score.durationTicks / (480 * score.beatsPerBar)),
       frets: frets.length ? ([Math.min(...frets), Math.max(...frets)] as [number, number]) : undefined,
     };
@@ -830,8 +920,22 @@ export function Guided({
     } catch {
       shown = practiceSource;
     }
+    const textureLine =
+      activeTexture === "original"
+        ? []
+        : [
+            "Textura «" +
+              textureLabels[activeTexture] +
+              "»: " +
+              presentVoices.map((v) => voiceLabels[v].toLowerCase()).join(", ") +
+              "." +
+              (presentVoices.some((v) => v === "bass" || v === "inner")
+                ? " En la partitura la melodía lleva la plica hacia arriba y el acompañamiento hacia abajo."
+                : ""),
+          ];
     tutorSeeing = [
-      ...describeMaterial(shown, delta, realizedSummary),
+      ...describeMaterial(activeTexture === "original" ? shown : practiceSource, delta, realizedSummary),
+      ...textureLine,
       "En el mástil y en la franja de compases, el color y la etiqueta indican la función de cada nota: fundamental, nota guía, tensión, nota de paso u objetivo.",
     ];
   }
@@ -936,6 +1040,8 @@ export function Guided({
         examples: hasPhases && phase !== 3 ? exampleCount : 1,
         example: exampleIndex,
         variantsAvailable: effectivePlan === "original" && hasPhases,
+        texture: activeTexture,
+        texturesAvailable,
         separable: !!guides && hasPhases,
         versions:
           !advanced && !guides && chapter !== "repertoire" && hasPhases && phase !== 3
@@ -1242,10 +1348,27 @@ export function Guided({
                   </div>
                   <button onClick={() => setFoundationOpen(true)}>Repasar fundamentos</button>
                 </div>
+                {texturesAvailable && (
+                  <TextureControls
+                    texture={texture}
+                    onTexture={(t) => {
+                      setTexture(t);
+                      setMuted([]);
+                      setAuto(false);
+                    }}
+                    custom={customTexture}
+                    onCustom={setCustomTexture}
+                    voices={presentVoices}
+                    muted={muted}
+                    onMuted={setMuted}
+                    report={result.report}
+                    span={result.span}
+                  />
+                )}
                 {result.material ? (
                   <Instrument
-                    key={result.material.id + ":" + auto + ":" + replay}
-                    material={result.material}
+                    key={shown!.id + ":" + auto + ":" + replay}
+                    material={shown!}
                     compact
                     demonstrate
                     autoPlay={auto}
@@ -1364,6 +1487,8 @@ export function Guided({
                           aria-pressed={mode === v}
                           onClick={() => {
                             setVariation(v);
+                            setTexture("original");
+                            setMuted([]);
                             setAuto(false);
                           }}
                         >

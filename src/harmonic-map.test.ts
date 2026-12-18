@@ -32,7 +32,7 @@ describe("harmonic context", () => {
   it("retains provenance", () => expect(inferHarmony(score)[0].origin).toBe("inferred"));
   it("creates explicitly pedagogical context", () => {
     const h = progression(score, 0, [0, 4]);
-    expect(h.map(chordName)).toEqual(["C", "G"]);
+    expect(h.map((x) => chordName(x))).toEqual(["C", "G"]);
     expect(h.every((x) => x.origin === "pedagogical")).toBe(true);
     expect(backingEvents(h).every((e) => e.track === "bass" || e.track === "harmony")).toBe(true);
   });

@@ -160,3 +160,17 @@ La columna derecha de la lección deja de ser un resumen de objetivos y pasa a s
 Corrección musical encontrada por el tutor: `applyVariant` construía terceras, sextas e intervalos combinados con la escala mayor sobre la tónica del ejemplo; en ejemplos menores (Am) producía C♯ y F♯. Ahora usa la menor natural (relativa) y, para notas fuera de la escala como la sensible, elige el intervalo que pertenece al acorde que suena. Prueba de regresión en `src/tutor.test.ts`.
 
 Verificación efectivamente ejecutada: 66 pruebas unitarias, `tsc`, `vite build` y navegador (escritorio y móvil; secuencias de sugerencias sobre Pentatónicas y fraseo y sobre el paso 1 de intervalos con transposición). No verificado: lector de pantalla y revisión musical humana de los textos del tutor.
+
+## Iteración 0.13 — voces y armonización (texturas hasta chord melody)
+
+Implementado (P0 del plan maestro: texturas):
+- `src/textures.ts`: escalera de texturas sobre cualquier ejemplo con armonía, como voces escritas reales (no acompañamiento de fondo): Original, Solo melodía, Melodía + segunda voz, Melodía + bajo, Tres voces, Acorde completo + melodía, y Personalizado (segunda voz por terceras/sextas/automática, bajo por fundamentales o conducido, voz interna con notas guía, acorde completo, apoyos en cambios de acorde o también en tiempos fuertes).
+- Reglas: la melodía no cambia y queda siempre arriba de todo lo que suena con ella; la segunda voz es diatónica (menor natural en tonalidades menores, sensible del acorde cuando corresponde); el bajo usa fundamentales en registro grave y se reataca en cada compás (sin ligaduras); no hay acompañamiento en la anacrusa.
+- Viabilidad: cada instante se comprueba en el mástil. Si un acorde no cabe se reduce (sin quinta → shell → solo bajo → melodía sola) y la reducción se informa en la interfaz. `realizeVoiced` digita voces con ritmos distintos manteniendo las notas sostenidas en su cuerda y abre la mano hasta 5 trastes solo si hace falta, avisándolo. `anchors()` ahora respeta `maxSpan` (antes fijaba 4 trastes).
+- Partitura a dos voces (melodía con plica arriba, acompañamiento con plica abajo) en la lección y en FretJam.
+- Voces silenciables: lo silenciado se sigue viendo en mástil, tablatura y partitura pero no suena, para tocarlo uno mismo.
+- Tutor: explica cada textura, propone el siguiente peldaño y «Silencia la melodía y tócala tú»; describe qué voces suenan.
+- Ortografía enharmónica: `chordName(h, tonic)` nombra la raíz por grado (B♭ en Fa, no A♯) en la franja de compases, la referencia armónica, el editor de progresión y el tutor.
+
+Verificación: 76 pruebas (texturas sobre Himno a la alegría y Greensleeves: melodía intacta y arriba, segunda voz diatónica, bajo en fundamental, notas guía, acorde completo solo con notas del acorde, una cuerda por nota en cada instante, anacrusa); medición de las ocho melodías del repertorio × cuatro texturas en Do y en Fa (todas digitables, < 60 ms); navegador en escritorio y móvil.
+No verificado: escucha humana de los arreglos generados, lector de pantalla; la digitación de chord melody es heurística (no usa todavía el motor de digitación P0 con dedos asignados).

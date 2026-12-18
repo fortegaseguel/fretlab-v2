@@ -45,7 +45,7 @@ export function ProgressionEditor({
           return (
             <div key={i} className={"progression-slot" + (changed ? " changed" : "")}>
               <small>Compás {i + 1}</small>
-              <strong>{chordName(span)}</strong>
+              <strong>{chordName(span, keyRoot)}</strong>
               <label>
                 Grado{" "}
                 <select value={o} onChange={(e) => set(i, [+e.target.value, q])}>
