@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { advancedCatalog } from "../advanced-catalog";
 import { chapterOrder, curriculum } from "../curriculum";
 import { studyFor, unitAt, unitTitlesFor } from "../course";
 import { realize } from "../guided-material";
@@ -51,3 +52,10 @@ for (const [chapter, units] of Object.entries(moreUnits))
     },
     120000,
   );
+it("gives its own title to every example that has its own tempo", () => {
+  // The tempo chosen by the player is remembered by title.
+  const tempos = new Map<string, Set<number | undefined>>();
+  for (const u of Object.values(advancedCatalog).flat())
+    for (const e of u.examples) tempos.set(e.title, (tempos.get(e.title) ?? new Set()).add(e.tempo));
+  expect([...tempos].filter(([, t]) => t.size > 1).map(([title]) => title)).toEqual([]);
+});

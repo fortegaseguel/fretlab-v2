@@ -11,7 +11,8 @@ export function useChordSound() {
     },
     [],
   );
-  return (notes: number[], mode: "strum" | "line" = "strum") => {
+  /** One chord, one line, or several chords in a row. */
+  return (notes: number[] | number[][], mode: "strum" | "line" = "strum") => {
     if (!context.current) {
       context.current = new AudioContext();
       engine.current = new CleanAudio(context.current);
@@ -23,14 +24,18 @@ export function useChordSound() {
       await Promise.race([a.prepare("clean"), new Promise((r) => setTimeout(r, 1500))]);
       if (c.state !== "running") return;
       a.stop();
-      notes.forEach((n, i) =>
-        a.play(
-          n,
-          "preview",
-          c.currentTime + 0.03 + i * (mode === "line" ? 0.28 : 0.035),
-          mode === "line" ? 0.4 : 1.8,
-          0.6,
-          "clean",
+      const start = c.currentTime + 0.03;
+      const several = Array.isArray(notes[0]);
+      (several ? (notes as number[][]) : [notes as number[]]).forEach((chord, j) =>
+        chord.forEach((n, i) =>
+          a.play(
+            n,
+            "preview",
+            start + j * 1.25 + i * (mode === "line" ? 0.28 : 0.035),
+            mode === "line" ? 0.4 : several ? 1.15 : 1.8,
+            0.6,
+            "clean",
+          ),
         ),
       );
     });

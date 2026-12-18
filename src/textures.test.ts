@@ -22,14 +22,14 @@ describe("textures", () => {
       }
     }
   });
-  it("second voice follows the melody rhythm a third or sixth below, diatonic to C", () => {
+  it("second voice follows the melody rhythm a third or sixth below, diatonic to G", () => {
     const { notes } = applyTexture(himno, "second", undefined, fits);
     const second = notes.filter((n) => n.voice === "second");
     const melody = notes.filter((n) => n.voice === "melody");
     expect(second.length).toBe(melody.length);
     second.forEach((n, i) => {
       expect([3, 4, 8, 9]).toContain(melody[i].pitch - n.pitch);
-      expect([0, 2, 4, 5, 7, 9, 11]).toContain(pc(n.pitch));
+      expect([7, 9, 11, 0, 2, 4, 6]).toContain(pc(n.pitch));
     });
   });
   it("bass plays the chord root under each chord and stays low", () => {
@@ -78,11 +78,11 @@ describe("textures", () => {
         expect(Array.isArray(report)).toBe(true);
       }
   });
-  it("A minor tune harmonizes with A natural minor and the E7 leading tone", () => {
+  it("E minor tune harmonizes with E natural minor and the B7 leading tone", () => {
     const { notes } = applyTexture(greensleeves, "second", undefined, fits);
     for (const n of notes.filter((n) => n.voice === "second")) {
       const h = chordAt(n.start, greensleeves);
-      const allowed = [9, 11, 0, 2, 4, 5, 7, ...(pc(h.root) === 4 ? [8] : [])];
+      const allowed = [4, 6, 7, 9, 11, 0, 2, ...(pc(h.root) === 11 ? [3] : [])];
       expect(allowed).toContain(pc(n.pitch));
     }
   });

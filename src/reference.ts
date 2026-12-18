@@ -2,6 +2,7 @@
 export type ReferenceRequest =
   | { tab: "scales"; scale?: string; root?: number }
   | { tab: "chords"; scale?: string; root?: number }
+  | { tab: "borrow"; root?: number }
   | { tab: "concepts"; concept?: string; root?: number };
 const NAME = "fretlab:reference";
 export const openReference = (request: ReferenceRequest) =>

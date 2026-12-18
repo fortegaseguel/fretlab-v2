@@ -2961,3 +2961,48 @@ body:has(.floating-transport) .app-shell > main {
     white-space: nowrap;
   }
 }
+
+/* ---------- Borrowed chords ---------- */
+:root .app-shell .borrow-map > h3:first-of-type {
+  margin-top: 16px;
+}
+:root .app-shell .borrow-sounds {
+  margin-block: 12px;
+}
+:root .app-shell .borrow-map p {
+  max-width: 80ch;
+}
+.borrow-table {
+  overflow-x: auto;
+}
+.borrow-table table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+}
+:root .app-shell .borrow-table th {
+  padding: 4px 6px;
+  font-size: 13px;
+  font-weight: 550;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--faint);
+}
+:root .app-shell .borrow-table button {
+  width: 100%;
+  min-width: 74px;
+  min-height: 36px;
+  padding: 4px 6px;
+  font-size: 13px;
+}
+:root .app-shell .borrow-table button[data-own] {
+  border-style: dashed;
+  background: transparent;
+  color: var(--faint);
+}
+:root .app-shell .borrow-map .sibling-modes strong {
+  font-family: inherit;
+}
+:root .app-shell .borrow-map .fret-cell {
+  border-radius: 0;
+}

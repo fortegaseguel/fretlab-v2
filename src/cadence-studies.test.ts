@@ -58,3 +58,17 @@ describe("cuatro progresiones de referencia", () => {
     );
   });
 });
+
+it("names the resolutions in the key of the lesson", () => {
+  const span = (root: number) => ({
+    root,
+    quality: "maj7" as const,
+    start: 0,
+    end: 1,
+    origin: "pedagogical" as const,
+  });
+  const notes = resolutionOptions(span(0), span(8), 0).map((r) => r.to);
+  expect(notes).toContain("A♭");
+  expect(notes).toContain("E♭");
+  expect(notes.join()).not.toContain("♯");
+});

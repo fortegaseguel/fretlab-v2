@@ -1,9 +1,9 @@
-import type { HarmonySpan } from "./harmonic-map";
+import { rootName, type HarmonySpan } from "./harmonic-map";
 import { formation, pc } from "./theory";
 export type Resolution = { from: string; to: string; fromDegree: string; toDegree: string; distance: number };
-export function resolutionOptions(a: HarmonySpan, b: HarmonySpan): Resolution[] {
-  const from = formation(a),
-    to = formation(b);
+export function resolutionOptions(a: HarmonySpan, b: HarmonySpan, tonic?: number): Resolution[] {
+  const from = formation(a, tonic === undefined ? undefined : rootName(a, tonic)),
+    to = formation(b, tonic === undefined ? undefined : rootName(b, tonic));
   return from
     .flatMap((f) => {
       const nearest = to

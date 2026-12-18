@@ -7,8 +7,8 @@ import { STYLES, type StyleId } from "../style-backing";
 // Compact writing of the studies. Bars are separated by «;» and each one reads
 //   chords | notes
 // with the grammar of `compose`. A note without value keeps the last one written.
-type Take = [title: string, intention: string, music: string];
-function write(feel: string, [title, intention, music]: Take): Example {
+export type Take = [title: string, intention: string, music: string];
+export function write(feel: string, [title, intention, music]: Take): Example {
   const [key, style, tempo, meter] = feel.split(" ");
   if (!(style in STYLES)) throw new Error("Estilo desconocido: " + style);
   let value = "";

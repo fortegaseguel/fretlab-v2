@@ -385,4 +385,49 @@ export const advancedStudies: Record<string, Example[]> = {
       Db7 | F3+B3+G4:h. r:q`,
     ),
   ],
+  // Only the first units of this chapter have a complete study.
+  interchange: [
+    compose(
+      "Dos familias, un centro",
+      "Ocho compases en {C} con cinco acordes que vienen de {C} menor. Las notas largas son casi siempre las que cambian o las que se quedan: {Eb}, {E}, {D}, {C}. Empieza despacio y canta cada llegada antes de tocarla.",
+      { key: "C", style: "ballad", tempo: 72 },
+      `
+      Cmaj7 | E4+G4+B4:q. C5:e D5:q B4:q
+      Abmaj7 | Eb4+G4+C5:q. D5:e Eb5:h/v
+      Cmaj7 | B4:e C5:e/h B4:e/p G4:e E4:h
+      Fm6 | F4+Ab4+C5:q. D5:e C5:e Ab4:e F4:q
+      Ebmaj7 | G4:e Bb4:e D5:e Eb5:e/h D5:h/v
+      Bb7 | Ab4+D5:q. C5:e Bb4:e Ab4:e F4:q
+      Dm7b5 G7b9 | F4:e Ab4:e C5:e D5:e B4:q Ab4:q
+      Cmaj7 | G4:e A4:e/h B4:q E4+G4+C5:h`,
+    ),
+    compose(
+      "La nota que se apaga",
+      "{E}, {Eb} y {D}: esa línea es todo el estudio. Aparece en la voz aguda en los compases 2 a 4 y vuelve en la última cadencia. Lo demás la rodea.",
+      { key: "G", style: "ballad", tempo: 76 },
+      `
+      G | D4+G4+B4:q. A4:e B4:e D5:e G4:q
+      C | E4+G4+C5:q. D5:e E5:h/v
+      Cm6 | Eb4+G4+C5:q. D5:e Eb5:h
+      G | D5:e B4:e G4:e A4:e/h B4:h/v
+      Em7 | G4:s A4:s/h B4:s D5:s E5:e D5:e/p B4:h
+      Cmaj7 | E5:q. D5:e C5:q B4:q
+      Cm6 F7 | Eb5:q. D5:e C5:q A4:q
+      G | B4:e A4:e/p G4:h./v`,
+    ),
+    compose(
+      "Riff con la séptima prestada",
+      "{C} es el motor de este riff. No es una nota de paso: es la séptima de {D} mixolidio y la fundamental del ♭VII. En el compás 7 se suma {Bb}, el ♭VI, y la subida final va por tonos hasta {D}.",
+      { key: "D", style: "rock", tempo: 104 },
+      `
+      D | D4:e/m D4:e/m F#4:e A4:e C5:e B4:e/p A4:q
+      C | E4+G4+C5:e/k r:e G4:e E4:e D4:e E4:e G4:q
+      G | G4:e B4:e D5:q B4:e A4:e/p G4:q
+      D | F#4:e A4:e D4:q r:h
+      D | D4:e/m D4:e/m F#4:e A4:e C5:e D5:e/s C5:q
+      C G | E4+G4+C5:q. G4:e D4+G4+B4:q. A4:e
+      Bb C | F4+Bb4+D5:q. C5:e E4+G4+C5:q E5:q
+      D | F#4+A4+D5:h. r:q`,
+    ),
+  ],
 };

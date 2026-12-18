@@ -109,7 +109,7 @@ export const concepts: Concept[] = [
     what: "Tomar un acorde de la tonalidad paralela, con la misma tónica y otro modo.",
     how: "Desde mayor, los préstamos más usados son iv, ♭VI, ♭VII y ♭III de la menor.",
     example: "En {C}: {F} – {F}m – {C}. El {A} baja a {Ab} y después a {G}.",
-    chapter: "original",
+    chapter: "interchange",
   },
   {
     id: "inversion",

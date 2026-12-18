@@ -1,6 +1,7 @@
 import { newId } from "./ids";
 import type { StyleId } from "./style-backing";
-import repertoire from "./pilot-repertoire.json";
+import { melodies } from "./songs";
+import { localStudy } from "./workshops";
 import original from "./original-studies.json";
 import {
   fingerPhraseWithAnchors,
@@ -143,151 +144,14 @@ export function originalExample(
     beats,
   };
 }
-type Tune = {
-  title: string;
-  meter: number;
-  notes: number[];
-  durations: number[];
-  chords: Chord[];
-  root: number;
-  pickup?: number;
-};
-const C = { offset: 0, kind: "" },
-  F = { offset: 5, kind: "" },
-  G = { offset: 7, kind: "7" };
-export const tunes: Tune[] = [
-  {
-    title: "Greensleeves · tradicional (fragmento)",
-    meter: 3,
-    notes: [57, 60, 62, 64, 65, 64, 62, 59, 55, 57, 59, 60, 57, 57],
-    durations: [1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3],
-    chords: [
-      { offset: 0, kind: "m" },
-      { offset: 3, kind: "" },
-      { offset: 10, kind: "" },
-      { offset: 7, kind: "7" },
-      { offset: 0, kind: "m" },
-      { offset: 7, kind: "7" },
-      { offset: 0, kind: "m" },
-    ],
-    root: 9,
-    pickup: 1,
-  },
-  {
-    title: "When the Saints Go Marching In · tradicional (tema)",
-    meter: 4,
-    notes: [
-      60, 64, 65, 67, 60, 64, 65, 67, 60, 64, 65, 67, 64, 60, 64, 62, 64, 64, 62, 60, 60, 64, 67, 67, 65, 64,
-      65, 67, 64, 60, 62, 60,
-    ],
-    durations: [
-      1, 1, 1, 5, 1, 1, 1, 5, 1, 1, 1, 3, 2, 1, 1, 4, 1, 1, 1, 5, 1, 1, 1, 1, 1, 1, 1, 3, 1, 1, 1, 4,
-    ],
-    chords: [C, C, C, C, C, G, G, C, C, F, C, G, C],
-    root: 0,
-  },
-  {
-    title: "Auld Lang Syne · tradicional (fragmento)",
-    meter: 4,
-    notes: [55, 60, 60, 60, 64, 62, 60, 62, 64, 60, 60, 64, 67, 69, 69, 67, 64, 64, 60, 62, 60],
-    durations: [1, 1.5, 0.5, 1, 1, 1.5, 0.5, 1, 1, 1.5, 0.5, 1, 1, 3, 1, 1.5, 0.5, 1, 1, 1, 3],
-    chords: [C, C, G, C, F, C, G, C],
-    root: 0,
-    pickup: 1,
-  },
-
-  {
-    title: "Amazing Grace · New Britain (fragmento tradicional)",
-    meter: 3,
-    notes: [55, 60, 64, 60, 64, 62, 60, 57, 55, 55, 60, 64, 60, 64, 62, 67],
-    durations: [1, 2, 0.5, 0.5, 2, 1, 2, 1, 2, 1, 2, 0.5, 0.5, 2, 1, 3],
-    chords: [C, C, F, C, C, G, C, C],
-    root: 0,
-    pickup: 1,
-  },
-  {
-    title: "Himno a la alegría · Beethoven (tema)",
-    meter: 4,
-    notes: [
-      64, 64, 65, 67, 67, 65, 64, 62, 60, 60, 62, 64, 64, 62, 62, 64, 64, 65, 67, 67, 65, 64, 62, 60, 60, 62,
-      64, 62, 60, 60,
-    ],
-    durations: [
-      1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5, 0.5, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5, 0.5, 2,
-    ],
-    chords: [C, G, C, G, C, G, C, C],
-    root: 0,
-  },
-  {
-    title: "Frère Jacques · tradicional",
-    meter: 4,
-    notes: [
-      60, 62, 64, 60, 60, 62, 64, 60, 64, 65, 67, 64, 65, 67, 67, 69, 67, 65, 64, 60, 67, 69, 67, 65, 64, 60,
-      60, 55, 60, 60, 55, 60,
-    ],
-    durations: [
-      1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2, 0.5, 0.5, 0.5, 0.5, 1, 1, 0.5, 0.5, 0.5, 0.5, 1, 1, 1, 1, 2,
-      1, 1, 2,
-    ],
-    chords: [C, C, C, C, F, F, G, C],
-    root: 0,
-  },
-  {
-    title: "Estrellita · tradicional (primera sección)",
-    meter: 4,
-    notes: [60, 60, 67, 67, 69, 69, 67, 65, 65, 64, 64, 62, 62, 60],
-    durations: [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 2],
-    chords: [C, F, F, G],
-    root: 0,
-  },
-  {
-    title: "Jingle Bells · James Lord Pierpont (estribillo)",
-    meter: 4,
-    notes: [
-      64, 64, 64, 64, 64, 64, 64, 67, 60, 62, 64, 65, 65, 65, 65, 65, 64, 64, 64, 64, 62, 62, 64, 62, 67,
-    ],
-    durations: [1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 4, 1, 1, 1, 1, 1, 1, 1, 1, 0.5, 0.5, 1, 1, 2, 2],
-    chords: [C, C, C, C, F, C, G, G],
-    root: 0,
-  },
-];
-// Keep existing indices stable for saved lessons. Skip identical melodies already in V2.
-const degrees = [0, 2, 4, 5, 7, 9, 11];
-for (const song of repertoire) {
-  const notes = song.degrees.map((d) => 60 + degrees[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7));
-  if (tunes.some((t) => t.notes.join() === notes.join() && t.durations.join() === song.durations.join()))
-    continue;
-  const pickup = song.beats?.[0]
-    ? song.meter - song.beats[0]
-    : song.title.startsWith("Cumpleaños")
-      ? 1
-      : undefined;
-  tunes.push({
-    title: song.title,
-    notes,
-    meter: song.meter,
-    durations: song.durations,
-    root: 0,
-    pickup,
-    chords: song.bars.map((d) => (d === 4 ? G : d === 3 ? F : C)),
-  });
-}
-export function tuneExample(t: Tune): Example {
-  let beat = t.pickup ? t.meter - t.pickup : 0;
-  const attacks = t.notes.map((n, i) => {
-    const a = { notes: [n], beat, duration: t.durations[i] };
-    beat += a.duration;
-    return a;
-  });
+/** Melodies of the repertoire, also offered as songs in the stages, FretJam and improvisation. */
+export const tunes: Example[] = melodies;
+/** A song as study material, with the same intention in every place that offers it. */
+export function tuneExample(t: Example): Example {
   return {
-    title: t.title,
+    ...t,
     intention:
       "Conserva la melodía reconocible y compara cómo cambia al añadir voces de apoyo. Armonía didáctica, no transcripción de un arreglo comercial.",
-    attacks,
-    chords: spans(t.chords, t.root, beat, t.meter),
-    meter: t.meter,
-    root: t.root,
-    beats: beat,
   };
 }
 const minorQualities = new Set<HarmonySpan["quality"]>(["minor", "m7", "mMaj7", "m6"]);
@@ -556,7 +420,7 @@ export function realize(
   };
   return {
     id: newId(),
-    title: e.title,
+    title: localStudy(e.title, delta),
     source: "study",
     style: e.style,
     score: {
@@ -646,7 +510,7 @@ export function realizeVoiced(
     reattacks,
     material: {
       id: newId(),
-      title: e.title,
+      title: localStudy(e.title, delta),
       source: "study",
       score: {
         events,

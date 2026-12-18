@@ -273,7 +273,7 @@ export const harmony = [
       "Cmaj7 Eb7 | C4:e D4 E4 G4 Eb4 F4 G4 Bb4; Abmaj7 B7 | G#4:e Bb4 C5 Eb5 B4 C#5 D#5 F#5; Emaj7 G7 | E5:e B4 G#4 F#4 G4 A4 B4 D5; Cmaj7 | C5:h E4",
     ],
     [
-      "En acordes",
+      "La misma idea en acordes",
       "Tres voces que se mueven lo mínimo. La mano queda en una zona.",
       "Cmaj7 Eb7 | B3+E4+G4:h Bb3+Db4+G4; Abmaj7 B7 | C4+Eb4+G4:h A3+D#4+F#4; Emaj7 G7 | G#3+D#4+E4:h F3+B3+G4; Cmaj7 | E3+B3+G4:w",
     ],

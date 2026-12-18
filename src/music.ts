@@ -95,7 +95,11 @@ function localCost(v: Position[], options: FingeringOptions) {
   const span = handSpan(v);
   const strings = v.map((p) => p.string);
   const reach = strings.length ? Math.max(...strings) - Math.min(...strings) : 0;
+  // Open strings belong to the first frets. Inside a chord played higher they are a last resort.
+  const open = v.filter((p) => p.fret === 0).length;
+  const mixed = open && Math.max(...v.map((p) => p.fret)) > 4 ? open * 30 : 0;
   return (
+    mixed +
     span * 8 +
     span * span * 5 +
     reach * 0.05 +

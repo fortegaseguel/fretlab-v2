@@ -199,7 +199,7 @@ export const sevenths = [
       "Dmaj7 | D3+A3+C#4+F#4:q F#4:e C#4 D3+A3+C#4+F#4:h; D7 | D3+A3+C4+F#4:q F#4:e C4 D3+A3+C4+F#4:h; Dm7 | D3+A3+C4+F4:q F4:e C4 D3+A3+C4+F4:h; Dm7b5 Ddim7 | D3+G#3+C4+F4:h D3+G#3+B3+F4",
     ],
     [
-      "La misma ruta en arpegio",
+      "La misma ruta en arpegio de séptima",
       "El dibujo no cambia. Cada compás tiene una nota distinta del anterior.",
       "Dmaj7 | D4:e F#4 A4 C#5 A4 F#4 D4:q; D7 | D4:e F#4 A4 C5 A4 F#4 D4:q; Dm7 | D4:e F4 A4 C5 A4 F4 D4:q; Dm7b5 | D4:e F4 G#4 C5 G#4 F4 D4:q",
     ],

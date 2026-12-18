@@ -1,11 +1,13 @@
-import { it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import { importer, exporter, Settings } from "@coderline/alphatab";
 import { importGuitarPro } from "./importer";
 import { studies, expressionStudy, neutral } from "./expression";
 import { perform } from "./performance";
 import { realize, tuneExample, tunes } from "./guided-material";
 import { approaches, insertApproach, varyMelody, type Approach } from "./arrangement";
-import repertoire from "./pilot-repertoire.json";
+import { formulas } from "./harmonic-map";
+import { songs } from "./songs";
+import { repertoire } from "./units/repertoire";
 
 it("reads a binary GP7 score and carries its techniques through to the performance", async () => {
   const tex = new importer.AlphaTexImporter();
@@ -40,17 +42,47 @@ it("changes the audible gesture in all ten A/B studies", () => {
     expect(perform(events, 1 / 480)).not.toEqual(a);
   }
 });
-it("preserves the melodies, durations and meter of all V1 entries", () => {
-  for (const song of repertoire) {
-    const notes = song.degrees.map((d) => 60 + [0, 2, 4, 5, 7, 9, 11][(d + 7) % 7] + 12 * Math.floor(d / 7));
-    const t = tunes.find(
-      (t) => t.notes.join() === notes.join() && t.durations.join() === song.durations.join(),
-    );
-    expect(t?.meter, song.title).toBe(song.meter);
-    const m = realize(tuneExample(t!), 0, 12);
-    expect(m.score.events.slice(0, notes.length).map((e) => e.pitch)).toEqual(notes);
-    expect(m.score.events.every((e) => e.startTick + e.durationTicks <= m.score.durationTicks)).toBe(true);
-  }
+describe("repertoire", () => {
+  it("has the right length, meter and ending in every piece", () => {
+    expect(new Set(songs.map((s) => s.title)).size).toBe(songs.length);
+    for (const t of tunes) {
+      expect(t.beats % t.meter, t.title).toBe(0);
+      const last = t.attacks.at(-1)!;
+      expect(last.notes[0] % 12, t.title + " ends on its tonic or third").toBeOneOf([
+        t.root,
+        (t.root + 4) % 12,
+      ]);
+      expect(t.chords.at(-1)!.root, t.title).toBe(t.root);
+    }
+  });
+  it("gives each stage something different and never moves the melody", () => {
+    for (const u of repertoire) {
+      const [tune, , chordal, other] = u.examples;
+      const top = (e: typeof tune) => e.attacks.map((a) => [a.notes[0], a.beat, a.duration]);
+      expect(top(chordal)).toEqual(top(tune));
+      // Only the round changes its notes: it goes to the parallel minor.
+      if (!u.title.startsWith("Frère")) expect(top(other), u.title).toEqual(top(tune));
+      const chords = (e: typeof tune) => JSON.stringify(e.chords.map((c) => [c.root, c.quality, c.start]));
+      expect(chords(other), u.title).not.toBe(chords(tune));
+      expect(chordal.attacks.filter((a) => a.notes.length > 1).length, u.title).toBeGreaterThan(3);
+    }
+  });
+  it("puts under each long note a chord that accepts it", () => {
+    const clash: string[] = [];
+    for (const u of repertoire)
+      for (const e of [u.examples[0], u.examples[3]])
+        for (const a of e.attacks) {
+          const h = e.chords.find((c) => c.start <= a.beat * 480 && a.beat * 480 < c.end)!;
+          const step = (a.notes[0] - h.root + 120) % 12;
+          const tones = formulas[h.quality].map((n) => n % 12);
+          if (a.duration < 1.5 || tones.includes(step)) continue;
+          // A long note outside the chord must be a ninth, a raised eleventh over a major third or a sixth.
+          const major = tones.includes(4);
+          if (![2, 9, ...(major ? [6] : [5])].includes(step))
+            clash.push(u.title + " · " + e.title + " · compás " + (Math.floor(a.beat / e.meter) + 1));
+        }
+    expect(clash).toEqual([]);
+  });
 });
 const original = realize(tuneExample(tunes.find((t) => t.title.startsWith("Himno"))!), 0, 12);
 it("inserts four functional options without moving any written attack", () => {
@@ -60,7 +92,7 @@ it("inserts four functional options without moving any written attack", () => {
     const [from, h, to] = m.harmony!;
     expect(h.start).toBe(from.end);
     expect(h.end).toBe(to.start);
-    expect(h.root).toBe({ secondary: 2, passing: 8, dim: 6, aug: 2 }[kind]);
+    expect(h.root).toBe({ secondary: 9, passing: 3, dim: 1, aug: 9 }[kind]);
     expect(m.score).toEqual(original.score);
   }
   expect(JSON.stringify(original)).toEqual(before);
