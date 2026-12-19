@@ -17,8 +17,41 @@ services:
       - /var/cache/nginx
       - /var/run
       - /tmp
-    logging:
+    depends_on:
+      - accounts
+    logging: &logging
       driver: json-file
       options:
         max-size: "10m"
         max-file: "3"
+  # Accounts and progress. Only the web service reaches it. Without the Google variables, guests only.
+  accounts:
+    image: "${FRETLAB_IMAGE:-fretlab-v2:local}"
+    container_name: fretlab-v2-accounts
+    restart: unless-stopped
+    user: nginx
+    entrypoint: ["node", "/srv/fretlab/main.mjs"]
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8788"
+      DATA_DIR: /data
+      NODE_NO_WARNINGS: "1"
+      PUBLIC_URL: "${FRETLAB_PUBLIC_URL:-}"
+      GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
+      GOOGLE_CLIENT_SECRET: "${GOOGLE_CLIENT_SECRET:-}"
+    volumes:
+      - accounts:/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8788/api/session"]
+      interval: 30s
+      timeout: 3s
+      start_period: 10s
+      start_interval: 1s
+    logging: *logging
+volumes:
+  accounts:

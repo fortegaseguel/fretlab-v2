@@ -9,6 +9,9 @@ ARG FRETLAB_REVISION=development
 RUN npm run build && printf '{"application":"FretLab V2","revision":"%s"}\n' "$FRETLAB_REVISION" > dist/version.json
 
 FROM nginx:stable-alpine
+# The same image serves the page and, with another command, keeps the accounts.
+RUN apk add --no-cache nodejs && node -e 'require("node:sqlite")' && install -d -o nginx -g nginx /data
+COPY server/app.mjs server/main.mjs /srv/fretlab/
 COPY --chmod=644 deploy/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --chmod=755 deploy/healthcheck.sh /usr/local/bin/fretlab-healthcheck
 COPY --from=build /build/dist/ /usr/share/nginx/html/

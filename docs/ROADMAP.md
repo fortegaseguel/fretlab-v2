@@ -473,3 +473,15 @@ El piloto «Por capas» gustó y su manera de enseñar pasa a todos los capítul
 - **Inversiones:** cada grupo explica para qué conviene ese bajo.
 - **Diagramas más grandes** y con más aire entre cuerdas, también en las tríadas de CAGED.
 - `chord-functions.test.ts` comprueba las 21 escalas, 12 tonalidades y 9 sonoridades: las notas del acorde caben siempre en la escala propuesta.
+
+## 0.30 · Portada y cuentas
+
+- **Portada:** explica la app y deja probar la primera idea, una, dos o tres notas sobre un blues, con el mástil real. Las imágenes son capturas de la app en los dos temas. Una visita nueva empieza aquí; recargar conserva el sitio. El logotipo lleva a la portada y «Aprender», al índice.
+- **Entrada con Google**, opcional. Cada persona tiene su avance, su biblioteca y sus ajustes, también en un ordenador compartido.
+- **Avance sin cuenta:** al entrar, la app pregunta si lo que hay en el dispositivo es tuyo antes de sumarlo.
+- Configuración y funcionamiento en [CUENTAS.md](CUENTAS.md).
+
+### Verificación y pendientes
+
+- El servidor, la unión de avances y el recorrido completo en el navegador se han probado con un Google simulado: dos personas, dos dispositivos, cambios a la vez, sin conexión y borrado de la cuenta.
+- Falta probar con Google de verdad, que necesita una dirección pública y un cliente propio.

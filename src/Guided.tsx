@@ -101,6 +101,13 @@ import { noteName, type FingeringOptions } from "./music";
 import type { Material } from "./session";
 const chapters = chapterOrder.map((id) => [id, chapterLabels[id]] as const);
 const NO_EDITS: ChordEdit[] = [];
+function readDone(): string[] {
+  try {
+    return JSON.parse(localStorage.getItem("fretlab.guided.done") || "[]");
+  } catch {
+    return [];
+  }
+}
 const phases = ["Descubrir", "Comprender", "Experimentar", "Aplicar"];
 const modes = [
   ["original", "Original"],
@@ -351,13 +358,7 @@ export function Guided({
     [edits, setEdits] = useState<Record<string, ChordEdit[]>>({}),
     [played, setPlayed] = useState(false),
     [query, setQuery] = useState(""),
-    [done, setDone] = useState<string[]>(() => {
-      try {
-        return JSON.parse(localStorage.getItem("fretlab.guided.done") || "[]");
-      } catch {
-        return [];
-      }
-    });
+    [done, setDone] = useState<string[]>(readDone);
   // Lessons by layers choose the notes, the progression and the zone. The rest keeps its own region.
   const [ground, setGround] = usePreference<string>("layers.ground", "blues", (g) =>
       grounds.some((x) => x.id === g),
@@ -803,7 +804,8 @@ export function Guided({
   }
   function complete(key: string) {
     setDone((old) => {
-      const n = [...new Set([...old, key])];
+      // Another device may have added its own steps since this lesson was opened.
+      const n = [...new Set([...readDone(), ...old, key])];
       localStorage.setItem("fretlab.guided.done", JSON.stringify(n));
       return n;
     });

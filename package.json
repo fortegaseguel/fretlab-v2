@@ -6,9 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test": "vitest run",
+    "accounts": "node server/main.mjs",
+    "test": "vitest run --dir src && node --test server/accounts.test.mjs",
     "deploy:jarvis": "./deploy/deploy-to-jarvis.sh",
-    "format": "prettier --write \"src/**/*.{ts,tsx,css}\""
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"server/*.mjs\""
   },
   "dependencies": {
     "@coderline/alphatab": "1.9.0",
