@@ -4,9 +4,9 @@ export const DONE = "fretlab.guided.done";
 export const MATERIALS = "fretlab.v2.materials";
 export const RESUME = "fretlab.pref.guided.resume";
 const EXERCISES = "fretlab.v3.exercises";
-/** Account bookkeeping and the theme stay on the device whoever signs in. */
+/** Account bookkeeping the theme and the size stay on the device whoever signs in. */
 const ACCOUNT = "fretlab.account.";
-const shared = (key: string) => key === "fretlab.theme" || key.startsWith(ACCOUNT);
+const shared = (key: string) => key === "fretlab.theme" || key === "fretlab.zoom" || key.startsWith(ACCOUNT);
 export const isPersonal = (key: string) => key.startsWith("fretlab.") && !shared(key);
 /** Where this screen was. It changes with the account, but it does not travel to other devices. */
 const local = [

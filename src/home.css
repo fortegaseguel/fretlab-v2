@@ -222,8 +222,40 @@
   border-radius: var(--radius-control);
   background: var(--primary-bg);
   color: var(--primary-ink);
+  border-color: var(--primary-bg);
   font-weight: 650;
-  text-decoration: none;
+}
+.account-dialog form {
+  display: grid;
+  gap: 12px;
+  width: min(380px, calc(100vw / var(--zoom, 1) - 86px));
+}
+:root .app-shell .account-dialog :is(h2, p) {
+  margin: 0;
+}
+:root .app-shell .account-dialog label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+:root .app-shell .account-dialog input:not([type="checkbox"]) {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-control);
+  background: var(--desk);
+  color: var(--ink);
+  font: inherit;
+}
+:root .app-shell .account-dialog .show-password {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400;
+}
+.account-dialog [role="alert"] {
+  color: var(--danger);
 }
 .account-menu {
   position: relative;
@@ -278,7 +310,7 @@
   border-color: var(--danger);
   color: var(--danger);
 }
-:root .app-shell .guest-question {
+:root .app-shell .account-dialog {
   max-width: min(460px, calc(100vw - 32px));
   padding: 26px;
   border: 1px solid var(--line);
@@ -286,7 +318,7 @@
   background: var(--surface);
   color: var(--ink);
 }
-.guest-question::backdrop {
+.account-dialog::backdrop {
   background: rgb(0 0 0 / 0.55);
 }
 @media (max-width: 860px) {
@@ -311,4 +343,14 @@
   :root .home .home-demo {
     padding: 16px;
   }
+}
+
+:root .app-shell .guest-question[open] {
+  display: grid;
+  gap: 14px;
+}
+:root .app-shell .account-dialog form .controls button {
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 15px;
 }

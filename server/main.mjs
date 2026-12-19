@@ -15,9 +15,7 @@ const config = {
 const server = createApp({ db, config });
 server.listen(Number(PORT), HOST, () => {
   const ready = config.publicUrl && config.clientId && config.clientSecret;
-  console.log(
-    `Cuentas de FretLab en ${HOST}:${PORT} · ${ready ? "Google activo" : "sin configurar: solo invitados"}`,
-  );
+  console.log(`Cuentas de FretLab en ${HOST}:${PORT} · usuario y contraseña${ready ? " y Google" : ""}`);
 });
 for (const signal of ["SIGTERM", "SIGINT"])
   process.on(signal, () => {

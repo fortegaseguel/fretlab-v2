@@ -35,5 +35,5 @@ for _ in $(seq 1 40); do
   [[ -z "$session" ]] || break
   sleep .25
 done
-[[ "$session" == '{"login":false,"user":null}' ]] || { docker logs "$name-accounts" >&2; fail 'no responde el servicio de cuentas'; }
+[[ "$session" == '{"login":true,"google":false,"user":null}' ]] || { docker logs "$name-accounts" >&2; fail 'no responde el servicio de cuentas'; }
 echo "OK: $image sirve la aplicación completa"

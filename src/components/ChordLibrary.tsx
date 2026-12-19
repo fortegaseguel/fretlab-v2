@@ -191,7 +191,13 @@ export function ChordLibrary({
           );
         })}
       </div>
-      <ChordUses chord={chord} use={uses[chord.index]} sonority={sonority} />
+      <ChordUses
+        chord={chord}
+        use={uses[chord.index]}
+        sonority={sonority}
+        scale={origin.scale.notes.map((n) => (n + root) % 12)}
+        onPlay={sound}
+      />
       <div className="controls">
         <button
           className="primary"

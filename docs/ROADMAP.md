@@ -485,3 +485,16 @@ El piloto «Por capas» gustó y su manera de enseñar pasa a todos los capítul
 
 - El servidor, la unión de avances y el recorrido completo en el navegador se han probado con un Google simulado: dos personas, dos dispositivos, cambios a la vez, sin conexión y borrado de la cuenta.
 - Falta probar con Google de verdad, que necesita una dirección pública y un cliente propio.
+
+## 0.31 · Acordes fuera de la escala, tamaño y cuentas sencillas
+
+- **Para qué sirve cada acorde, también fuera de la escala:** las mismas notas vistas desde otra tónica (Cm7 en C dórico es el ii de B♭ mayor), otras tonalidades, préstamos, dominantes secundarios, sustitutos y acordes de paso. Añade cómo llegar a él desde fuera y qué pasa al cambiarle una nota. Cada uso trae una progresión corta que se puede escuchar.
+- **A− y A+** junto al modo oscuro: todo en pantalla entre el 90 y el 150 %. Se recuerda en cada dispositivo.
+- **Títulos en una línea:** 13 lecciones tienen un nombre más corto. Los estudios originales conservan el suyo en los datos y muestran uno breve. Los pasos de introducción usan su nombre corto como título.
+- **Entrada con usuario y contraseña**, con registro. Google queda en pausa hasta tener un dominio. Detalles en [CUENTAS.md](CUENTAS.md).
+- **Sonido, primer paso:** la púa fuerte brilla más que la suave, la cuerda pierde brillo al sonar, las notas repetidas no son copias y la sala suena más natural. Las grabaciones siguen siendo las de FluidR3.
+
+### Pendientes
+
+- Cambiar las guitarras por grabaciones reales con varias intensidades.
+- Escuchar los cambios de sonido con oído de guitarrista.

@@ -53,6 +53,21 @@ function loadManifest() {
   return manifestRequest;
 }
 
+/** Milliseconds and level of the first bounces, different on each side. */
+const reflections = {
+  left: [
+    [11, 0.3],
+    [23, -0.2],
+    [37, 0.13],
+  ],
+  right: [
+    [14, 0.28],
+    [27, -0.18],
+    [41, 0.12],
+  ],
+};
+const guitars: Bank[] = ["clean", "jazz", "acoustic", "overdrive"];
+
 export class CleanAudio {
   private cache = new Map<string, AudioBuffer>();
   private samples = new Map<string, AudioBuffer>();
@@ -62,6 +77,7 @@ export class CleanAudio {
   private room: GainNode;
   private channels = new Map<TrackId, GainNode>();
   private voices = new Set<() => void>();
+  private plucks = 0;
   /** Last reason the engine fell back to synthesis, for diagnostics. */
   status = "";
   constructor(private c: AudioContext) {
@@ -77,16 +93,21 @@ export class CleanAudio {
     limiter.ratio.value = 20;
     limiter.attack.value = 0.001;
     this.output.connect(compressor).connect(limiter).connect(c.destination);
-    // A short, soft room so single notes do not sound dry and clipped.
+    // A small wooden room: a few early reflections and a tail that darkens as it fades.
     const convolver = c.createConvolver(),
-      impulse = c.createBuffer(2, Math.floor(c.sampleRate * 0.9), c.sampleRate);
+      impulse = c.createBuffer(2, Math.floor(c.sampleRate * 1.1), c.sampleRate);
     let seed = 3;
     for (let ch = 0; ch < 2; ch++) {
       const data = impulse.getChannelData(ch);
+      let low = 0;
       for (let i = 0; i < data.length; i++) {
         seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-        data[i] = ((seed / 4294967296) * 2 - 1) * Math.pow(1 - i / data.length, 3.2) * 0.16;
+        const t = i / data.length;
+        low += (0.5 * (1 - t) ** 2 + 0.06) * ((seed / 4294967296) * 2 - 1 - low);
+        data[i] = low * Math.min(1, t * 40) * Math.pow(1 - t, 3.4) * 0.34;
       }
+      for (const [ms, gain] of ch ? reflections.right : reflections.left)
+        data[Math.floor((ms / 1000) * c.sampleRate)] += gain;
     }
     convolver.buffer = impulse;
     this.room = c.createGain();
@@ -141,13 +162,17 @@ export class CleanAudio {
           ? "piano"
           : "drums";
   }
-  private recorded(bank: Bank, pitch: number) {
+  private recorded(bank: Bank, pitch: number, pluck: number) {
     const list = this.manifest?.instruments[bank]?.samples.filter((s) => this.samples.has(s.url));
     if (!list?.length) return undefined;
     const sample =
       bank === "drums"
         ? list.find((s) => s.midi === pitch)
-        : list.reduce((best, s) => (Math.abs(s.midi - pitch) < Math.abs(best.midi - pitch) ? s : best));
+        : // Between two recordings at the same distance it alternates: a repeated note is never a copy.
+          list.reduce((best, s) => {
+            const d = Math.abs(s.midi - pitch) - Math.abs(best.midi - pitch);
+            return d < 0 || (d === 0 && pluck % 2 === 1) ? s : best;
+          });
     return sample ? { buffer: this.samples.get(sample.url)!, midi: sample.midi } : undefined;
   }
   /** Synthetic plucked string, used until samples are ready. */
@@ -237,7 +262,9 @@ export class CleanAudio {
     if (g.track === "click") return this.click(g.start, g.pitch >= 84, g.velocity);
     while (this.voices.size >= 96) this.voices.values().next().value?.();
     const bank = this.bankFor(g.track, tone);
-    const sample = g.dead ? undefined : this.recorded(bank, g.pitch);
+    const pluck = this.plucks++;
+    const guitar = guitars.includes(bank);
+    const sample = g.dead ? undefined : this.recorded(bank, g.pitch, pluck);
     const src = this.c.createBufferSource(),
       gain = this.c.createGain(),
       filter = this.c.createBiquadFilter();
@@ -255,6 +282,16 @@ export class CleanAudio {
     filter.type = "lowpass";
     filter.frequency.value = g.dead ? 2900 : g.palmMute ? 900 : tone === "warm" ? 5200 : 16000;
     filter.Q.value = g.palmMute ? 0.9 : 0.5;
+    if (guitar && !g.dead && !g.palmMute) {
+      // A hard pick is brighter than a soft one, and the string loses its edge as it rings.
+      const touch = Math.min(1, g.velocity) * (g.soft ? 0.6 : 1);
+      const open = (tone === "warm" ? 1800 : 3200) + touch * (tone === "warm" ? 3600 : 9500);
+      const settled = Math.max(g.pitch >= 72 ? 3200 : 2200, open * 0.42);
+      filter.frequency.setValueAtTime(open, g.start);
+      filter.frequency.setTargetAtTime(settled, g.start + 0.02, 0.55);
+      // No two plucks land exactly alike.
+      src.detune.value = ((pluck * 7) % 5) - 2;
+    }
     src.playbackRate.setValueAtTime(rate, g.start);
     for (const p of g.points) {
       const value = rate * 2 ** (p.semitones / 12);
@@ -262,9 +299,8 @@ export class CleanAudio {
       else src.playbackRate.exponentialRampToValueAtTime(value, p.time);
     }
     const drum = g.track === "drums";
-    const loud =
-      sample && (bank === "clean" || bank === "jazz" || bank === "acoustic" || bank === "overdrive");
-    const peak = Math.max(0.0005, g.velocity * (loud ? 1.6 : sample ? 1 : 0.9));
+    const human = guitar ? 0.96 + ((pluck * 3) % 5) * 0.02 : 1;
+    const peak = Math.max(0.0005, g.velocity * human * (sample ? (guitar ? 1.6 : 1) : 0.9));
     const length = Math.max(0.03, g.end - g.start);
     const attack = g.soft ? 0.012 : drum ? 0.001 : 0.004;
     const release = drum ? 0.02 : g.palmMute || g.ghost ? 0.03 : 0.11;

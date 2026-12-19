@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { answerGuest, deleteAccount, signOut, useAccount, type SyncState } from "../account";
+import { answerGuest, deleteAccount, enter, signOut, useAccount, type SyncState } from "../account";
 
-export const loginUrl = "/api/auth/google";
+const loginUrl = "/api/auth/google";
 const syncText: Record<SyncState, string> = {
   saved: "Tu avance está guardado en tu cuenta.",
   saving: "Guardando tu avance…",
@@ -31,6 +31,110 @@ export function GoogleButton({ children = "Continuar con Google" }: { children?:
   );
 }
 
+const OPEN = "fretlab:enter";
+export const openLogin = (kind: "login" | "register" = "login") =>
+  window.dispatchEvent(new CustomEvent(OPEN, { detail: kind }));
+/** User name and password, to enter or to create the account. */
+export function LoginDialog() {
+  const { google } = useAccount();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [kind, setKind] = useState<"login" | "register">("login");
+  const [visible, setVisible] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
+  useEffect(() => {
+    const show = (e: Event) => {
+      setKind((e as CustomEvent<"login" | "register">).detail);
+      setProblem("");
+      if (!dialog.current?.open) dialog.current?.showModal();
+    };
+    window.addEventListener(OPEN, show);
+    return () => window.removeEventListener(OPEN, show);
+  }, []);
+  const creating = kind === "register";
+  return (
+    <dialog
+      ref={dialog}
+      className="account-dialog"
+      aria-labelledby="login-title"
+      onClick={(e) => e.target === dialog.current && dialog.current?.close()}
+    >
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const data = new FormData(e.currentTarget);
+          setBusy(true);
+          setProblem("");
+          const wrong = await enter(kind, String(data.get("username")).trim(), String(data.get("password")));
+          if (!wrong) return;
+          setProblem(wrong);
+          setBusy(false);
+        }}
+      >
+        <h2 id="login-title">{creating ? "Crea tu cuenta" : "Entra en tu cuenta"}</h2>
+        <p className="muted">
+          {creating
+            ? "Con un usuario y una contraseña, tu avance queda guardado aparte del de los demás."
+            : "Sigue donde lo dejaste, en este dispositivo o en otro."}
+        </p>
+        <label>
+          Usuario
+          <input
+            name="username"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            required
+            minLength={creating ? 3 : undefined}
+            maxLength={24}
+          />
+        </label>
+        <label>
+          Contraseña
+          <input
+            name="password"
+            type={visible ? "text" : "password"}
+            autoComplete={creating ? "new-password" : "current-password"}
+            required
+            minLength={creating ? 8 : undefined}
+            maxLength={200}
+          />
+        </label>
+        <label className="show-password">
+          <input type="checkbox" checked={visible} onChange={(e) => setVisible(e.target.checked)} />
+          Ver la contraseña
+        </label>
+        {creating && (
+          <p className="muted">
+            Mínimo 8 caracteres. Usa una que no tengas en otros sitios y guárdala: no pido correo, así que no
+            puedo enviarte otra.
+          </p>
+        )}
+        {problem && <p role="alert">{problem}</p>}
+        <div className="controls">
+          <button className="primary" disabled={busy}>
+            {busy ? "Un momento…" : creating ? "Crear cuenta" : "Entrar"}
+          </button>
+          <button type="button" onClick={() => dialog.current?.close()}>
+            Cancelar
+          </button>
+        </div>
+        <button
+          type="button"
+          className="link"
+          onClick={() => {
+            setKind(creating ? "login" : "register");
+            setProblem("");
+          }}
+        >
+          {creating ? "Ya tengo cuenta" : "No tengo cuenta: crear una"}
+        </button>
+        {google && <GoogleButton />}
+      </form>
+    </dialog>
+  );
+}
+
 /** Signing in, or who is practising. Nothing appears where the server does not offer accounts. */
 export function AccountMenu() {
   const { login, user, sync } = useAccount();
@@ -53,9 +157,9 @@ export function AccountMenu() {
   }, []);
   if (!user)
     return login ? (
-      <a className="account-enter" href={loginUrl} title="Entrar con Google">
+      <button className="account-enter" onClick={() => openLogin()}>
         Entrar
-      </a>
+      </button>
     ) : null;
   const run = async (action: () => Promise<boolean>, failed: string) => {
     setBusy(true);
@@ -74,7 +178,7 @@ export function AccountMenu() {
         <strong>{user.name}</strong>
         {user.email && <span className="muted">{user.email}</span>}
         <p role="status">{syncText[sync]}</p>
-        {sync === "expired" && login && <GoogleButton>Volver a entrar</GoogleButton>}
+        {sync === "expired" && login && <button onClick={() => openLogin()}>Volver a entrar</button>}
         <button
           disabled={busy}
           onClick={() =>
@@ -128,7 +232,7 @@ export function GuestQuestion({ onDone }: { onDone: () => void }) {
   return (
     <dialog
       ref={dialog}
-      className="guest-question"
+      className="account-dialog guest-question"
       aria-labelledby="guest-title"
       onCancel={(e) => e.preventDefault()}
     >

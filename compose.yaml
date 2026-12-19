@@ -24,7 +24,7 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
-  # Accounts and progress. Only the web service reaches it. Without the Google variables, guests only.
+  # Accounts and progress. Only the web service reaches it. The Google variables are optional.
   accounts:
     image: "${FRETLAB_IMAGE:-fretlab-v2:local}"
     container_name: fretlab-v2-accounts

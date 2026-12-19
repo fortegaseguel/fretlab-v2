@@ -58,7 +58,7 @@ const ana = { sub: "a", name: "Ana", email: "ana@example.com" },
 
 test("a guest has no account and no progress", async () => {
   const b = browser();
-  assert.deepEqual(await (await b.go("/api/session")).json(), { login: true, user: null });
+  assert.deepEqual(await (await b.go("/api/session")).json(), { login: true, google: true, user: null });
   assert.equal((await b.go("/api/progress")).status, 401);
   assert.equal((await b.send("PUT", "/api/progress", { rev: 0, data: {} })).status, 401);
 });
@@ -146,6 +146,47 @@ test("closes the session, expires it and deletes the account", async () => {
     assert.equal(db.prepare(`SELECT count(*) n FROM ${t} WHERE ${column} = ?`).get(id).n, 0, t);
   }
 });
+test("signs up and in with a user name and a password", async () => {
+  const b = browser();
+  const enter = (who, path, username, password) => who.send("POST", "/api/" + path, { username, password });
+  assert.equal((await enter(b, "register", "Nico_7", "cuerda-de-mi")).status, 201);
+  const me = await b.user();
+  assert.equal(me.name, "Nico_7");
+  await b.send("PUT", "/api/progress", { user: me.id, rev: 0, data: { "fretlab.x": "1" } });
+  // Upper and lower case are the same person.
+  assert.equal((await enter(browser(), "register", "nico_7", "otra-clave-9")).status, 409);
+  const other = browser();
+  assert.equal((await enter(other, "login", "NICO_7", "cuerda-de-mi")).status, 200);
+  assert.equal((await other.user()).id, me.id);
+  assert.equal((await (await other.go("/api/progress")).json()).rev, 1);
+  const wrong = await enter(browser(), "login", "Nico_7", "cuerda-de-la");
+  const nobody = await enter(browser(), "login", "no-existe", "cuerda-de-la");
+  assert.equal(wrong.status, 401);
+  assert.deepEqual(await wrong.json(), await nobody.json(), "does not say whether the name exists");
+  for (const [name, password] of [
+    ["ab", "12345678"],
+    ["con espacio", "12345678"],
+    ["vale", "corta"],
+    [null, 1],
+  ])
+    assert.equal((await enter(b, "register", name, password)).status, 400);
+  assert.equal((await b.send("POST", "/api/login", {}, "https://otra.example")).status, 403);
+  const { password_hash: stored } = db.prepare("SELECT * FROM users WHERE username = 'nico_7'").get();
+  assert.ok(!stored.includes("cuerda") && stored.length > 60);
+});
+test("stops after too many attempts, and lets in again later", async () => {
+  const b = browser();
+  const enter = (password) => b.send("POST", "/api/login", { username: "Nico_7", password });
+  const answers = await Promise.all(Array.from({ length: 4 }, () => enter("mala-mala")));
+  assert.ok(answers.every((r) => r.status === 401));
+  let last;
+  for (let i = 0; i < 8; i++) last = await enter("mala-mala");
+  assert.equal(last.status, 429);
+  assert.equal((await enter("cuerda-de-mi")).status, 429);
+  clock += 16 * 60;
+  assert.equal((await enter("cuerda-de-mi")).status, 200);
+  clock -= 16 * 60;
+});
 test("works without Google and protects the cookie over https", async () => {
   const open = async (config) => {
     const s = createApp({ db: new DatabaseSync(":memory:"), config, provider: google.provider });
@@ -153,7 +194,11 @@ test("works without Google and protects the cookie over https", async () => {
     return { s, at: "http://127.0.0.1:" + s.address().port };
   };
   const off = await open({});
-  assert.deepEqual(await (await fetch(off.at + "/api/session")).json(), { login: false, user: null });
+  assert.deepEqual(await (await fetch(off.at + "/api/session")).json(), {
+    login: true,
+    google: false,
+    user: null,
+  });
   assert.equal((await fetch(off.at + "/api/auth/google", { redirect: "manual" })).status, 404);
   const on = await open({
     publicUrl: "https://fretlab.example",

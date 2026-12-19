@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useAccount } from "./account";
 import { chordContext, roleHints, roleNames, scaleUses } from "./chord-functions";
 import { chordShapes, scaleChords, sonorities } from "./chord-library";
-import { GoogleButton } from "./components/AccountMenu";
+import { openLogin } from "./components/AccountMenu";
 import { ChordDiagram } from "./components/ChordDiagram";
 import type { ResumePoint } from "./components/CourseHome";
 import { HomeDemo } from "./components/HomeDemo";
@@ -236,10 +236,15 @@ export function Home({
         ) : login ? (
           <>
             <p className="home-text">
-              Entra con Google y tus lecciones y tus piezas te seguirán a cualquier dispositivo. Cada persona
-              tiene lo suyo, aunque compartan el ordenador. Solo guardo tu nombre, tu correo y tu práctica.
+              Crea una cuenta con un usuario y una contraseña, y tus lecciones y tus piezas te seguirán a
+              cualquier dispositivo. Cada persona tiene lo suyo, aunque compartan el ordenador.
             </p>
-            <GoogleButton />
+            <div className="home-actions">
+              <button className="primary" onClick={() => openLogin("register")}>
+                Crear mi cuenta
+              </button>
+              <button onClick={() => openLogin()}>Ya tengo cuenta</button>
+            </div>
             <p className="muted">¿Prefieres no entrar? Todo funciona igual y se guarda en este navegador.</p>
           </>
         ) : (

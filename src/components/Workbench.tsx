@@ -1,3 +1,4 @@
+import { isNarrow, scale } from "../zoom";
 import { useState, useEffect, useRef, type ReactNode } from "react";
 export function Workbench({
   left,
@@ -41,7 +42,7 @@ export function Workbench({
         return defaultSizes;
       }
     }),
-    [showLeft, setLeft] = useState(() => !foldOnNarrow || window.innerWidth >= 1000),
+    [showLeft, setLeft] = useState(() => !foldOnNarrow || !isNarrow(999)),
     [showRight, setRight] = useState(true);
   function resize(i: number, delta: number) {
     setSizes((old) => {
@@ -60,7 +61,8 @@ export function Workbench({
           e.currentTarget.setPointerCapture(e.pointerId);
         }}
         onPointerMove={(e) => {
-          if (e.currentTarget.hasPointerCapture(e.pointerId)) resize(i, e.movementX * (i === 0 ? 1 : -1));
+          if (e.currentTarget.hasPointerCapture(e.pointerId))
+            resize(i, (e.movementX / scale()) * (i === 0 ? 1 : -1));
         }}
         onKeyDown={(e) => {
           if (e.key === "ArrowLeft" || e.key === "ArrowRight") {

@@ -2,9 +2,26 @@
 
 Sin cuenta, el avance vive en el navegador. Con cuenta, vive además en el servidor y sigue a cada persona.
 
-## Activar la entrada con Google
+## Usuario y contraseña
 
-Sin estos pasos la app funciona igual, solo con invitados, y el botón «Entrar» no aparece.
+Cualquiera que llegue a la app puede crear su cuenta desde «Entrar». Pide un usuario (3 a 24 letras, números, puntos o guiones) y una contraseña de 8 caracteres o más. Mayúsculas y minúsculas valen lo mismo en el usuario.
+
+- No pide correo, así que no hay recuperación automática. Para poner una contraseña nueva, en Jarvis:
+
+  ```
+  cd /data/Projects/fretlab-v2
+  docker compose exec accounts node /srv/fretlab/reset-password.mjs USUARIO
+  ```
+
+  También cierra las sesiones abiertas de esa persona.
+- Tras 8 fallos con un usuario, o 30 desde una misma dirección, hay que esperar un cuarto de hora. Desde una misma dirección se crean como mucho 10 cuentas en ese tiempo.
+- En `http://fretlab.local` la contraseña viaja por la red de casa sin cifrar. Usa una que no tengas en otros sitios. Antes de abrir la app a internet hace falta HTTPS.
+
+## Entrada con Google, en pausa
+
+El código está listo y probado con un Google simulado. Se activa al publicar la app en un dominio, con los pasos de abajo.
+
+Sin estos pasos no aparece el botón de Google. Una cuenta de Google y una de usuario y contraseña son cuentas distintas: todavía no se pueden unir.
 
 1. **Una dirección pública con HTTPS.** Google no acepta `http://fretlab.local`: solo direcciones `https://` de un dominio público, o `localhost`. La dirección tiene que llegar al puerto 80 de Jarvis. `cloudflared` ya está instalado allí, sin ningún túnel activo.
 2. **Un cliente de Google.** En [Google Cloud Console](https://console.cloud.google.com/auth/clients), crea un cliente OAuth de tipo «Aplicación web» con esta URI de redirección:
@@ -25,7 +42,7 @@ Cada dirección tiene su propio almacenamiento en el navegador. Lo practicado si
 ## Cómo funciona
 
 - `server/` es un servicio de Node sin dependencias, con SQLite en el volumen `accounts`. Usa la misma imagen que la web y solo se llega a él por `/api/`.
-- Guarda nombre, correo, identificador de Google y avance. De la sesión guarda solo un resumen criptográfico; la cookie no se puede leer desde la página.
+- Guarda el usuario, el avance y la contraseña derivada con scrypt, nunca la original. Con Google guardaría nombre, correo e identificador. De la sesión guarda solo un resumen criptográfico; la cookie no se puede leer desde la página.
 - `src/account.ts` cambia lo que hay en el navegador cuando cambia la persona. Al cerrar sesión no queda nada suyo en ese dispositivo.
 - `src/sync.ts` une los cambios de dos dispositivos: los pasos practicados solo se suman, las piezas se unen una a una y en los ajustes gana el último cambio.
 - Si no hay conexión, se sigue practicando y el avance se envía después.

@@ -291,6 +291,10 @@ type Place = {
   /** Modes that fit, from the root of the chord. The first one that holds every note is shown. */
   scales: string[];
   note: string;
+  /** A progression with the chord in its place: X is the chord, the rest is degree:quality. */
+  path: string;
+  /** It comes from outside the key and goes back to it. */
+  outside?: string;
 };
 const place = (
   degree: string,
@@ -298,47 +302,175 @@ const place = (
   mode: Place["mode"],
   role: Role,
   scales: string[],
+  path: string,
   note: string,
-): Place => ({ degree, above, mode, role, scales, note });
+  outside?: string,
+): Place => ({ degree, above, mode, role, scales, path, note, outside });
+const BORROWED = "Prestado",
+  SECONDARY = "Dominante secundario",
+  SUBSTITUTE = "Sustituto",
+  PASSING = "De paso";
 const majorPlaces = [
-  place("I", 0, "mayor", "tonic", ["Jónico", "Lidio"], "reposo"),
-  place("IV", 5, "mayor", "subdominant", ["Lidio"], "sale de casa"),
-  place("♭III", 3, "menor", "tonic", ["Jónico"], "la relativa mayor"),
-  place("♭VI", 8, "menor", "subdominant", ["Lidio"], "también prestado en mayor"),
+  place("I", 0, "mayor", "tonic", ["Jónico", "Lidio"], "2:m7 5:7 X", "llegada y reposo"),
+  place("IV", 5, "mayor", "subdominant", ["Lidio"], "1:maj7 X 5:7 1:maj7", "sale de casa"),
+  place("♭III", 3, "menor", "tonic", ["Jónico"], "1:m7 X 4:m7 5:7", "la relativa mayor"),
+  place("♭VI", 8, "menor", "subdominant", ["Lidio"], "1:m7 X 5:7 1:m7", "baja medio tono hasta el V"),
+  place(
+    "♭VI",
+    8,
+    "mayor",
+    "subdominant",
+    ["Lidio"],
+    "1:maj7 X 5:7 1:maj7",
+    "una sombra menor antes de volver al I",
+    BORROWED,
+  ),
+  place(
+    "♭III",
+    3,
+    "mayor",
+    "subdominant",
+    ["Lidio", "Jónico"],
+    "1:maj7 X 4:maj7 1:maj7",
+    "color de rock y soul camino del IV",
+    BORROWED,
+  ),
+  place(
+    "♭II",
+    1,
+    "mayor",
+    "subdominant",
+    ["Lidio"],
+    "4:maj7 X 1:maj7",
+    "cae medio tono hasta el I",
+    BORROWED,
+  ),
 ];
 const minorPlaces = [
-  place("i", 0, "menor", "tonic", ["Eólico", "Dórico", "Menor melódica"], "reposo"),
-  place("ii", 2, "mayor", "subdominant", ["Dórico"], "prepara el V"),
-  place("iii", 4, "mayor", "tonic", ["Frigio"], "sustituye al I"),
-  place("vi", 9, "mayor", "tonic", ["Eólico"], "la relativa menor"),
-  place("iv", 5, "menor", "subdominant", ["Dórico"], "también prestado en mayor"),
+  place("ii", 2, "mayor", "subdominant", ["Dórico"], "X 5:7 1:maj7", "prepara el V y vuelve a un I mayor"),
+  place("i", 0, "menor", "tonic", ["Eólico", "Dórico", "Menor melódica"], "2:m7♭5 5:7 X", "llegada y reposo"),
+  place("vi", 9, "mayor", "tonic", ["Eólico"], "1:maj7 X 2:m7 5:7", "la relativa menor"),
+  place("iii", 4, "mayor", "tonic", ["Frigio"], "X 6:m7 2:m7 5:7", "ocupa el sitio del I"),
+  place("iv", 5, "menor", "subdominant", ["Dórico"], "1:m7 X 5:7 1:m7", "se aleja antes del V"),
+  place(
+    "iv",
+    5,
+    "mayor",
+    "subdominant",
+    ["Dórico"],
+    "4:maj7 X 1:maj7",
+    "el IV se oscurece y vuelve al I",
+    BORROWED,
+  ),
+  place("v", 7, "mayor", "subdominant", ["Dórico"], "X 1:7 4:maj7", "prepara un viaje al IV", BORROWED),
 ];
 const dominantPlaces = [
-  place("V", 7, "mayor", "dominant", ["Mixolidio"], "resuelve en el I"),
+  place("V", 7, "mayor", "dominant", ["Mixolidio"], "2:m7 X 1:maj7", "resuelve en el I"),
   place(
     "V",
     7,
     "menor",
     "dominant",
     ["Frigio dominante", "Mixolidio ♭6", "Alterada"],
+    "2:m7♭5 X 1:m7",
     "resuelve en un acorde menor",
+  ),
+];
+const secondary = [
+  place(
+    "V del V",
+    2,
+    "mayor",
+    "dominant",
+    ["Mixolidio", "Lidio dominante"],
+    "X 5:7 1:maj7",
+    "empuja al V, y el V al I",
+    SECONDARY,
+  ),
+  place(
+    "V del ii",
+    9,
+    "mayor",
+    "dominant",
+    ["Mixolidio ♭6", "Frigio dominante"],
+    "1:maj7 X 2:m7 5:7",
+    "da impulso a un ii–V",
+    SECONDARY,
+  ),
+  place(
+    "V del vi",
+    4,
+    "mayor",
+    "dominant",
+    ["Frigio dominante"],
+    "1:maj7 X 6:m7",
+    "ilumina la llegada a la relativa menor",
+    SECONDARY,
   ),
 ];
 const places: Record<string, Place[]> = {
   major: [
     ...majorPlaces,
     ...dominantPlaces,
-    place("♭VII", 10, "menor", "dominant", ["Mixolidio"], "vuelve al i subiendo un tono"),
+    place(
+      "♭VII",
+      10,
+      "menor",
+      "dominant",
+      ["Mixolidio"],
+      "1:m7 6b:maj7 X 1:m7",
+      "vuelve al i subiendo un tono",
+    ),
+    place(
+      "♭VII",
+      10,
+      "mayor",
+      "subdominant",
+      ["Lidio", "Mixolidio"],
+      "X 4:maj7 1:maj7",
+      "la vuelta de mil canciones de rock",
+      BORROWED,
+    ),
+    ...secondary,
   ],
   maj7: majorPlaces,
   minor: minorPlaces,
   m7: minorPlaces,
   "7": [
     ...dominantPlaces,
-    place("♭II", 1, "mayor", "dominant", ["Lidio dominante"], "sustituto tritonal del V7"),
-    place("♭VII", 10, "mayor", "dominant", ["Lidio dominante"], "la puerta de atrás hacia el I"),
-    place("I", 0, "mayor", "tonic", ["Mixolidio"], "la tónica del blues"),
-    place("IV", 5, "mayor", "subdominant", ["Lidio dominante", "Mixolidio"], "el IV del blues"),
+    place("I", 0, "mayor", "tonic", ["Mixolidio"], "X 4:7 X", "la tónica del blues"),
+    place("IV", 5, "mayor", "subdominant", ["Lidio dominante", "Mixolidio"], "1:7 X 1:7", "el IV del blues"),
+    ...secondary,
+    place(
+      "♭II",
+      1,
+      "mayor",
+      "dominant",
+      ["Lidio dominante"],
+      "2:m7 X 1:maj7",
+      "ocupa el sitio del V7 y baja medio tono",
+      SUBSTITUTE,
+    ),
+    place(
+      "♭VII",
+      10,
+      "mayor",
+      "dominant",
+      ["Lidio dominante"],
+      "4:m7 X 1:maj7",
+      "la puerta de atrás: sube un tono hasta el I",
+      BORROWED,
+    ),
+    place(
+      "♭VI",
+      8,
+      "mayor",
+      "subdominant",
+      ["Lidio dominante"],
+      "1:maj7 X 5:7 1:maj7",
+      "se apoya medio tono encima del V",
+      SUBSTITUTE,
+    ),
   ],
   m7b5: [
     place(
@@ -347,24 +479,203 @@ const places: Record<string, Place[]> = {
       "menor",
       "subdominant",
       ["Locrio", "Locrio ♮2", "Locrio ♮6"],
+      "X 5:7 1:m7",
       "prepara el V de un tono menor",
     ),
-    place("viiø", 11, "mayor", "dominant", ["Locrio"], "un V7 con novena, sin fundamental"),
-    place("viø", 9, "menor", "tonic", ["Locrio ♮2"], "la tónica con su sexta en el bajo"),
+    place(
+      "viiø",
+      11,
+      "mayor",
+      "dominant",
+      ["Locrio"],
+      "4:maj7 X 1:maj7",
+      "un V7 con novena, sin fundamental",
+    ),
+    place(
+      "viø",
+      9,
+      "menor",
+      "tonic",
+      ["Locrio ♮2"],
+      "1:m7 X 2:m7♭5 5:7",
+      "la tónica con su sexta en el bajo",
+    ),
+    place(
+      "iiø",
+      2,
+      "mayor",
+      "subdominant",
+      ["Locrio", "Locrio ♮2", "Locrio ♮6"],
+      "X 5:7 1:maj7",
+      "anuncia menor y sorprende llegando a mayor",
+      BORROWED,
+    ),
+    place(
+      "♯ivø",
+      6,
+      "mayor",
+      "subdominant",
+      ["Locrio", "Locrio ♮2"],
+      "X 4:m7 1:maj7",
+      "empieza una bajada por medios tonos hacia el I",
+      PASSING,
+    ),
   ],
   dim: [
-    place("vii°", 11, "mayor", "dominant", ["Locrio"], "un V7 sin fundamental"),
-    place("vii°", 11, "menor", "dominant", ["Ultralocrio", "Alterada"], "un V7 sin fundamental"),
-    place("ii°", 2, "menor", "subdominant", ["Locrio", "Locrio ♮2", "Locrio ♮6"], "prepara el V"),
+    place("vii°", 11, "mayor", "dominant", ["Locrio"], "4:maj7 X 1:maj7", "un V7 sin fundamental"),
+    place(
+      "vii°",
+      11,
+      "menor",
+      "dominant",
+      ["Ultralocrio", "Alterada"],
+      "4:m7 X 1:m7",
+      "un V7 sin fundamental",
+    ),
+    place(
+      "ii°",
+      2,
+      "menor",
+      "subdominant",
+      ["Locrio", "Locrio ♮2", "Locrio ♮6"],
+      "X 5:7 1:m7",
+      "prepara el V",
+    ),
+    place(
+      "♯i°",
+      1,
+      "mayor",
+      "dominant",
+      ["Ultralocrio", "Alterada"],
+      "1:maj7 X 2:m7",
+      "une el I y el ii por medio tono",
+      PASSING,
+    ),
   ],
-  dim7: [place("vii°7", 11, "menor", "dominant", ["Ultralocrio"], "un V7♭9 sin fundamental")],
-  mMaj7: [place("i", 0, "menor", "tonic", ["Menor melódica", "Menor armónica"], "tónica con misterio")],
+  dim7: [
+    place("vii°7", 11, "menor", "dominant", ["Ultralocrio"], "4:m7 X 1:m7", "un V7♭9 sin fundamental"),
+    place(
+      "vii°7",
+      11,
+      "mayor",
+      "dominant",
+      ["Ultralocrio"],
+      "4:m7 X 1:maj7",
+      "la misma tensión, con llegada luminosa",
+      BORROWED,
+    ),
+    place(
+      "♯i°7",
+      1,
+      "mayor",
+      "dominant",
+      ["Ultralocrio"],
+      "1:maj7 X 2:m7 5:7",
+      "une el I y el ii por medio tono",
+      PASSING,
+    ),
+    place(
+      "♯iv°7",
+      6,
+      "mayor",
+      "dominant",
+      ["Ultralocrio"],
+      "4:maj7 X 1:maj7",
+      "sube del IV y vuelve al I",
+      PASSING,
+    ),
+  ],
+  mMaj7: [
+    place(
+      "i",
+      0,
+      "menor",
+      "tonic",
+      ["Menor melódica", "Menor armónica"],
+      "2:m7♭5 5:7 X",
+      "tónica con misterio",
+    ),
+    place(
+      "i",
+      0,
+      "menor",
+      "tonic",
+      ["Menor melódica", "Menor armónica"],
+      "1:m X 1:m7 4:7",
+      "una voz baja por medios tonos mientras el bajo espera",
+      PASSING,
+    ),
+    place(
+      "iv",
+      5,
+      "mayor",
+      "subdominant",
+      ["Menor melódica"],
+      "4:maj7 X 1:maj7",
+      "el IV se oscurece y vuelve al I",
+      BORROWED,
+    ),
+  ],
   aug: [
-    place("♭III+", 3, "menor", "dominant", ["Jónico aumentado", "Lidio aumentado"], "de paso hacia el i"),
-    place("V+", 7, "menor", "dominant", ["Mixolidio ♭6", "Frigio dominante"], "la quinta sube y empuja"),
+    place(
+      "V+",
+      7,
+      "menor",
+      "dominant",
+      ["Mixolidio ♭6", "Frigio dominante"],
+      "4:m7 X 1:m7",
+      "la quinta sube y empuja",
+    ),
+    place(
+      "♭III+",
+      3,
+      "menor",
+      "dominant",
+      ["Jónico aumentado", "Lidio aumentado"],
+      "1:m7 X 6b:maj7",
+      "de paso hacia el ♭VI",
+    ),
+    place(
+      "V+",
+      7,
+      "mayor",
+      "dominant",
+      ["Mixolidio ♭6"],
+      "2:m7 X 1:maj7",
+      "el V con más ganas de llegar al I",
+      BORROWED,
+    ),
+    place(
+      "I+",
+      0,
+      "mayor",
+      "tonic",
+      ["Lidio aumentado", "Mixolidio ♭6"],
+      "1: X 4:",
+      "la quinta sube por medio tono hacia el IV",
+      PASSING,
+    ),
   ],
   "maj7♯5": [
-    place("♭III+", 3, "menor", "dominant", ["Jónico aumentado", "Lidio aumentado"], "de paso hacia el i"),
+    place(
+      "♭III+",
+      3,
+      "menor",
+      "dominant",
+      ["Jónico aumentado", "Lidio aumentado"],
+      "X 6b:maj7 5:7 1:m7",
+      "de paso hacia el ♭VI",
+    ),
+    place(
+      "I+",
+      0,
+      "mayor",
+      "tonic",
+      ["Lidio aumentado"],
+      "5:7 X 1:maj7",
+      "retrasa la llegada: la quinta baja después",
+      PASSING,
+    ),
   ],
 };
 const contexts: Record<string, string> = {
@@ -403,13 +714,48 @@ export type OtherPlace = {
   scaleId: string;
   /** Name of the chord in that key, when it is written differently. */
   written?: string;
+  /** How it comes from outside, when it does. */
+  outside?: string;
+  /** The scale that was open has exactly these notes. */
+  sameNotes: boolean;
+  path: Step[];
 };
+/** One chord of a short progression. */
+export type Step = { name: string; root: number; intervals: number[]; here?: boolean };
+const qualities: Record<string, number[]> = {
+  "": [0, 4, 7],
+  m: [0, 3, 7],
+  dim: [0, 3, 6],
+  maj7: [0, 4, 7, 11],
+  m7: [0, 3, 7, 10],
+  "7": [0, 4, 7, 10],
+  "m7♭5": [0, 3, 6, 10],
+  "°7": [0, 3, 6, 9],
+};
+const simple: Record<string, string> = { maj7: "", m7: "m", "m7♭5": "dim" };
+const steps = [0, 2, 4, 5, 7, 9, 11];
+/** Where the strict name needs a double accidental, the everyday one. */
+const tidy = (name: string, pitch: number) => (name.length < 3 ? name : majorKeys[pc(pitch)]);
+/** Outside a key, the plain name: B and not C♭. */
+const everyday = (name: string, pitch: number) =>
+  /^(E♯|B♯|C♭|F♭)$/.test(name) ? majorKeys[pc(pitch)] : tidy(name, pitch);
+function chordAt(tonic: number, key: string, degree: string, quality: string): Step {
+  const n = Number(degree[0]);
+  const above = steps[n - 1] - (degree.endsWith("b") ? 1 : 0);
+  return {
+    name: tidy(spell(tonic, above, String(n), key), tonic + above) + quality,
+    root: pc(tonic + above),
+    intervals: qualities[quality],
+  };
+}
 // The only chord of these scales without a playable quality of its own. Its fifth may be left out.
 const kindOf = (chord: LibraryChord) => chord.quality ?? "maj7♯5";
 /** General character of the chord and the keys where it has a function. */
-export function chordContext(chord: LibraryChord, sonority: Sonority) {
+export function chordContext(chord: LibraryChord, sonority: Sonority, around?: number[]) {
   if (open[sonority.id]) return { context: open[sonority.id], places: [] as OtherPlace[] };
   const kind = kindOf(chord);
+  const triads = chord.intervals.every((n) => n < 9);
+  const here: Step = { name: chord.name, root: chord.root, intervals: chord.intervals, here: true };
   const found = (places[kind] ?? []).flatMap((p): OtherPlace[] => {
     // A ninth or a thirteenth closes some doors: the whole chord has to fit.
     const scale = p.scales
@@ -418,7 +764,9 @@ export function chordContext(chord: LibraryChord, sonority: Sonority) {
     if (!scale) return [];
     const tonic = pc(chord.root - p.above);
     const usual = (p.mode === "mayor" ? majorKeys : minorKeys)[tonic];
+    // «V del ii» is written as the sixth degree of the key: A7 in C.
     const step =
+      ({ "V del V": 2, "V del vi": 3, "V del ii": 6 } as Record<string, number>)[p.degree] ??
       1 + ["I", "II", "III", "IV", "V", "VI", "VII"].indexOf(p.degree.replace(/[^IVX]/gi, "").toUpperCase());
     // Of the two names of a key, the one that writes the chord as the student is reading it.
     const read = rootOf(chord.name);
@@ -439,10 +787,191 @@ export function chordContext(chord: LibraryChord, sonority: Sonority) {
         scale: own + " " + scale.name.toLowerCase(),
         scaleId: scale.id,
         written: own === read ? undefined : own + chord.name.slice(read.length),
+        outside: p.outside,
+        sameNotes:
+          !!around && around.length === 7 && scale.notes.every((n) => around.includes(pc(chord.root + n))),
+        path: p.path.split(" ").map((step) => {
+          if (step === "X") return { ...here, name: own + chord.name.slice(read.length) };
+          const [degree, quality] = step.split(":");
+          return chordAt(tonic, name, degree, triads ? (simple[quality] ?? quality) : quality);
+        }),
       },
     ];
   });
   return { context: contexts[kind], places: found };
+}
+
+/** Chords from outside the key that lead to this one. Nothing for the chords that are themselves a push. */
+export function waysIn(chord: LibraryChord): { name: string; why: string; path: Step[] }[] {
+  const kind = kindOf(chord);
+  if (["dim", "dim7", "aug", "m7b5", "maj7♯5"].includes(kind)) return [];
+  const read = rootOf(chord.name);
+  const at = (above: number, degree: string, quality: string): Step => ({
+    name: everyday(spell(chord.root, above, degree, read), chord.root + above) + quality,
+    root: pc(chord.root + above),
+    intervals: qualities[quality],
+  });
+  const here: Step = { name: chord.name, root: chord.root, intervals: chord.intervals, here: true };
+  const minor = ["minor", "m7", "mMaj7"].includes(kind);
+  const list: [string, string, Step[]][] = [
+    ["Su dominante", "Baja una quinta. Es el empujón más claro.", [at(7, "5", "7")]],
+    ["Su ii–V", "El mismo empujón, con carrerilla.", [at(2, "2", minor ? "m7♭5" : "m7"), at(7, "5", "7")]],
+    [
+      "Su sustituto tritonal",
+      "Baja medio tono y comparte tercera y séptima con el dominante.",
+      [at(1, "2", "7")],
+    ],
+    ["Un disminuido", "Sube medio tono. Va bien cuando el bajo camina.", [at(11, "7", "°7")]],
+  ];
+  return list.map(([name, why, path]) => ({ name, why, path: [...path, here] }));
+}
+
+type Change = {
+  what: string;
+  /** Root of the result over the old one, its degree and its quality. */
+  to: [number, string, string];
+  why: string;
+  /** Where it goes: semitones over the old root, degree and quality. */
+  goes: [number, string, string][];
+};
+const toMajorOrMinor = "Ahora es un dominante. Vuelve a un I mayor o menor, una quinta más abajo.";
+const changes: Record<string, Change[]> = {
+  major: [{ what: "Añádele la séptima menor", to: [0, "1", "7"], why: toMajorOrMinor, goes: [[5, "4", ""]] }],
+  maj7: [
+    { what: "Baja la séptima medio tono", to: [0, "1", "7"], why: toMajorOrMinor, goes: [[5, "4", "maj7"]] },
+    {
+      what: "Sube solo la fundamental medio tono",
+      to: [1, "1", "m7♭5"],
+      why: "Es un iiø que abre la puerta a un tono menor.",
+      goes: [
+        [6, "4", "7"],
+        [11, "7", "m7"],
+      ],
+    },
+  ],
+  minor: [
+    {
+      what: "Sube la tercera y añade la séptima menor",
+      to: [0, "1", "7"],
+      why: toMajorOrMinor,
+      goes: [[5, "4", ""]],
+    },
+  ],
+  m7: [
+    { what: "Sube la tercera medio tono", to: [0, "1", "7"], why: toMajorOrMinor, goes: [[5, "4", "maj7"]] },
+    {
+      what: "Baja la quinta medio tono",
+      to: [0, "1", "m7♭5"],
+      why: "Es un iiø: la llegada se vuelve menor.",
+      goes: [
+        [5, "4", "7"],
+        [10, "7", "m7"],
+      ],
+    },
+  ],
+  "7": [
+    {
+      what: "Sube solo la fundamental medio tono",
+      to: [1, "1", "°7"],
+      why: "Un disminuido que resuelve medio tono más arriba.",
+      goes: [[2, "2", "m7"]],
+    },
+    {
+      what: "Baja la tercera medio tono",
+      to: [0, "1", "m7"],
+      why: "Deja de empujar y pasa a preparar: es un ii.",
+      goes: [
+        [5, "4", "7"],
+        [10, "7", "maj7"],
+      ],
+    },
+  ],
+  m7b5: [
+    {
+      what: "Baja la séptima medio tono",
+      to: [0, "1", "°7"],
+      why: "Un disminuido que resuelve medio tono más arriba.",
+      goes: [[1, "2", "m7"]],
+    },
+    {
+      what: "Pon una tercera mayor por debajo",
+      to: [8, "6", "7"],
+      why: "Era la parte de arriba de un dominante con novena.",
+      goes: [[1, "2", "maj7"]],
+    },
+  ],
+  dim: [
+    {
+      what: "Pon una tercera mayor por debajo",
+      to: [8, "6", "7"],
+      why: "Era la parte de arriba de un dominante.",
+      goes: [[1, "2", ""]],
+    },
+  ],
+  dim7: [
+    {
+      what: "Baja solo la fundamental medio tono",
+      to: [11, "1", "7"],
+      why: "Aparece un dominante. Prueba con las otras tres notas: sale uno distinto cada vez.",
+      goes: [[4, "4", "maj7"]],
+    },
+  ],
+  mMaj7: [
+    {
+      what: "Baja la séptima medio tono",
+      to: [0, "1", "m7"],
+      why: "La voz sigue bajando y el acorde pasa a preparar: es un ii.",
+      goes: [
+        [5, "4", "7"],
+        [10, "7", "maj7"],
+      ],
+    },
+  ],
+  aug: [
+    {
+      what: "Sube la quinta medio tono más",
+      to: [9, "6", "m"],
+      why: "Llega a la relativa menor sin mover las otras dos notas.",
+      goes: [[2, "2", "m"]],
+    },
+  ],
+  "maj7♯5": [
+    {
+      what: "Baja la quinta medio tono",
+      to: [0, "1", "maj7"],
+      why: "La tensión se suelta y queda un acorde de reposo.",
+      goes: [[5, "4", "maj7"]],
+    },
+  ],
+};
+/** One small change that turns the chord into another with a different job. */
+export function oneNoteAway(chord: LibraryChord): { what: string; why: string; path: Step[] }[] {
+  const read = rootOf(chord.name);
+  const at = ([above, degree, quality]: [number, string, string]): Step => ({
+    name: everyday(spell(chord.root, above, degree, read), chord.root + above) + quality,
+    root: pc(chord.root + above),
+    intervals: qualities[quality],
+  });
+  const here: Step = { name: chord.name, root: chord.root, intervals: chord.intervals, here: true };
+  return changes[kindOf(chord)].map((c) => ({
+    what: c.what,
+    why: c.why,
+    path: [here, at(c.to), ...c.goes.map(at)],
+  }));
+}
+
+/** Simple accompaniment voices: a low root and the rest near the previous chord. */
+export function voicePath(path: Pick<Step, "root" | "intervals">[]): number[][] {
+  let centre = 60;
+  return path.map(({ root, intervals }) => {
+    const bass = 40 + pc(root - 4);
+    const upper = [...new Set(intervals.map((n) => pc(root + n)))]
+      .filter((p) => p !== pc(root) || intervals.length < 4)
+      .map((p) => centre - 6 + pc(p - (centre - 6)))
+      .sort((a, b) => a - b);
+    centre = Math.round(Math.max(57, Math.min(64, upper.reduce((a, b) => a + b, 0) / upper.length)));
+    return [bass, ...upper.filter((n) => n > bass)];
+  });
 }
 
 /** What each inversion is good for, by the degree in the bass. */

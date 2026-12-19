@@ -70,7 +70,7 @@ export const timing = [
     ],
   ),
   unit(
-    "Resolver desde arriba, desde abajo o por salto",
+    "Resolver por arriba, abajo o salto",
     "D latin 96",
     "A una nota de llegada se entra por tres caminos. Por semitono desde abajo suena a empuje. Desde arriba suena a caída. Por salto suena a decisión. Con la misma progresión y la misma llegada, el camino cambia el carácter de la frase.",
     "¿Qué camino te da más impulso hacia {F#}, la tercera de {D}?",

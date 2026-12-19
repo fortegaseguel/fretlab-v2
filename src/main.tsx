@@ -8,10 +8,12 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import { ReferencePanel } from "./components/ReferencePanel";
 import { openReference } from "./reference";
 import { startAccount } from "./account";
-import { AccountMenu, GuestQuestion } from "./components/AccountMenu";
+import { AccountMenu, GuestQuestion, LoginDialog } from "./components/AccountMenu";
 import type { ResumePoint } from "./components/CourseHome";
 import { Guided } from "./Guided";
 import { Home } from "./Home";
+import { TextSize } from "./components/TextSize";
+import { startZoom } from "./zoom";
 import { Playground } from "./Playground";
 import { Jam } from "./Jam";
 import { Library } from "./Library";
@@ -125,6 +127,7 @@ function App() {
           <button className="reference-open" onClick={() => openReference({ tab: "scales" })}>
             Consulta
           </button>
+          <TextSize />
           <button
             className="theme-switch"
             role="switch"
@@ -144,6 +147,7 @@ function App() {
           <AccountMenu />
         </div>
       </header>
+      <LoginDialog />
       <GuestQuestion onDone={() => setVisit((n) => n + 1)} />
       <ReferencePanel onChapter={openChapter} />
       <main id="contenido" tabIndex={-1}>
@@ -216,6 +220,7 @@ function App() {
     </div>
   );
 }
+startZoom();
 // Nothing is drawn before knowing whose practice is on this device.
 void startAccount().then(() => {
   if (window.location.search) window.history.replaceState(window.history.state, "", window.location.pathname);

@@ -160,11 +160,7 @@ export function Playground({
   return (
     <>
       <div className="eyebrow">PLAYGROUND / EXPLORACIÓN LIBRE</div>
-      <h1>
-        El lenguaje
-        <br />
-        de la guitarra.
-      </h1>
+      <h1>El lenguaje de la guitarra</h1>
       <p className="intro">
         Un contexto musical compartido para comparar, construir y escuchar recursos armónicos.
       </p>

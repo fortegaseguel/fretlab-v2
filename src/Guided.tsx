@@ -54,6 +54,8 @@ import {
 } from "./tutor";
 import { cadenceStudies } from "./cadence-studies";
 import { ScaleFoundations } from "./components/ScaleFoundations";
+import { shortTitle } from "./short-titles";
+import { isNarrow } from "./zoom";
 import { usePreference, fretValid } from "./preferences";
 import { plans, resources, resourceLabels, progressionExample, type Resource } from "./progression-study";
 import { localStudy } from "./workshops";
@@ -729,7 +731,7 @@ export function Guided({
   const [ideaOpen, setIdeaOpen] = usePreference(
     "guided.idea",
     // On a phone the neck comes first.
-    !window.matchMedia("(max-width: 760px)").matches,
+    !isNarrow(760),
   );
   const [focus, setFocus] = usePreference<LessonFocus>(
     "guided.focus",
@@ -878,7 +880,7 @@ export function Guided({
   const title =
     structured && intro < introSteps.length
       ? introSteps[intro]
-      : (advancedUnit?.title ?? guide?.title ?? level.title);
+      : shortTitle(advancedUnit?.title ?? guide?.title ?? level.title);
   const theory =
     (advancedUnit && instruction(advancedUnit.theory)) ??
     guide?.concept ??
@@ -1401,7 +1403,7 @@ export function Guided({
   }
   const practising = onExample && focus === "practice";
   // On a phone the task folds so that the neck stays near the top.
-  const narrow = window.matchMedia("(max-width: 760px)").matches;
+  const narrow = isNarrow(760);
   const studyGuide = study && passages && (
     <StudyGuide
       passages={passages}
@@ -2234,9 +2236,9 @@ export function Guided({
               }
               title={
                 introActive
-                  ? (stepGuide?.objective ?? title)
+                  ? "Escucha y observa"
                   : !hasPhases
-                    ? (stepGuide?.objective ?? "Escucha y observa")
+                    ? "Escucha y observa"
                     : phase === 3 && chapter === "cadences"
                       ? "Aplica el recurso en el laboratorio"
                       : phaseGuides[phase].title

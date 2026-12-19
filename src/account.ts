@@ -16,6 +16,8 @@ export type SyncState = "saved" | "saving" | "offline" | "expired";
 export type Account = {
   /** Whether this server offers signing in. */
   login: boolean;
+  /** Google is paused until the app has a public address. */
+  google: boolean;
   user: User | null;
   sync: SyncState;
   /** Practice without an account found on this device when signing in. */
@@ -36,7 +38,7 @@ const read = <T>(key: string, fallback: T): T => {
 const write = (key: string, value: unknown) => store.setItem(key, JSON.stringify(value));
 
 // ---- State for the interface ----
-let state: Account = { login: false, user: null, sync: "saved", guest: null };
+let state: Account = { login: false, google: false, user: null, sync: "saved", guest: null };
 const listeners = new Set<() => void>();
 function set(change: Partial<Account>) {
   state = { ...state, ...change };
@@ -108,7 +110,7 @@ function settle(remote: Remote) {
 /** Runs before the first screen, so that nothing is read from the wrong person. */
 export async function startAccount() {
   const known = read<User | null>(USER, null);
-  let session: { login: boolean; user: User | null };
+  let session: { login: boolean; google: boolean; user: User | null };
   try {
     session = await call("GET", "/session");
   } catch {
@@ -116,8 +118,8 @@ export async function startAccount() {
     if (known) watch(known);
     return set({ user: known, sync: "offline" });
   }
-  const { login, user } = session;
-  set({ login });
+  const { login, google, user } = session;
+  set({ login, google });
   try {
     if (known?.id !== user?.id) swap(known?.id ?? "guest", user?.id ?? "guest", user);
   } catch {
@@ -205,7 +207,25 @@ function leave() {
   swap(user!.id, "guest", null);
   // It is already on the server, or the person asked to delete it.
   store.removeItem(stashKey(user!.id));
-  window.location.replace("/");
+  restart();
+}
+/** Opens the app again from the home page: the place in the history belonged to somebody else. */
+function restart() {
+  window.history.replaceState(null, "", "/");
+  window.location.reload();
+}
+/** Signs in, or creates the account first. Returns what went wrong, in words for the person. */
+export async function enter(kind: "login" | "register", username: string, password: string) {
+  try {
+    await call("POST", "/" + kind, { username, password });
+  } catch (e) {
+    return e instanceof Answer && e.body?.error
+      ? String(e.body.error)
+      : "No llego al servidor. Prueba otra vez en un momento.";
+  }
+  // The start of the app sorts out whose practice is on this device.
+  restart();
+  return "";
 }
 /** Closes the session once everything is saved. False if something could not be sent. */
 export async function signOut() {

@@ -116,7 +116,7 @@ export const modes = [
     ],
   ),
   unit(
-    "Frigio dominante: de dónde viene y a dónde va",
+    "Frigio dominante: origen y destino",
     "G latin 100",
     "El frigio dominante es el V grado de la escala menor armónica: {G} frigio dominante tiene las notas de {C} menor armónica. Junta la ♭2 del frigio, {Ab}, con una tercera mayor, {B}. Entre las dos hay tono y medio, y ese salto es su firma. Úsalo cuando un dominante va a un acorde menor.",
     "¿Cuál es la escala madre y en qué acorde resuelve?",
@@ -256,7 +256,7 @@ export const colors = [
     ],
   ),
   unit(
-    "La pentatónica que no empieza en la fundamental",
+    "Pentatónicas desde otro grado",
     "C fusion 92",
     "Sobre {C}maj7 caben tres pentatónicas menores: {A}m, {E}m y {B}m. La primera es la relativa y suena estable. La segunda añade la séptima mayor. La tercera añade la ♯11 y suena lidia. Ya sabes la digitación; solo cambias de traste.",
     "¿Qué pentatónica menor da la ♯11 sobre {C}maj7?",
@@ -279,7 +279,7 @@ export const colors = [
     ],
   ),
   unit(
-    "Lidio dominante: el dominante que no resuelve",
+    "Lidio dominante, sin resolver",
     "Bb funk 96",
     "El lidio dominante es el IV grado de la menor melódica: {Eb} lidio dominante viene de {Bb} menor melódica. Es un mixolidio con ♯4. La cuarta justa choca con la tercera; la aumentada no, así que la escala se puede sostener entera. Va bien en el IV7 del blues, en el ♭VII7 y en el sustituto tritonal.",
     "¿Cuál es su escala madre y qué nota la distingue de {Eb} mixolidio?",
@@ -325,7 +325,7 @@ export const colors = [
     ],
   ),
   unit(
-    "Comparar tres dominantes en el mismo sitio",
+    "Tres dominantes en el mismo sitio",
     "C swing 100",
     "Para {G}7 tienes mixolidio, frigio dominante y alterada. Tienen en común {G}, {B} y {F}. Lo que cambia son la novena, la quinta y la trecena, de claras a oscuras. La elección depende de la llegada: claro hacia mayor, oscuro hacia menor, y lo contrario si quieres sorpresa.",
     "¿Qué tres notas comparten las tres escalas?",
