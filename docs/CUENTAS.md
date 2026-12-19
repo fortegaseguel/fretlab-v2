@@ -4,7 +4,7 @@ Sin cuenta, el avance vive en el navegador. Con cuenta, vive además en el servi
 
 ## Usuario y contraseña
 
-Cualquiera que llegue a la app puede crear su cuenta desde «Entrar». Pide un usuario (3 a 24 letras, números, puntos o guiones) y una contraseña de 8 caracteres o más. Mayúsculas y minúsculas valen lo mismo en el usuario.
+Se crea la cuenta desde «Entrar». Si `.env` tiene `FRETLAB_INVITE_CODE`, hace falta además ese código de invitación; sin esa línea, puede registrarse cualquiera. Cambiar el código no afecta a las cuentas ya creadas. Pide un usuario (3 a 24 letras, números, puntos o guiones) y una contraseña de 8 caracteres o más. Mayúsculas y minúsculas valen lo mismo en el usuario.
 
 - No pide correo, así que no hay recuperación automática. Para poner una contraseña nueva, en Jarvis:
 
@@ -14,8 +14,8 @@ Cualquiera que llegue a la app puede crear su cuenta desde «Entrar». Pide un u
   ```
 
   También cierra las sesiones abiertas de esa persona.
-- Tras 8 fallos con un usuario, o 30 desde una misma dirección, hay que esperar un cuarto de hora. Desde una misma dirección se crean como mucho 10 cuentas en ese tiempo.
-- En `http://fretlab.local` la contraseña viaja por la red de casa sin cifrar. Usa una que no tengas en otros sitios. Antes de abrir la app a internet hace falta HTTPS.
+- Tras 8 fallos con un usuario desde una dirección, 40 desde todas, o 30 de una dirección con cualquier usuario, hay que esperar un cuarto de hora. Desde una misma dirección se crean como mucho 10 cuentas en ese tiempo.
+- En `http://fretlab.local` la contraseña viaja por la red de casa sin cifrar. Usa una que no tengas en otros sitios. En la dirección pública va cifrada. Las cuentas son las mismas en las dos direcciones, pero se entra en cada una por separado.
 
 ## Entrada con Google, en pausa
 
@@ -23,7 +23,7 @@ El código está listo y probado con un Google simulado. Se activa al publicar l
 
 Sin estos pasos no aparece el botón de Google. Una cuenta de Google y una de usuario y contraseña son cuentas distintas: todavía no se pueden unir.
 
-1. **Una dirección pública con HTTPS.** Google no acepta `http://fretlab.local`: solo direcciones `https://` de un dominio público, o `localhost`. La dirección tiene que llegar al puerto 80 de Jarvis. `cloudflared` ya está instalado allí, sin ningún túnel activo.
+1. **Una dirección pública con HTTPS.** Google no acepta `http://fretlab.local`: solo direcciones `https://` de un dominio público, o `localhost`. Se prepara con los pasos de [DEPLOY.md](DEPLOY.md#en-internet).
 2. **Un cliente de Google.** En [Google Cloud Console](https://console.cloud.google.com/auth/clients), crea un cliente OAuth de tipo «Aplicación web» con esta URI de redirección:
    `https://TU-DIRECCION/api/auth/callback`
    Mientras la pantalla de consentimiento esté en modo de prueba, solo entran las personas que añadas como usuarios de prueba.
@@ -54,3 +54,20 @@ Cada dirección tiene su propio almacenamiento en el navegador. Lo practicado si
 ## Copia de seguridad
 
 Todo está en el volumen `fretlab-v2_accounts`. `docker compose down -v` lo borra.
+
+`deploy/backup.sh` guarda una copia completa en `/data/backups/fretlab-v2` sin parar el servicio, comprueba que se puede leer y conserva las 30 últimas. Para que se haga cada noche, en el `crontab -e` de Jarvis:
+
+```
+15 4 * * * /data/Projects/fretlab-v2/deploy/backup.sh >> /data/backups/fretlab-v2.log 2>&1
+```
+
+La copia vive en el mismo equipo: protege de un error, no de perder Jarvis. Contiene los avances y las contraseñas derivadas, así que no debe ir a un sitio público.
+
+Para restaurar una, en `/data/Projects/fretlab-v2`. Sustituye todo lo que haya ahora:
+
+```
+docker compose stop accounts
+docker run --rm -i -u nginx -v fretlab-v2_accounts:/data --entrypoint sh fretlab-v2:local \
+  -c 'rm -f /data/fretlab.db-wal /data/fretlab.db-shm && cat > /data/fretlab.db' < COPIA.db
+docker compose start accounts
+```

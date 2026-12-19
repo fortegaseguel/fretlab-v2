@@ -11,11 +11,14 @@ const config = {
   publicUrl: process.env.PUBLIC_URL,
   clientId: process.env.GOOGLE_CLIENT_ID,
   clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+  inviteCode: process.env.INVITE_CODE?.trim(),
 };
 const server = createApp({ db, config });
 server.listen(Number(PORT), HOST, () => {
   const ready = config.publicUrl && config.clientId && config.clientSecret;
-  console.log(`Cuentas de FretLab en ${HOST}:${PORT} · usuario y contraseña${ready ? " y Google" : ""}`);
+  console.log(
+    `Cuentas de FretLab en ${HOST}:${PORT} · usuario y contraseña${ready ? " y Google" : ""} · registro ${config.inviteCode ? "con invitación" : "abierto"}`,
+  );
 });
 for (const signal of ["SIGTERM", "SIGINT"])
   process.on(signal, () => {

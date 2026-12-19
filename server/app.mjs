@@ -34,6 +34,24 @@ const validUsername = (name) =>
   typeof name === "string" && /^[\p{L}\p{N}._-]{3,24}$/u.test(name.normalize("NFC"));
 export const validPassword = (p) => typeof p === "string" && p.length >= 8 && p.length <= 200;
 
+/** One home has a whole /64 of IPv6 addresses, so they count as one. */
+export function networkOf(address) {
+  if (!address.includes(":") || address.includes(".")) return address;
+  const [head, tail] = address.toLowerCase().split("::");
+  const groups = head ? head.split(":") : [];
+  if (tail !== undefined) {
+    const end = tail ? tail.split(":") : [];
+    while (groups.length + end.length < 8) groups.push("0");
+    groups.push(...end);
+  }
+  return (
+    groups
+      .slice(0, 4)
+      .map((g) => g.replace(/^0+(?=.)/, ""))
+      .join(":") + "::/64"
+  );
+}
+
 class Refusal extends Error {
   constructor(status, message) {
     super(message);
@@ -59,6 +77,7 @@ export function createSchema(db) {
 /**
  * People sign in with a user name and a password. Google is paused: it only appears when `config`
  * has publicUrl, clientId and clientSecret.
+ * With `inviteCode`, only those who know it can create an account.
  * `provider` and `now` are replaced by the tests.
  */
 export function createApp({ db, config, provider = google, now = () => Math.floor(Date.now() / 1000) }) {
@@ -66,11 +85,12 @@ export function createApp({ db, config, provider = google, now = () => Math.floo
   db.prepare("DELETE FROM sessions WHERE expires_at <= ?").run(now());
   const base = config.publicUrl ? new URL(config.publicUrl) : null;
   const googleOn = !!(base && config.clientId && config.clientSecret);
-  const secure = base?.protocol === "https:";
-  const cookieName = secure ? "__Host-fretlab" : "fretlab_session";
+  /** The same server answers at home over http and on the public address over https; nginx says which. */
+  const secureOf = (req) => (req.headers["x-forwarded-proto"] ?? base?.protocol.slice(0, -1)) === "https";
+  const nameOf = (req) => (secureOf(req) ? "__Host-fretlab" : "fretlab_session");
   const callback = base && new URL("/api/auth/callback", base).href;
-  const cookie = (name, value, path, age) =>
-    `${name}=${value}; Path=${path}; Max-Age=${age}; HttpOnly; SameSite=Lax${secure ? "; Secure" : ""}`;
+  const cookie = (req, name, value, path, age) =>
+    `${name}=${value}; Path=${path}; Max-Age=${age}; HttpOnly; SameSite=Lax${secureOf(req) ? "; Secure" : ""}`;
   const sql = {
     user: db.prepare(
       `SELECT u.id, u.name, u.email FROM sessions s JOIN users u ON u.id = s.user_id
@@ -102,7 +122,7 @@ export function createApp({ db, config, provider = google, now = () => Math.floo
         .map((c) => c.trim().split("="))
         .filter((c) => c.length === 2),
     );
-  const token = (req) => cookies(req)[cookieName] ?? "";
+  const token = (req) => cookies(req)[nameOf(req)] ?? "";
   const userOf = (req) => (token(req) && sql.user.get(hash(token(req)), now())) || null;
   const requireUser = (req) => {
     const user = userOf(req);
@@ -157,12 +177,16 @@ export function createApp({ db, config, provider = google, now = () => Math.floo
       code_challenge_method: "S256",
       prompt: "select_account",
     }).toString();
-    redirect(res, url.href, cookie("fretlab_login", [state, nonce, verifier].join("."), "/api/auth", 600));
+    redirect(
+      res,
+      url.href,
+      cookie(req, "fretlab_login", [state, nonce, verifier].join("."), "/api/auth", 600),
+    );
   }
 
   async function finishLogin(req, res, url) {
     if (!googleOn) throw new Refusal(404, "El inicio de sesión no está configurado");
-    const clear = cookie("fretlab_login", "", "/api/auth", 0);
+    const clear = cookie(req, "fretlab_login", "", "/api/auth", 0);
     const back = (result) => redirect(res, new URL("/?login=" + result, base).href, clear);
     const [state, nonce, verifier] = (cookies(req).fretlab_login ?? "").split(".");
     if (!state || !verifier || !same(url.searchParams.get("state") ?? "", state)) return back("error");
@@ -208,13 +232,13 @@ export function createApp({ db, config, provider = google, now = () => Math.floo
       email,
       now(),
     );
-    redirect(res, new URL("/", base).href, [clear, openSession(id)]);
+    redirect(res, new URL("/", base).href, [clear, openSession(req, id)]);
   }
   /** The cookie of a new session. */
-  function openSession(id) {
+  function openSession(req, id) {
     const value = secret();
     sql.open.run(hash(value), id, now() + SESSION_DAYS * DAY);
-    return cookie(cookieName, value, "/", SESSION_DAYS * DAY);
+    return cookie(req, nameOf(req), value, "/", SESSION_DAYS * DAY);
   }
 
   // ---- User name and password ----
@@ -233,7 +257,7 @@ export function createApp({ db, config, provider = google, now = () => Math.floo
     if (limits.some(([key, limit]) => recent(key).length >= limit))
       throw new Refusal(429, "Demasiados intentos. Espera un cuarto de hora y prueba otra vez.");
   }
-  const addressOf = (req) => req.headers["x-real-ip"] ?? req.socket.remoteAddress;
+  const addressOf = (req) => networkOf(req.headers["x-real-ip"] || req.socket.remoteAddress);
   let working = 0;
   /** Deriving a password takes memory on purpose, so only a few at a time. */
   async function guarded(work) {
@@ -250,7 +274,7 @@ export function createApp({ db, config, provider = google, now = () => Math.floo
 
   async function register(req, res) {
     requireOrigin(req);
-    const { username, password } = (await body(req)) ?? {};
+    const { username, password, invite } = (await body(req)) ?? {};
     if (!validUsername(username))
       throw new Refusal(
         400,
@@ -260,33 +284,40 @@ export function createApp({ db, config, provider = google, now = () => Math.floo
     const from = "new " + addressOf(req);
     requirePatience([[from, 10]]);
     count(from);
+    if (config.inviteCode && !same(hash(String(invite ?? "").trim()), hash(config.inviteCode)))
+      throw new Refusal(403, "Ese código de invitación no es válido.");
     const name = username.normalize("NFC"),
       id = randomUUID();
     if (sql.byUsername.get(usernameKey(name))) throw new Refusal(409, "Ese usuario ya existe. Elige otro.");
     const stored = await guarded(() => hashPassword(password));
     if (!sql.register.run(id, name, usernameKey(name), stored, now()).changes)
       throw new Refusal(409, "Ese usuario ya existe. Elige otro.");
-    json(res, 201, {}, { "Set-Cookie": openSession(id) });
+    json(res, 201, {}, { "Set-Cookie": openSession(req, id) });
   }
   async function login(req, res) {
     requireOrigin(req);
     const { username, password } = (await body(req)) ?? {};
     if (typeof username !== "string" || typeof password !== "string" || password.length > 200)
       throw new Refusal(400, "Escribe tu usuario y tu contraseña.");
-    const key = "name " + usernameKey(username).slice(0, 60),
-      from = "from " + addressOf(req);
+    // Few failures from one address, and more from all of them: a stranger does not shut a person out so easily.
+    const name = "name " + usernameKey(username).slice(0, 60),
+      from = "from " + addressOf(req),
+      key = name + " " + from;
     requirePatience([
       [key, 8],
+      [name, 40],
       [from, 30],
     ]);
     // Counted before checking: many attempts at once do not go past the limit.
     count(key);
+    count(name);
     count(from);
     const user = sql.byUsername.get(usernameKey(username));
     const right = await guarded(async () => checkPassword(password, user?.password_hash ?? (await nobody)));
     if (!user?.password_hash || !right) throw new Refusal(401, "El usuario o la contraseña no coinciden.");
     attempts.delete(key);
-    json(res, 200, {}, { "Set-Cookie": openSession(user.id) });
+    attempts.delete(name);
+    json(res, 200, {}, { "Set-Cookie": openSession(req, user.id) });
   }
 
   async function body(req) {
@@ -325,7 +356,8 @@ export function createApp({ db, config, provider = google, now = () => Math.floo
   }
 
   const routes = {
-    "GET /api/session": (req, res) => json(res, 200, { login: true, google: googleOn, user: userOf(req) }),
+    "GET /api/session": (req, res) =>
+      json(res, 200, { login: true, google: googleOn, invite: !!config.inviteCode, user: userOf(req) }),
     "GET /api/auth/google": startLogin,
     "GET /api/auth/callback": finishLogin,
     "POST /api/register": register,
@@ -333,14 +365,14 @@ export function createApp({ db, config, provider = google, now = () => Math.floo
     "POST /api/logout": (req, res) => {
       requireOrigin(req);
       sql.close.run(hash(token(req)));
-      json(res, 200, {}, { "Set-Cookie": cookie(cookieName, "", "/", 0) });
+      json(res, 200, {}, { "Set-Cookie": cookie(req, nameOf(req), "", "/", 0) });
     },
     "GET /api/progress": (req, res) => json(res, 200, progressOf(requireUser(req).id)),
     "PUT /api/progress": saveProgress,
     "DELETE /api/account": (req, res) => {
       requireOrigin(req);
       sql.forget.run(requireUser(req).id);
-      json(res, 200, {}, { "Set-Cookie": cookie(cookieName, "", "/", 0) });
+      json(res, 200, {}, { "Set-Cookie": cookie(req, nameOf(req), "", "/", 0) });
     },
   };
   return createServer(async (req, res) => {

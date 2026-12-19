@@ -1,6 +1,6 @@
 # Despliegue de FretLab V2 en Jarvis
 
-FretLab V2 se publica en `http://fretlab.local/` desde el HP `hermes-HP-ProDesk-400-G5-SFF`. Es una aplicación web estática servida por Nginx en un contenedor. No tiene API ni guarda datos en el servidor: el progreso y la biblioteca viven en cada navegador.
+FretLab V2 se publica en `http://fretlab.local/` desde el HP `hermes-HP-ProDesk-400-G5-SFF`. Nginx sirve la web en un contenedor y otro guarda las cuentas y el avance ([CUENTAS.md](CUENTAS.md)). Sin cuenta, el progreso y la biblioteca viven en cada navegador.
 
 ## Publicar
 
@@ -47,3 +47,19 @@ docker image tag fretlab-v2:previous fretlab-v2:local && docker compose up -d --
 - `.env` en el HP fija `FRETLAB_BIND_IP=0.0.0.0` y `FRETLAB_PORT=80`. Se crea en el primer despliegue y después no se toca. Sin `.env`, Compose publica solo en `127.0.0.1:8090`.
 - `fretlab.local` lo anuncia la unidad `fredlab-mdns.service`, que ejecuta `deploy/publish.py`. El nombre histórico de la unidad es `fredlab`.
 - El navegador trata `http://fretlab.local` como contexto no seguro. No se pueden usar `crypto.randomUUID`, AudioWorklet ni otras funciones que exigen HTTPS.
+
+## En internet
+
+La app sigue en Jarvis. Un túnel de Cloudflare (`cloudflared`) sale desde allí y trae las visitas del dominio por HTTPS, sin abrir puertos del router.
+
+- El túnel entra por el puerto `127.0.0.1:8091`, distinto del de casa y solo accesible desde el propio Jarvis. Solo ahí se confía en la dirección del visitante que indica Cloudflare.
+- `http://` y `www.` llevan a la dirección principal. `http://fretlab.local` sigue funcionando en casa.
+
+Pasos, una sola vez:
+
+1. En Cloudflare, añadir `fretlab.online` con el plan gratuito. En Namecheap, en «Nameservers», elegir «Custom DNS» y poner los dos que indique Cloudflare. Esperar a que el dominio aparezca como activo.
+2. En `/data/Projects/fretlab-v2/.env` de Jarvis, añadir `FRETLAB_INVITE_CODE=...` y publicar con `npm run deploy:jarvis`.
+3. En Jarvis, `cloudflared tunnel login`. Muestra una dirección: se abre, se entra en Cloudflare y se elige el dominio.
+4. En Jarvis, `./deploy/setup-tunnel.sh fretlab.online`. Se detiene si el registro está abierto a cualquiera.
+
+Para cerrar la puerta a internet sin tocar lo demás: `sudo systemctl disable --now cloudflared`.
