@@ -465,3 +465,11 @@ El piloto «Por capas» gustó y su manera de enseñar pasa a todos los capítul
 - `narrative.test.ts` comprueba que cada lección tenga apertura, explicación y juego, que no se repitan y que las notas se transporten.
 - Falta la lectura de quien estudia. La parada de la tercera etapa alterna tres textos comunes.
 - Los textos internos de los estudios completos y del tutor de «Analizar» conservan su redacción.
+
+## 0.29 · Para qué sirve cada acorde
+
+- **Función en la tonalidad:** cada acorde de la biblioteca dice si es tónica, subdominante o dominante. En los modos señala los que llevan su nota propia y qué papel tienen en la escala madre.
+- **Nota «Para qué sirve»:** cuándo se usa, adónde suele ir, en qué músicas aparece y en qué otras tonalidades funciona, con la escala para improvisar.
+- **Inversiones:** cada grupo explica para qué conviene ese bajo.
+- **Diagramas más grandes** y con más aire entre cuerdas, también en las tríadas de CAGED.
+- `chord-functions.test.ts` comprueba las 21 escalas, 12 tonalidades y 9 sonoridades: las notas del acorde caben siempre en la escala propuesta.

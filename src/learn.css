@@ -2811,7 +2811,7 @@ body:has(.floating-transport) .app-shell > main {
 /* ---------- Chord boxes ---------- */
 .chord-row {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 8px;
   margin-block: 10px;
 }
@@ -2832,7 +2832,7 @@ body:has(.floating-transport) .app-shell > main {
   color: var(--faint);
 }
 :root .app-shell .chord-row strong {
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
 }
 .chord-diagram line {
@@ -3113,4 +3113,63 @@ body:has(.floating-transport) .app-shell > main {
 }
 :root .app-shell .task-answer > p {
   margin: 6px 0 0;
+}
+
+/* ---------- What a chord is for ---------- */
+:root .app-shell .chord-row b {
+  font-size: 12px;
+  font-weight: 600;
+}
+:root .app-shell :is(.chord-row b, .chord-uses strong)[data-role] {
+  color: var(--faint);
+}
+:root .app-shell :is(.chord-row b, .chord-uses strong)[data-role="tonic"] {
+  color: var(--role-guide);
+}
+:root .app-shell :is(.chord-row b, .chord-uses strong)[data-role="subdominant"],
+:root .app-shell :is(.chord-row b, .chord-uses strong)[data-role="colour"] {
+  color: var(--role-chord);
+}
+:root .app-shell :is(.chord-row b, .chord-uses strong)[data-role="dominant"] {
+  color: var(--role-root);
+}
+:root .app-shell .chord-uses {
+  margin-block: 14px 18px;
+  padding: 4px 16px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+:root .app-shell .chord-uses p {
+  max-width: 80ch;
+  margin: 6px 0;
+}
+:root .app-shell .chord-uses h3 {
+  margin-top: 10px;
+}
+:root .app-shell .chord-uses summary {
+  margin-top: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+:root .app-shell .chord-uses ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px 20px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+:root .app-shell .chord-uses li {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+:root .app-shell .chord-uses li :is(span, small) {
+  font-size: 13px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+:root .app-shell .chord-uses li small {
+  color: var(--faint);
+  font-weight: 400;
 }
