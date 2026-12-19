@@ -4,17 +4,18 @@ import type { Gesture } from "./performance";
 /**
  * FretLab's audio engine.
  *
- * Plays recorded instrument samples (FluidR3 GM, CC BY 3.0, and FreePats
- * percussion, CC0; see public/audio/NOTICE.md) and turns guitar gestures into
+ * Plays recorded instruments (FreePats electric and nylon guitars and
+ * percussion, CC0; the rest, FluidR3 GM, CC BY 3.0; see public/audio/NOTICE.md) and turns guitar gestures into
  * one voice per plucked string, with pitch ramps for slides, hammer-ons,
  * pull-offs and bends, and a delayed vibrato. While samples load, or if they
  * cannot load, a plucked-string synthesizer plays the same gestures.
  */
-export type Tone = "clean" | "warm" | "acoustic" | "overdrive";
+export type Tone = "clean" | "warm" | "nylon" | "acoustic" | "overdrive";
 export const toneLabels: Record<Tone, string> = {
   clean: "Eléctrica limpia",
   warm: "Jazz cálido",
-  acoustic: "Acústica",
+  nylon: "Española de nylon",
+  acoustic: "Acústica de acero",
   overdrive: "Saturada",
 };
 export type Mix = {
@@ -33,13 +34,15 @@ export const defaultMix: Mix = {
   click: 0.85,
   preview: 0.8,
 };
-type Bank = "clean" | "jazz" | "overdrive" | "acoustic" | "bass" | "piano" | "drums";
+type Bank = "electric" | "nylon" | "overdrive" | "acoustic" | "bass" | "piano" | "drums";
 interface Manifest {
-  instruments: Record<Bank, { samples: { midi: number; url: string }[] }>;
+  /** `soft` marks a gentle pluck. `gain` brings a bank to the level of the others. */
+  instruments: Record<Bank, { gain?: number; samples: { midi: number; url: string; soft?: boolean }[] }>;
 }
 const toneBank: Record<Tone, Bank> = {
-  clean: "clean",
-  warm: "jazz",
+  clean: "electric",
+  warm: "electric",
+  nylon: "nylon",
   acoustic: "acoustic",
   overdrive: "overdrive",
 };
@@ -66,11 +69,42 @@ const reflections = {
     [41, 0.12],
   ],
 };
-const guitars: Bank[] = ["clean", "jazz", "acoustic", "overdrive"];
+const guitars: Bank[] = ["electric", "nylon", "acoustic", "overdrive"];
+
+/**
+ * The nearest recording, gentle or firm. When a note has several takes, or two notes are at the
+ * same distance, it goes through them in turn: a repeated note is never a copy.
+ */
+export function chooseSample<T extends { midi: number; soft?: boolean }>(
+  list: T[],
+  pitch: number,
+  pluck: number,
+  gentle: boolean,
+): T | undefined {
+  const near = (layer: T[]) => {
+    const distance = Math.min(...layer.map((s) => Math.abs(s.midi - pitch)));
+    return { distance, takes: layer.filter((s) => Math.abs(s.midi - pitch) === distance) };
+  };
+  const firm = near(list.filter((s) => !s.soft)),
+    soft = near(list.filter((s) => s.soft));
+  // A gentle take that has to be stretched too far sounds worse than a firm one.
+  const { takes } = (gentle && soft.distance <= firm.distance + 1) || !firm.takes.length ? soft : firm;
+  return takes[pluck % takes.length];
+}
+/** Where the note begins to sound, a couple of milliseconds early. */
+function attackOf(buffer: AudioBuffer) {
+  const data = buffer.getChannelData(0);
+  let peak = 0;
+  for (const x of data) peak = Math.max(peak, Math.abs(x));
+  const first = data.findIndex((x) => Math.abs(x) > peak * 0.05);
+  return Math.max(0, first / buffer.sampleRate - 0.002);
+}
 
 export class CleanAudio {
   private cache = new Map<string, AudioBuffer>();
   private samples = new Map<string, AudioBuffer>();
+  /** Seconds of silence before the attack, which each browser decodes differently. */
+  private starts = new Map<string, number>();
   private loading = new Map<Bank, Promise<void>>();
   private manifest: Manifest | null = null;
   private output: GainNode;
@@ -141,7 +175,9 @@ export class CleanAudio {
               if (this.samples.has(s.url)) return;
               const response = await fetch(s.url);
               if (!response.ok) throw new Error(s.url);
-              this.samples.set(s.url, await this.c.decodeAudioData(await response.arrayBuffer()));
+              const buffer = await this.c.decodeAudioData(await response.arrayBuffer());
+              this.starts.set(s.url, attackOf(buffer));
+              this.samples.set(s.url, buffer);
             }),
           );
         })
@@ -162,18 +198,20 @@ export class CleanAudio {
           ? "piano"
           : "drums";
   }
-  private recorded(bank: Bank, pitch: number, pluck: number) {
-    const list = this.manifest?.instruments[bank]?.samples.filter((s) => this.samples.has(s.url));
-    if (!list?.length) return undefined;
-    const sample =
-      bank === "drums"
-        ? list.find((s) => s.midi === pitch)
-        : // Between two recordings at the same distance it alternates: a repeated note is never a copy.
-          list.reduce((best, s) => {
-            const d = Math.abs(s.midi - pitch) - Math.abs(best.midi - pitch);
-            return d < 0 || (d === 0 && pluck % 2 === 1) ? s : best;
-          });
-    return sample ? { buffer: this.samples.get(sample.url)!, midi: sample.midi } : undefined;
+  private recorded(bank: Bank, pitch: number, pluck: number, gentle: boolean) {
+    const instrument = this.manifest?.instruments[bank];
+    const list = instrument?.samples.filter((s) => this.samples.has(s.url));
+    if (!instrument || !list?.length) return undefined;
+    const take =
+      bank === "drums" ? list.find((s) => s.midi === pitch) : chooseSample(list, pitch, pluck, gentle);
+    return take
+      ? {
+          buffer: this.samples.get(take.url)!,
+          midi: take.midi,
+          from: bank === "drums" ? 0 : this.starts.get(take.url)!,
+          gain: instrument.gain ?? 1,
+        }
+      : undefined;
   }
   /** Synthetic plucked string, used until samples are ready. */
   private synth(pitch: number, track: TrackId, tone: Tone, variant: number) {
@@ -264,7 +302,9 @@ export class CleanAudio {
     const bank = this.bankFor(g.track, tone);
     const pluck = this.plucks++;
     const guitar = guitars.includes(bank);
-    const sample = g.dead ? undefined : this.recorded(bank, g.pitch, pluck);
+    const sample = g.dead
+      ? undefined
+      : this.recorded(bank, g.pitch, pluck, tone === "warm" || g.soft || g.velocity < 0.64);
     const src = this.c.createBufferSource(),
       gain = this.c.createGain(),
       filter = this.c.createBiquadFilter();
@@ -285,8 +325,11 @@ export class CleanAudio {
     if (guitar && !g.dead && !g.palmMute) {
       // A hard pick is brighter than a soft one, and the string loses its edge as it rings.
       const touch = Math.min(1, g.velocity) * (g.soft ? 0.6 : 1);
-      const open = (tone === "warm" ? 1800 : 3200) + touch * (tone === "warm" ? 3600 : 9500);
-      const settled = Math.max(g.pitch >= 72 ? 3200 : 2200, open * 0.42);
+      // The real recordings already lose their edge, so they need less help.
+      const real = bank === "electric" || bank === "nylon";
+      const open = tone === "warm" ? 1500 + touch * 2600 : real ? 5000 + touch * 11000 : 3200 + touch * 9500;
+      const settled =
+        tone === "warm" ? Math.max(1400, open * 0.6) : Math.max(2600, open * (real ? 0.6 : 0.42));
       filter.frequency.setValueAtTime(open, g.start);
       filter.frequency.setTargetAtTime(settled, g.start + 0.02, 0.55);
       // No two plucks land exactly alike.
@@ -300,7 +343,7 @@ export class CleanAudio {
     }
     const drum = g.track === "drums";
     const human = guitar ? 0.96 + ((pluck * 3) % 5) * 0.02 : 1;
-    const peak = Math.max(0.0005, g.velocity * human * (sample ? (guitar ? 1.6 : 1) : 0.9));
+    const peak = Math.max(0.0005, g.velocity * human * (sample ? (guitar ? 1.6 : 1) * sample.gain : 0.9));
     const length = Math.max(0.03, g.end - g.start);
     const attack = g.soft ? 0.012 : drum ? 0.001 : 0.004;
     const release = drum ? 0.02 : g.palmMute || g.ghost ? 0.03 : 0.11;
@@ -350,7 +393,7 @@ export class CleanAudio {
       filter.disconnect();
       gain.disconnect();
     };
-    src.start(g.start, g.soft && sample ? Math.min(0.03, sample.buffer.duration * 0.08) : 0);
+    src.start(g.start, (sample?.from ?? 0) + (g.soft && sample ? 0.03 : 0));
     src.stop(g.start + length + release * 4);
   }
   play(

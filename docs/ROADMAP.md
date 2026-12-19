@@ -492,9 +492,10 @@ El piloto «Por capas» gustó y su manera de enseñar pasa a todos los capítul
 - **A− y A+** junto al modo oscuro: todo en pantalla entre el 90 y el 150 %. Se recuerda en cada dispositivo.
 - **Títulos en una línea:** 13 lecciones tienen un nombre más corto. Los estudios originales conservan el suyo en los datos y muestran uno breve. Los pasos de introducción usan su nombre corto como título.
 - **Entrada con usuario y contraseña**, con registro. Google queda en pausa hasta tener un dominio. Detalles en [CUENTAS.md](CUENTAS.md).
-- **Sonido, primer paso:** la púa fuerte brilla más que la suave, la cuerda pierde brillo al sonar, las notas repetidas no son copias y la sala suena más natural. Las grabaciones siguen siendo las de FluidR3.
+- **Guitarras grabadas de verdad:** la eléctrica limpia y la de jazz usan una Fender de FreePats, con toques firmes y suaves y dos tomas por nota. Hay una española de nylon nueva. Son CC0.
+- **Motor de sonido:** la púa fuerte brilla más que la suave, la cuerda pierde brillo al sonar, las notas repetidas no son copias, los ataques caen a tiempo y la sala suena más natural.
 
 ### Pendientes
 
-- Cambiar las guitarras por grabaciones reales con varias intensidades.
+- La acústica de acero, la saturada, el bajo y el piano siguen siendo los de FluidR3.
 - Escuchar los cambios de sonido con oído de guitarrista.

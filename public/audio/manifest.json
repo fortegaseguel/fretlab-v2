@@ -1,179 +1,576 @@
 {
   "version": 1,
   "instruments": {
-    "clean": {
+    "electric": {
+      "license": "CC0-1.0",
+      "source": "https://github.com/freepats/electric-guitar-FSBS-clean/tree/192cf0d9bf2c4ba6ead8e3524ba3f78818e4fe91",
+      "credit": "FreePats Electric Guitar FSBS (clean), 2026",
+      "gain": 0.2,
       "samples": [
         {
           "midi": 36,
-          "url": "/audio/clean/36.mp3",
-          "sha256": "d4a8b6e6e80eedd9abba0ae7735f1febf13bb7df99df56fa28e5888d7f3b1871"
+          "url": "/audio/electric/36-1.mp3",
+          "sha256": "ba9c58a7edccbf123b43bb950bedee9827f6eb1c186c572198a7c8e02c38ce8b"
+        },
+        {
+          "midi": 36,
+          "url": "/audio/electric/36-2.mp3",
+          "sha256": "67b2b10ce2435dd70196e0bbf9d14dc9305c3bee8bb4eccd1a1059dc5bd65f9c"
+        },
+        {
+          "midi": 36,
+          "url": "/audio/electric/36s-1.mp3",
+          "sha256": "f85a61dc2443c39ce8c2a238b4d88478c334dfa322872963253b59736057cb07",
+          "soft": true
+        },
+        {
+          "midi": 36,
+          "url": "/audio/electric/36s-2.mp3",
+          "sha256": "7cd30d8d48038cfbade617c73c48c48c36745a695d377eb801d92b53c57da51e",
+          "soft": true
         },
         {
           "midi": 40,
-          "url": "/audio/clean/40.mp3",
-          "sha256": "8a6600fc1a7da398e2d6a6217c3e563486a04e19eef7e25c171e02bb3f62c834"
+          "url": "/audio/electric/40-1.mp3",
+          "sha256": "ac450d8fa945975fb0e615f23ec03ac07c85124bf59c67dafd1439a3a855121b"
         },
         {
-          "midi": 44,
-          "url": "/audio/clean/44.mp3",
-          "sha256": "8f81488732e629f60d02ba7e697f85ca2e0e032843f6aef69eb62dbebd88cbbc"
+          "midi": 40,
+          "url": "/audio/electric/40-2.mp3",
+          "sha256": "1ea73611aab7f0b1f788c0dc695f7e6b11726087f3d018c17f40acc02e3b5d49"
+        },
+        {
+          "midi": 40,
+          "url": "/audio/electric/40s-1.mp3",
+          "sha256": "17f1b60888d71b1204ee2850361ec9db9de50cdc146c697b7446ccbc78086d50",
+          "soft": true
+        },
+        {
+          "midi": 40,
+          "url": "/audio/electric/40s-2.mp3",
+          "sha256": "f95b1e6f0aababcf2298e3352c65d18d6e98c0d19123ae178002b0808169b05c",
+          "soft": true
+        },
+        {
+          "midi": 41,
+          "url": "/audio/electric/41-1.mp3",
+          "sha256": "4f2598cac640eba382893227d7e13fb8ce6fb54d4914c373d0096ab1c1ff6335"
+        },
+        {
+          "midi": 41,
+          "url": "/audio/electric/41-2.mp3",
+          "sha256": "0efc7bd8feaa1d5e5d3e434d794697697369c626963dc4b5f87ce3d7a6a63565"
+        },
+        {
+          "midi": 41,
+          "url": "/audio/electric/41s-1.mp3",
+          "sha256": "24413aa61551890ac39a20783d5f576f1a39e5e4b9c235c7019844d220b36121",
+          "soft": true
+        },
+        {
+          "midi": 41,
+          "url": "/audio/electric/41s-2.mp3",
+          "sha256": "5681bf7bcd5a07c8da474cb445cda000bf168b92623473eaafe653c2e5865000",
+          "soft": true
+        },
+        {
+          "midi": 45,
+          "url": "/audio/electric/45-1.mp3",
+          "sha256": "448bce32fd3bf1f36843556266ea2e9167bbc48c94022782bccf9f0b696d9e1c"
+        },
+        {
+          "midi": 45,
+          "url": "/audio/electric/45-2.mp3",
+          "sha256": "9888d1c6cd5b8955558d881e65a36c5f234bd6c4c21bf5d531acc12714a3ba14"
+        },
+        {
+          "midi": 45,
+          "url": "/audio/electric/45s-1.mp3",
+          "sha256": "6a225aebec244fc7eae636f5e81b347f368752500db6c308caf9ca8ce539b8f8",
+          "soft": true
+        },
+        {
+          "midi": 45,
+          "url": "/audio/electric/45s-2.mp3",
+          "sha256": "d78b5359cf93d69dcceec43cd02b3da45c4a18a6dc6abff5c72af5c576c8cac7",
+          "soft": true
         },
         {
           "midi": 48,
-          "url": "/audio/clean/48.mp3",
-          "sha256": "de1fe9ac0346b169729ef1321a35c95006afc9c06bfb3df95a9f437afe030217"
+          "url": "/audio/electric/48-1.mp3",
+          "sha256": "9cb667905b1e0de427ae7b6000f5aad96d6249a2768a4fd1bef20ef1e4245880"
+        },
+        {
+          "midi": 48,
+          "url": "/audio/electric/48-2.mp3",
+          "sha256": "4338428e99b3c25e7a33a277422889d339edad6277d2d5f4d218d1e9dd7db79e"
+        },
+        {
+          "midi": 48,
+          "url": "/audio/electric/48s-1.mp3",
+          "sha256": "f2d6210d225cc25111b11dffcd113ff5b1dd820a9ecb1c04faba0be38fa57f49",
+          "soft": true
+        },
+        {
+          "midi": 48,
+          "url": "/audio/electric/48s-2.mp3",
+          "sha256": "488a5929b69730e2445093a7d365b139bda99def28d273467139dc1b9b6ffd5b",
+          "soft": true
+        },
+        {
+          "midi": 50,
+          "url": "/audio/electric/50-1.mp3",
+          "sha256": "10b6776eb919f0c88c9474db76954c1d60681281a6c7dbd871032d015050d34f"
+        },
+        {
+          "midi": 50,
+          "url": "/audio/electric/50-2.mp3",
+          "sha256": "04010837f628379a20fb1d94bbfd35a70e4284684ad203c5573d2a9bc1b5faf5"
+        },
+        {
+          "midi": 50,
+          "url": "/audio/electric/50s-1.mp3",
+          "sha256": "3f2381fa96eec38a57999012e6cd44f34554881c85172a2240c78c3afb5c1019",
+          "soft": true
+        },
+        {
+          "midi": 50,
+          "url": "/audio/electric/50s-2.mp3",
+          "sha256": "696e474da4a688f64efe249e7bf50abac8bd18b6a5afeac593c75bec987ad018",
+          "soft": true
         },
         {
           "midi": 52,
-          "url": "/audio/clean/52.mp3",
-          "sha256": "51239ee7282dfbea0f100f100d692d6f084bc66d9455f86b2ece83f44c08eb3b"
+          "url": "/audio/electric/52-1.mp3",
+          "sha256": "a0189a2b1fef3c882f6c398656a985bd9c2724541c7f615492f98e06366dc5f3"
         },
         {
-          "midi": 56,
-          "url": "/audio/clean/56.mp3",
-          "sha256": "d4a7707d1ccde6a0b0c4350be9bce41bea60513f455c08a5fb7862c1759fd90e"
+          "midi": 52,
+          "url": "/audio/electric/52-2.mp3",
+          "sha256": "16ccc1b6d9f4c41dff37a67ba436e8ac3447a50ee5aef718a91d3e20370e0577"
         },
         {
-          "midi": 60,
-          "url": "/audio/clean/60.mp3",
-          "sha256": "d9b9f7b46f44c2c8b30968a2672bc2b2d7bde08dd93cbf1d960613f2e83a4c78"
+          "midi": 52,
+          "url": "/audio/electric/52s-1.mp3",
+          "sha256": "ac9fd1079f11e190356c74d042800a87b07b7502fe2295a251dd7970065a9208",
+          "soft": true
+        },
+        {
+          "midi": 52,
+          "url": "/audio/electric/52s-2.mp3",
+          "sha256": "98b040a784f8519601d30c34850936f8e92f3ef342fcc8b88d2217e715930e86",
+          "soft": true
+        },
+        {
+          "midi": 55,
+          "url": "/audio/electric/55-1.mp3",
+          "sha256": "54d293ffb22b0c3a7f3868b1053eca0e5cb22a154741ea083fef5f5a9aa4fc21"
+        },
+        {
+          "midi": 55,
+          "url": "/audio/electric/55-2.mp3",
+          "sha256": "51e7aa7c05fd3422b2358b0298a5ac6e3e9391568af1965b092731b48e70ea09"
+        },
+        {
+          "midi": 55,
+          "url": "/audio/electric/55s-1.mp3",
+          "sha256": "24ba09ba63a1be14bd8e9466af5794763340fe963c8cee8626765ff983d0099b",
+          "soft": true
+        },
+        {
+          "midi": 55,
+          "url": "/audio/electric/55s-2.mp3",
+          "sha256": "69767f494623d8e0f72fa0efc5df14dc5170ff38719a71eb2a0edb639fb3d90b",
+          "soft": true
+        },
+        {
+          "midi": 59,
+          "url": "/audio/electric/59-1.mp3",
+          "sha256": "c7b66f85cfbb64223a5f1fc16ae375def340bbe32a5250cb7d7beb90b1bcbcbb"
+        },
+        {
+          "midi": 59,
+          "url": "/audio/electric/59-2.mp3",
+          "sha256": "b3121004be8bbc668a5aa5fb45c1f2194c5c7cdc4e1b6953b15b2c91759358ea"
+        },
+        {
+          "midi": 59,
+          "url": "/audio/electric/59s-1.mp3",
+          "sha256": "58c1a755278eb0e766149241cedfe82c0a2ccfd362e6812860c9c4b86c4dc68e",
+          "soft": true
+        },
+        {
+          "midi": 59,
+          "url": "/audio/electric/59s-2.mp3",
+          "sha256": "e033c64e37f5c88d102e82ce4e0b313783764556f72dc0de0ca1a3f787e15d07",
+          "soft": true
+        },
+        {
+          "midi": 61,
+          "url": "/audio/electric/61-1.mp3",
+          "sha256": "e220419a63dbad2b7ac50c6fbf7ad90a71f12499da8cfd9f04f543ff7b8e494d"
+        },
+        {
+          "midi": 61,
+          "url": "/audio/electric/61-2.mp3",
+          "sha256": "c3b566b3c0626c9ec0de3929a89e413ba34c8bb7419cd4ebe6556aae9e8d05c0"
+        },
+        {
+          "midi": 61,
+          "url": "/audio/electric/61s-1.mp3",
+          "sha256": "57a79b987083b7edae63907f9ca79afcec96a7a8f3faf5ceddc05ca29f1820a6",
+          "soft": true
+        },
+        {
+          "midi": 61,
+          "url": "/audio/electric/61s-2.mp3",
+          "sha256": "5c25d577f2467f1a812840e50a72e862fb1f85009da49988d42f2a5497cdf579",
+          "soft": true
         },
         {
           "midi": 64,
-          "url": "/audio/clean/64.mp3",
-          "sha256": "659e98bd8c5366de6846f80c577d166cc3b0d1cdf02d04bda9ab697dac9a9c47"
+          "url": "/audio/electric/64-1.mp3",
+          "sha256": "741e09777125ff2f5fb3cc9531a9be32f2c11c6e1fdaaa19ee54c34bc597974a"
         },
         {
-          "midi": 68,
-          "url": "/audio/clean/68.mp3",
-          "sha256": "4234facff6afea1b11273c1f2d8077554526aaba31f7bab18bc110cf09771578"
+          "midi": 64,
+          "url": "/audio/electric/64-2.mp3",
+          "sha256": "0848ef80571cfb6aaca8d7b4e6f6e1229d3dca68ef09e87aa8234b773c656e28"
+        },
+        {
+          "midi": 64,
+          "url": "/audio/electric/64s-1.mp3",
+          "sha256": "d2f4cf0287c58bbabc97738bef70b851e86607c81a09a8ed3618f785b48f6410",
+          "soft": true
+        },
+        {
+          "midi": 64,
+          "url": "/audio/electric/64s-2.mp3",
+          "sha256": "afc3b4a4017e4a335e28f026eada8bf0a9f7dc7c73a3d18383b7dd084d64170f",
+          "soft": true
+        },
+        {
+          "midi": 67,
+          "url": "/audio/electric/67-1.mp3",
+          "sha256": "eac3b59e10f4a69db4df121d4ddd04426c52ae5ab1c3ab858e66b266a368f6e2"
+        },
+        {
+          "midi": 67,
+          "url": "/audio/electric/67-2.mp3",
+          "sha256": "8db32b3eac9916fc09eea4eee4e3c3dcda497627afe7a0506bb2c278ccabff6d"
+        },
+        {
+          "midi": 71,
+          "url": "/audio/electric/71-1.mp3",
+          "sha256": "136e9609fb0a986fc006e753c51a2edad3e52483421eeed7fce4707381af0a3b"
+        },
+        {
+          "midi": 71,
+          "url": "/audio/electric/71-2.mp3",
+          "sha256": "70c01534e4a3c50cef6098b574eea8007ebab5a60f57f8a874cc8e1b83105c1a"
         },
         {
           "midi": 72,
-          "url": "/audio/clean/72.mp3",
-          "sha256": "1d9130ce85e611b51cc5d84bae4dd5139c26b947304ec3f9a4a51de3da9b01b8"
+          "url": "/audio/electric/72-1.mp3",
+          "sha256": "5d5d74643a9dfa12ae9c63b36452267f10c6ce5594b9b6df8eaddb383ecba405"
         },
         {
-          "midi": 76,
-          "url": "/audio/clean/76.mp3",
-          "sha256": "84eceb04f7bf68c0974e2370d94b63384eae73d140f7efa2dd97ecc2dd05f40d"
+          "midi": 72,
+          "url": "/audio/electric/72-2.mp3",
+          "sha256": "576f091ff787c8849e6a477ba624fb54d448815788f01f64b508f1902746c1b8"
+        },
+        {
+          "midi": 72,
+          "url": "/audio/electric/72s-1.mp3",
+          "sha256": "98f7c88490cadb8864b865c796e3015ac613182e61d8e6f86bb12391c2538725",
+          "soft": true
+        },
+        {
+          "midi": 72,
+          "url": "/audio/electric/72s-2.mp3",
+          "sha256": "b14f8d7911beba49105519ca9ca6e0c7b125e152db5019b571d33cd377f200f6",
+          "soft": true
+        },
+        {
+          "midi": 74,
+          "url": "/audio/electric/74-1.mp3",
+          "sha256": "e3a70151febb4333f64ad037deaef3d0fedc4d026e72a31f443f20a7dfa3a0dc"
+        },
+        {
+          "midi": 74,
+          "url": "/audio/electric/74-2.mp3",
+          "sha256": "635ac8b2c09902f7015e0a45d1f9ede091910f0a7c01b65efb731c6ff2bbf663"
+        },
+        {
+          "midi": 74,
+          "url": "/audio/electric/74s-1.mp3",
+          "sha256": "d771de24b725e209ff034e6aa840729baa7340f182d80cac77a53c6d1cdea422",
+          "soft": true
+        },
+        {
+          "midi": 77,
+          "url": "/audio/electric/77-1.mp3",
+          "sha256": "6b39daf67516c426eb7f3f04720f557dc9907e14180058473c8a4b4273f1595d"
+        },
+        {
+          "midi": 77,
+          "url": "/audio/electric/77-2.mp3",
+          "sha256": "dc8dc012ac27de4af38ef2def7ee5c670c7e760692d39d10404ec5eb7493fa4b"
         },
         {
           "midi": 80,
-          "url": "/audio/clean/80.mp3",
-          "sha256": "a58130e8796b438450ba875cf1981c9fd57bcf6a85e35d71e688c05b4f5c7837"
+          "url": "/audio/electric/80-1.mp3",
+          "sha256": "456accf12ace0caedd822a12b75e533c574e1144d5fe01fe83b43863d65b23f3"
         },
         {
-          "midi": 84,
-          "url": "/audio/clean/84.mp3",
-          "sha256": "295f6c97b01f5eee43cbb90b11c201ef69f2c2f82668fff463ae632d78bbc01c"
+          "midi": 80,
+          "url": "/audio/electric/80-2.mp3",
+          "sha256": "66770b46b0fac08bf5049352c4fb9aa10762d221e072eb4aaf3b17dfff05d109"
         },
         {
-          "midi": 88,
-          "url": "/audio/clean/88.mp3",
-          "sha256": "0a173b83868f1a0370b7950463f078d28848d69a2ea384026d8eb785bfff84a8"
+          "midi": 82,
+          "url": "/audio/electric/82-1.mp3",
+          "sha256": "918a5a268299f30cfee402f02b216be9967e5ddfff21e0fe46965daecb10b528"
         },
         {
-          "midi": 92,
-          "url": "/audio/clean/92.mp3",
-          "sha256": "8efd0707af1f309db3f4c76f0fd16fb83bb1c9181de0d2cb39cba86ae2b47d8d"
+          "midi": 82,
+          "url": "/audio/electric/82-2.mp3",
+          "sha256": "eb0ab7736a474fae3a2a07dd2cbcf7d2381311fc35b6735047b15239f262a7e3"
         },
         {
-          "midi": 96,
-          "url": "/audio/clean/96.mp3",
-          "sha256": "f1b6f3e5b0b7faa60228c36338f5f1002b34030c99d1cdf28aa85dc84cabdf65"
+          "midi": 85,
+          "url": "/audio/electric/85-1.mp3",
+          "sha256": "9e009b554e2c4a75aa3a6041a9e58e0fa8a17a54441c0f986c33daad7b223c52"
+        },
+        {
+          "midi": 85,
+          "url": "/audio/electric/85-2.mp3",
+          "sha256": "b015770f134e2833e13a193d677e9799d612c5c30a7c06c0ef439f1ddbfede19"
         }
-      ],
-      "license": "CC-BY-3.0",
-      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/electric_guitar_clean-mp3.js",
-      "credit": "FluidR3 GM by Frank Wen and contributors; MIDI.js rendering by gleitz"
+      ]
     },
-    "jazz": {
+    "nylon": {
+      "license": "CC0-1.0",
+      "source": "https://github.com/freepats/spanish-classical-guitar/tree/6f4eb1b092acc88f5448cea1a0001bd07b971af8",
+      "credit": "FreePats Spanish classical guitar, 2019",
+      "gain": 0.2,
       "samples": [
         {
           "midi": 36,
-          "url": "/audio/jazz/36.mp3",
-          "sha256": "7f371f75e1ab7dce33800bee60e7128e4056c6726f458da83963e6dc7b82fcf7"
+          "url": "/audio/nylon/36.mp3",
+          "sha256": "b1363744b0e608501226755c27904ebc1238606d17396191c6a2c3bc33f10b0a"
+        },
+        {
+          "midi": 37,
+          "url": "/audio/nylon/37.mp3",
+          "sha256": "a859c4217b62660d1fdcd970efcbc0565346fe5441e363acabc9b238e30c8478"
+        },
+        {
+          "midi": 38,
+          "url": "/audio/nylon/38.mp3",
+          "sha256": "b24316bee1d9d1e645770eb10ebfec2a161830802b328252bb363b00a8cb8d42"
+        },
+        {
+          "midi": 39,
+          "url": "/audio/nylon/39.mp3",
+          "sha256": "8ec1f49fc73f06a474d79692032416283b4b4db0b3d7f1c66f5dd574d8e11123"
         },
         {
           "midi": 40,
-          "url": "/audio/jazz/40.mp3",
-          "sha256": "b9a679b4a50b39f2b0b79b837f79f4cf6602f50fd51582e132d5ab9c71a51e4a"
+          "url": "/audio/nylon/40.mp3",
+          "sha256": "605b8d224ad98dbd50165b646b6c73b0f038abbc72d51c6e73e3b6927f673655"
         },
         {
-          "midi": 44,
-          "url": "/audio/jazz/44.mp3",
-          "sha256": "9c71fa75f5a01cc64f81ec2362d34665281308723b59044fe72424582c8d1cb0"
+          "midi": 41,
+          "url": "/audio/nylon/41.mp3",
+          "sha256": "f60855656a6d7ead09912f82026403c29b4e5b6189e61c95102a5d30dfa6bcff"
+        },
+        {
+          "midi": 43,
+          "url": "/audio/nylon/43.mp3",
+          "sha256": "bac38b60346e6f5777acd63abd0aac2bf30127aa39cd969175067155c18f5a97"
+        },
+        {
+          "midi": 45,
+          "url": "/audio/nylon/45.mp3",
+          "sha256": "4e644f557c26897a37980cfe754a7f89df010fbc979220c8474ef13566194d84"
+        },
+        {
+          "midi": 47,
+          "url": "/audio/nylon/47.mp3",
+          "sha256": "15d4a7a08705bf4b54882113947ed23a31c1cdba78baa27d01c4717cf9d10a76"
         },
         {
           "midi": 48,
-          "url": "/audio/jazz/48.mp3",
-          "sha256": "eda7eb20fd7fe709c01d550f12156639f02367b3de198dcc06aff94386ddbaca"
+          "url": "/audio/nylon/48.mp3",
+          "sha256": "66695b8fae809a44589e0391e1471ee6505c030dfa9d0d8893a54e14776d564c"
+        },
+        {
+          "midi": 50,
+          "url": "/audio/nylon/50.mp3",
+          "sha256": "acecdc1efcf07ffb58158cda0fa4719741e75a945593397b9f3cf62003caae4a"
         },
         {
           "midi": 52,
-          "url": "/audio/jazz/52.mp3",
-          "sha256": "dd30cd5543d3153646fda5e50b824423ca9a8e601b64d8c6df31f18d1327f95d"
+          "url": "/audio/nylon/52.mp3",
+          "sha256": "d403aa8d1c2af26287bad5cb40036300b67a4e8108cbbf529f34306b1f8248a3"
+        },
+        {
+          "midi": 53,
+          "url": "/audio/nylon/53.mp3",
+          "sha256": "2f65c1868ccacb2962b67b98b802d1f7857427b2fcb3263e8dfa06f9e554666b"
+        },
+        {
+          "midi": 54,
+          "url": "/audio/nylon/54.mp3",
+          "sha256": "466b99b4741e5621ff809b6970f041e3e954b3555b1bbe497607a37fad87b759"
+        },
+        {
+          "midi": 55,
+          "url": "/audio/nylon/55.mp3",
+          "sha256": "f9edc7cb2b900d85e984fae070ae78f1d08afe5f8d5114884021a19d18ae49e2"
         },
         {
           "midi": 56,
-          "url": "/audio/jazz/56.mp3",
-          "sha256": "f861455bb052c11ab63683ea211c8b56ace2a19979f846f71a02c8d49819cf34"
+          "url": "/audio/nylon/56.mp3",
+          "sha256": "e2e8b90297035e16553fd96268f312355385e19180d7a72d3d82012b82237c24"
+        },
+        {
+          "midi": 57,
+          "url": "/audio/nylon/57.mp3",
+          "sha256": "6c9418d8b4b0f778fb8c55b3631e521414f675465eca375fe9f8969fa8624ff3"
+        },
+        {
+          "midi": 58,
+          "url": "/audio/nylon/58.mp3",
+          "sha256": "890d9fcf4996d0099dd2f42c1bd06b029edbd615af712c6a8edf361f53ec4b40"
+        },
+        {
+          "midi": 59,
+          "url": "/audio/nylon/59.mp3",
+          "sha256": "2e16a9b403c88cb61a55d7639896d69c140b0eff7f499655b3656f0705bd86ae"
         },
         {
           "midi": 60,
-          "url": "/audio/jazz/60.mp3",
-          "sha256": "e55173299ad05c8045226ac6f4521413af42d9b4a4059cbd3de5acdffe89e623"
+          "url": "/audio/nylon/60.mp3",
+          "sha256": "b0294fc40d897f6fa780b14f7b4dbf0dc2dacd0164918cd2362f60fd052c08e5"
+        },
+        {
+          "midi": 61,
+          "url": "/audio/nylon/61.mp3",
+          "sha256": "f39b2be917422aea4dd095c3c93e66b810b7cc3005dafb6d3b6ffe3a8cfe00e8"
+        },
+        {
+          "midi": 62,
+          "url": "/audio/nylon/62.mp3",
+          "sha256": "5b7dd8e622fc54de90a337fd6dd0dd6a1e3adfdb333a0a946dce81b0afccef3d"
+        },
+        {
+          "midi": 63,
+          "url": "/audio/nylon/63.mp3",
+          "sha256": "1729a2fa5c125451bf8c2cfe47c948632be988010c91a051dfadd731f31a8b5e"
         },
         {
           "midi": 64,
-          "url": "/audio/jazz/64.mp3",
-          "sha256": "961c41c36a265f7bf4bb2557449e35007f63d5396846b3f3f7582b1d241adfc7"
+          "url": "/audio/nylon/64.mp3",
+          "sha256": "26343912bc78355dd66583e5d7a854bfc8171061f86e833caa87f095b0db64cc"
         },
         {
-          "midi": 68,
-          "url": "/audio/jazz/68.mp3",
-          "sha256": "90ef7c937c96d6e60669118e331f73fe3d47de1ae527d65784d8185b721a7324"
+          "midi": 65,
+          "url": "/audio/nylon/65.mp3",
+          "sha256": "13e33a01ea4037a02a81973a4eededb254e54bc38f963ce4a62d193a6d6239b6"
+        },
+        {
+          "midi": 66,
+          "url": "/audio/nylon/66.mp3",
+          "sha256": "02801f08e7f41cde5cc4f573fc0ffe3787ba4a3a346535d11ca6dbe4c3060cb0"
+        },
+        {
+          "midi": 67,
+          "url": "/audio/nylon/67.mp3",
+          "sha256": "5a026b158a5da60c08b71bcfefece6e06c87642656869a565f6cf659fb093a56"
+        },
+        {
+          "midi": 69,
+          "url": "/audio/nylon/69.mp3",
+          "sha256": "fcb512fb43d720ffffd7954af03b5070ceeadbf8b8088e7ec1afe03bc8694140"
+        },
+        {
+          "midi": 70,
+          "url": "/audio/nylon/70.mp3",
+          "sha256": "a0251be857ab5c72aecbc4fb4ad73042be1a86ec2fb5927c0b75e7172048da61"
+        },
+        {
+          "midi": 71,
+          "url": "/audio/nylon/71.mp3",
+          "sha256": "88a93bd9467091110e7905735985d3ae44bd3c786a314cb60826ffeb512d9d27"
         },
         {
           "midi": 72,
-          "url": "/audio/jazz/72.mp3",
-          "sha256": "d733750521473c362c1797e1d692fa9cc2b909115a3e775b4a0e484f3834406f"
+          "url": "/audio/nylon/72.mp3",
+          "sha256": "947467f6c88fb64db90adf86be6475c596f2604b5383e3a4d62a394be84abeff"
+        },
+        {
+          "midi": 73,
+          "url": "/audio/nylon/73.mp3",
+          "sha256": "ef97fec0a4fdde697a23ab48d359d5e414bda0ecb3b6964752f476590f2659b9"
+        },
+        {
+          "midi": 74,
+          "url": "/audio/nylon/74.mp3",
+          "sha256": "76a6bf88d1e316096aa5a87b0a5bb9d0992fd3fcdb1b11aaaefc95644fd4857f"
+        },
+        {
+          "midi": 75,
+          "url": "/audio/nylon/75.mp3",
+          "sha256": "08e57e846b703a34f100f0681ad4ab63127f9b66b9df542c1868fa0c515bd1d0"
         },
         {
           "midi": 76,
-          "url": "/audio/jazz/76.mp3",
-          "sha256": "fc929e3ea74d5eb43ec1ff387556f21679fc34612e6d63a53037a3730b67d94e"
+          "url": "/audio/nylon/76.mp3",
+          "sha256": "7a1814e01362ee9df8c1df9eed4cbe0bdbcdfab44dee3873eb223028c4f0be80"
+        },
+        {
+          "midi": 77,
+          "url": "/audio/nylon/77.mp3",
+          "sha256": "90ed6bb6d364a05ef13c28583642edaad4976f59d9216e19df5e62cfae6cf5e8"
+        },
+        {
+          "midi": 78,
+          "url": "/audio/nylon/78.mp3",
+          "sha256": "97aef450e72bb1ab87f35fd0515fa351101754cc58f8b52f083d5b1ad19fc46a"
+        },
+        {
+          "midi": 79,
+          "url": "/audio/nylon/79.mp3",
+          "sha256": "1fd18c4b4318b06d094ba2de6c69944f709a6f8a2abd483d0e71868858c785ba"
         },
         {
           "midi": 80,
-          "url": "/audio/jazz/80.mp3",
-          "sha256": "5afde5e19a5fc3fe1f0e0eabeed1833d620e6e4094d15641cd336c0fb3bedaa2"
+          "url": "/audio/nylon/80.mp3",
+          "sha256": "acbbc40260d2fe6af7e422864bddd6df0795eb92f31adfa461c6c1e7bbdfe49d"
+        },
+        {
+          "midi": 81,
+          "url": "/audio/nylon/81.mp3",
+          "sha256": "aecfcd6e1ef1b6f3a6af8125a7e387a8d56d088fe3454e54a6ea49bc421922e3"
+        },
+        {
+          "midi": 82,
+          "url": "/audio/nylon/82.mp3",
+          "sha256": "e3dab2a6d0898e7e3b0e1f2040226b938bfad735b5543c60da25d19534caf5f7"
+        },
+        {
+          "midi": 83,
+          "url": "/audio/nylon/83.mp3",
+          "sha256": "dffea21082271881336158ad1926f38e537e297e14d7f7669bdf11ac5fe30f02"
         },
         {
           "midi": 84,
-          "url": "/audio/jazz/84.mp3",
-          "sha256": "6d38212020036d2aadfd165fec5c944435f72e78d3a996cefe79b094bff9850b"
-        },
-        {
-          "midi": 88,
-          "url": "/audio/jazz/88.mp3",
-          "sha256": "b2d555200a833e6c0bc9c40d2a580de3d273e736e64e1324a022f1b9db2ab054"
-        },
-        {
-          "midi": 92,
-          "url": "/audio/jazz/92.mp3",
-          "sha256": "37f3cf51fb5d588cbd7c1494c550439ffbd3c2c783b690b426ccce8c6207d907"
-        },
-        {
-          "midi": 96,
-          "url": "/audio/jazz/96.mp3",
-          "sha256": "ab513e174651387d2402017174b1e15afd80c22b68252bbb2faa0d8e2dca887f"
+          "url": "/audio/nylon/84.mp3",
+          "sha256": "8bffbf611fa7b6c1a0269c0c6c010064a2b35ccda917bec06ec49e21f968284f"
         }
-      ],
-      "license": "CC-BY-3.0",
-      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/electric_guitar_jazz-mp3.js",
-      "credit": "FluidR3 GM by Frank Wen and contributors; MIDI.js rendering by gleitz"
+      ]
     },
     "overdrive": {
       "samples": [
@@ -563,6 +960,8 @@
   },
   "sources": {
     "fluid": "044fab8e1456bfafc5776e86dfd6bb8697149aef",
-    "percussion": "39bbabce8e0e10aa259d5d94fca329f668733185"
+    "percussion": "39bbabce8e0e10aa259d5d94fca329f668733185",
+    "electric": "192cf0d9bf2c4ba6ead8e3524ba3f78818e4fe91",
+    "nylon": "6f4eb1b092acc88f5448cea1a0001bd07b971af8"
   }
 }
