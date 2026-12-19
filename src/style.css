@@ -10,7 +10,7 @@ body {
 .shell {
   display: grid;
   grid-template-columns: 245px 1fr;
-  min-height: 100vh;
+  min-height: calc(100vh / var(--zoom, 1));
 }
 aside {
   background: #202d2b;
@@ -269,7 +269,7 @@ aside {
   padding: 28px 18px;
   position: sticky;
   top: 68px;
-  height: calc(100vh - 68px);
+  height: calc(100vh / var(--zoom, 1) - 68px);
 }
 aside .brand {
   display: none;
@@ -1133,7 +1133,7 @@ h1 {
 }
 @media (min-width: 1101px) {
   .workbench-side {
-    max-height: calc(100dvh - 165px);
+    max-height: calc(100dvh / var(--zoom, 1) - 165px);
     overflow: auto;
     position: sticky;
     top: 80px;

@@ -12,7 +12,7 @@ export function useChordSound() {
     [],
   );
   /** One chord, one line, or several chords in a row. */
-  return (notes: number[] | number[][], mode: "strum" | "line" = "strum") => {
+  return (notes: number[] | number[][], mode: "strum" | "line" = "strum", onStart?: () => void) => {
     if (!context.current) {
       context.current = new AudioContext();
       engine.current = new CleanAudio(context.current);
@@ -25,6 +25,7 @@ export function useChordSound() {
       if (c.state !== "running") return;
       a.stop();
       const start = c.currentTime + 0.03;
+      onStart?.();
       const several = Array.isArray(notes[0]);
       (several ? (notes as number[][]) : [notes as number[]]).forEach((chord, j) =>
         chord.forEach((n, i) =>

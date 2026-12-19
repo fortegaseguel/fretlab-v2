@@ -57,7 +57,7 @@
 }
 :root .shell > aside {
   top: 54px;
-  height: calc(100dvh - 54px);
+  height: calc(100dvh / var(--zoom, 1) - 54px);
   background: var(--surface);
   color: var(--ink);
   border-right: 1px solid var(--line);
@@ -163,7 +163,7 @@
 @media (min-width: 1101px) {
   :root .workbench-side {
     top: 64px;
-    max-height: calc(100dvh - 85px);
+    max-height: calc(100dvh / var(--zoom, 1) - 85px);
   }
 }
 

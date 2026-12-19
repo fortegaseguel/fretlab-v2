@@ -1,5 +1,6 @@
 // Course structure shared by the course home (temario) and the lesson view.
 // It only describes what exists; progress is practice declared by the learner, not an evaluation.
+import { shortTitle } from "./short-titles";
 import { advancedCatalog } from "./advanced-catalog";
 import { moreUnits } from "./units";
 import { curriculum, chapterLabels, chapterOrder } from "./curriculum";
@@ -72,7 +73,7 @@ export function unitAt(chapter: string, unit: number) {
   return moreUnits[chapter][unit - levelsFor(chapter).length];
 }
 
-export function unitTitlesFor(chapter: string): string[] {
+function writtenTitles(chapter: string): string[] {
   const advanced = advancedCatalog[chapter];
   if (advanced) return advanced.map((u) => u.title);
   if (chapter === "thirds") return thirds.map((g) => g.title);
@@ -80,6 +81,8 @@ export function unitTitlesFor(chapter: string): string[] {
   const more = chapter === "pent" || chapter === "voice" ? moreUnits[chapter] : [];
   return [...levelsFor(chapter), ...more].map((l) => l.title);
 }
+/** Titles as they are read on screen. */
+export const unitTitlesFor = (chapter: string) => writtenTitles(chapter).map(shortTitle);
 
 /** Keys stored in the practice log: intro steps and application units. */
 export const stepKey = (chapter: string, i: number) => chapter + ":step:" + i;

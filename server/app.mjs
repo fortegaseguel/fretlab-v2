@@ -1,0 +1,359 @@
+// Accounts and progress. No dependencies: Node's own http, crypto and sqlite.
+import { createHash, randomBytes, randomUUID, scrypt, timingSafeEqual } from "node:crypto";
+import { createServer } from "node:http";
+import { promisify } from "node:util";
+
+const DAY = 86400;
+const SESSION_DAYS = 180;
+const MAX_BODY = 4 * 1024 * 1024;
+const google = {
+  authorize: "https://accounts.google.com/o/oauth2/v2/auth",
+  token: "https://oauth2.googleapis.com/token",
+  issuers: ["https://accounts.google.com", "accounts.google.com"],
+};
+const hash = (text) => createHash("sha256").update(text).digest("base64url");
+const secret = () => randomBytes(32).toString("base64url");
+const same = (a, b) => {
+  const x = Buffer.from(String(a)),
+    y = Buffer.from(String(b));
+  return x.length === y.length && timingSafeEqual(x, y);
+};
+const derive = promisify(scrypt);
+const COST = { N: 2 ** 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
+export async function hashPassword(password) {
+  const salt = randomBytes(16);
+  return salt.toString("base64url") + "." + (await derive(password, salt, 32, COST)).toString("base64url");
+}
+async function checkPassword(password, stored) {
+  const [salt, key] = stored.split(".");
+  return same((await derive(password, Buffer.from(salt, "base64url"), 32, COST)).toString("base64url"), key);
+}
+/** «Ana» and «ana» are the same person. */
+export const usernameKey = (name) => name.normalize("NFC").toLocaleLowerCase("es");
+const validUsername = (name) =>
+  typeof name === "string" && /^[\p{L}\p{N}._-]{3,24}$/u.test(name.normalize("NFC"));
+export const validPassword = (p) => typeof p === "string" && p.length >= 8 && p.length <= 200;
+
+class Refusal extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+
+export function createSchema(db) {
+  db.exec(`
+    PRAGMA foreign_keys = ON;
+    CREATE TABLE IF NOT EXISTS users (
+      id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL DEFAULT '',
+      username TEXT UNIQUE, password_hash TEXT, google_sub TEXT UNIQUE, created_at INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS sessions (
+      token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      expires_at INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS progress (
+      user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      rev INTEGER NOT NULL, data TEXT NOT NULL, updated_at INTEGER NOT NULL);
+  `);
+}
+
+/**
+ * People sign in with a user name and a password. Google is paused: it only appears when `config`
+ * has publicUrl, clientId and clientSecret.
+ * `provider` and `now` are replaced by the tests.
+ */
+export function createApp({ db, config, provider = google, now = () => Math.floor(Date.now() / 1000) }) {
+  createSchema(db);
+  db.prepare("DELETE FROM sessions WHERE expires_at <= ?").run(now());
+  const base = config.publicUrl ? new URL(config.publicUrl) : null;
+  const googleOn = !!(base && config.clientId && config.clientSecret);
+  const secure = base?.protocol === "https:";
+  const cookieName = secure ? "__Host-fretlab" : "fretlab_session";
+  const callback = base && new URL("/api/auth/callback", base).href;
+  const cookie = (name, value, path, age) =>
+    `${name}=${value}; Path=${path}; Max-Age=${age}; HttpOnly; SameSite=Lax${secure ? "; Secure" : ""}`;
+  const sql = {
+    user: db.prepare(
+      `SELECT u.id, u.name, u.email FROM sessions s JOIN users u ON u.id = s.user_id
+       WHERE s.token_hash = ? AND s.expires_at > ?`,
+    ),
+    saveUser: db.prepare(
+      `INSERT INTO users (id, google_sub, name, email, created_at) VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT(google_sub) DO UPDATE SET name = excluded.name, email = excluded.email RETURNING id`,
+    ),
+    open: db.prepare("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)"),
+    close: db.prepare("DELETE FROM sessions WHERE token_hash = ?"),
+    read: db.prepare("SELECT rev, data FROM progress WHERE user_id = ?"),
+    write: db.prepare(
+      `INSERT INTO progress (user_id, rev, data, updated_at) VALUES (?, ?, ?, ?)
+       ON CONFLICT(user_id) DO UPDATE SET rev = excluded.rev, data = excluded.data,
+       updated_at = excluded.updated_at`,
+    ),
+    byUsername: db.prepare("SELECT id, name, password_hash FROM users WHERE username = ?"),
+    register: db.prepare(
+      "INSERT INTO users (id, name, username, password_hash, created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
+    ),
+    forget: db.prepare("DELETE FROM users WHERE id = ?"),
+  };
+
+  const cookies = (req) =>
+    Object.fromEntries(
+      (req.headers.cookie ?? "")
+        .split(";")
+        .map((c) => c.trim().split("="))
+        .filter((c) => c.length === 2),
+    );
+  const token = (req) => cookies(req)[cookieName] ?? "";
+  const userOf = (req) => (token(req) && sql.user.get(hash(token(req)), now())) || null;
+  const requireUser = (req) => {
+    const user = userOf(req);
+    if (!user) throw new Refusal(401, "La sesión no está abierta");
+    return user;
+  };
+  /** Only FretLab's own pages may change something. */
+  const requireOrigin = (req) => {
+    let host;
+    try {
+      host = new URL(req.headers.origin).host;
+    } catch {}
+    if (!host || host !== req.headers.host) throw new Refusal(403, "Origen no permitido");
+  };
+  const json = (res, status, body, headers = {}) => {
+    res.writeHead(status, {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      ...headers,
+    });
+    res.end(JSON.stringify(body));
+  };
+  const redirect = (res, location, setCookie) => {
+    res.writeHead(302, {
+      Location: location,
+      "Cache-Control": "no-store",
+      ...(setCookie ? { "Set-Cookie": setCookie } : {}),
+    });
+    res.end();
+  };
+  const progressOf = (id) => {
+    const row = sql.read.get(id);
+    return row ? { rev: row.rev, data: JSON.parse(row.data) } : { rev: 0, data: {} };
+  };
+
+  function startLogin(req, res) {
+    if (!googleOn) throw new Refusal(404, "El inicio de sesión no está configurado");
+    // Cookies belong to one address: the whole flow happens in the public one.
+    if (req.headers.host !== base.host) return redirect(res, new URL("/api/auth/google", base).href);
+    const state = secret(),
+      nonce = secret(),
+      verifier = secret();
+    const url = new URL(provider.authorize);
+    url.search = new URLSearchParams({
+      client_id: config.clientId,
+      redirect_uri: callback,
+      response_type: "code",
+      scope: "openid email profile",
+      state,
+      nonce,
+      code_challenge: hash(verifier),
+      code_challenge_method: "S256",
+      prompt: "select_account",
+    }).toString();
+    redirect(res, url.href, cookie("fretlab_login", [state, nonce, verifier].join("."), "/api/auth", 600));
+  }
+
+  async function finishLogin(req, res, url) {
+    if (!googleOn) throw new Refusal(404, "El inicio de sesión no está configurado");
+    const clear = cookie("fretlab_login", "", "/api/auth", 0);
+    const back = (result) => redirect(res, new URL("/?login=" + result, base).href, clear);
+    const [state, nonce, verifier] = (cookies(req).fretlab_login ?? "").split(".");
+    if (!state || !verifier || !same(url.searchParams.get("state") ?? "", state)) return back("error");
+    if (url.searchParams.get("error")) return back("cancelled");
+    const code = url.searchParams.get("code");
+    if (!code) return back("error");
+    let claims;
+    try {
+      const answer = await fetch(provider.token, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          code,
+          client_id: config.clientId,
+          client_secret: config.clientSecret,
+          redirect_uri: callback,
+          grant_type: "authorization_code",
+          code_verifier: verifier,
+        }),
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!answer.ok) throw new Error("token " + answer.status);
+      // The token comes straight from Google over TLS, which OpenID Connect accepts in place of the signature.
+      const { id_token: idToken } = await answer.json();
+      claims = JSON.parse(Buffer.from(idToken.split(".")[1], "base64url").toString());
+    } catch (e) {
+      console.error("No se completó el inicio de sesión:", e.message);
+      return back("error");
+    }
+    const valid =
+      provider.issuers.includes(claims.iss) &&
+      claims.aud === config.clientId &&
+      claims.exp > now() &&
+      typeof claims.sub === "string" &&
+      claims.sub &&
+      same(claims.nonce, nonce);
+    if (!valid) return back("error");
+    const email = claims.email ?? "";
+    const { id } = sql.saveUser.get(
+      randomUUID(),
+      claims.sub,
+      claims.name || email || "Guitarra",
+      email,
+      now(),
+    );
+    redirect(res, new URL("/", base).href, [clear, openSession(id)]);
+  }
+  /** The cookie of a new session. */
+  function openSession(id) {
+    const value = secret();
+    sql.open.run(hash(value), id, now() + SESSION_DAYS * DAY);
+    return cookie(cookieName, value, "/", SESSION_DAYS * DAY);
+  }
+
+  // ---- User name and password ----
+  /** Attempts in the last quarter of an hour, by name and by address. */
+  const attempts = new Map();
+  const WINDOW = 15 * 60;
+  const recent = (key) => {
+    const list = (attempts.get(key) ?? []).filter((t) => t > now() - WINDOW);
+    if (list.length) attempts.set(key, list);
+    else attempts.delete(key);
+    return list;
+  };
+  const count = (key) => attempts.set(key, [...recent(key), now()]);
+  function requirePatience(limits) {
+    if (attempts.size > 5000) for (const key of [...attempts.keys()]) recent(key);
+    if (limits.some(([key, limit]) => recent(key).length >= limit))
+      throw new Refusal(429, "Demasiados intentos. Espera un cuarto de hora y prueba otra vez.");
+  }
+  const addressOf = (req) => req.headers["x-real-ip"] ?? req.socket.remoteAddress;
+  let working = 0;
+  /** Deriving a password takes memory on purpose, so only a few at a time. */
+  async function guarded(work) {
+    if (working >= 4) throw new Refusal(503, "Hay mucha gente entrando. Prueba en unos segundos.");
+    working++;
+    try {
+      return await work();
+    } finally {
+      working--;
+    }
+  }
+  // Compared when the name does not exist, so that the answer takes the same time.
+  const nobody = hashPassword(secret());
+
+  async function register(req, res) {
+    requireOrigin(req);
+    const { username, password } = (await body(req)) ?? {};
+    if (!validUsername(username))
+      throw new Refusal(
+        400,
+        "El usuario lleva entre 3 y 24 letras, números, puntos o guiones, sin espacios.",
+      );
+    if (!validPassword(password)) throw new Refusal(400, "La contraseña necesita al menos 8 caracteres.");
+    const from = "new " + addressOf(req);
+    requirePatience([[from, 10]]);
+    count(from);
+    const name = username.normalize("NFC"),
+      id = randomUUID();
+    if (sql.byUsername.get(usernameKey(name))) throw new Refusal(409, "Ese usuario ya existe. Elige otro.");
+    const stored = await guarded(() => hashPassword(password));
+    if (!sql.register.run(id, name, usernameKey(name), stored, now()).changes)
+      throw new Refusal(409, "Ese usuario ya existe. Elige otro.");
+    json(res, 201, {}, { "Set-Cookie": openSession(id) });
+  }
+  async function login(req, res) {
+    requireOrigin(req);
+    const { username, password } = (await body(req)) ?? {};
+    if (typeof username !== "string" || typeof password !== "string" || password.length > 200)
+      throw new Refusal(400, "Escribe tu usuario y tu contraseña.");
+    const key = "name " + usernameKey(username).slice(0, 60),
+      from = "from " + addressOf(req);
+    requirePatience([
+      [key, 8],
+      [from, 30],
+    ]);
+    // Counted before checking: many attempts at once do not go past the limit.
+    count(key);
+    count(from);
+    const user = sql.byUsername.get(usernameKey(username));
+    const right = await guarded(async () => checkPassword(password, user?.password_hash ?? (await nobody)));
+    if (!user?.password_hash || !right) throw new Refusal(401, "El usuario o la contraseña no coinciden.");
+    attempts.delete(key);
+    json(res, 200, {}, { "Set-Cookie": openSession(user.id) });
+  }
+
+  async function body(req) {
+    if (!(req.headers["content-type"] ?? "").startsWith("application/json"))
+      throw new Refusal(415, "Se espera JSON");
+    const parts = [];
+    let size = 0;
+    for await (const part of req) {
+      size += part.length;
+      if (size > MAX_BODY) throw new Refusal(413, "El avance ocupa demasiado");
+      parts.push(part);
+    }
+    try {
+      return JSON.parse(Buffer.concat(parts).toString());
+    } catch {
+      throw new Refusal(400, "JSON no válido");
+    }
+  }
+  function validData(data) {
+    if (!data || typeof data !== "object" || Array.isArray(data)) return false;
+    const entries = Object.entries(data);
+    return entries.length <= 300 && entries.every(([k, v]) => /^fretlab\./.test(k) && typeof v === "string");
+  }
+  async function saveProgress(req, res) {
+    requireOrigin(req);
+    requireUser(req);
+    const { user: owner, rev, data } = (await body(req)) ?? {};
+    if (!Number.isInteger(rev) || !validData(data)) throw new Refusal(400, "Avance no válido");
+    const user = requireUser(req);
+    // Another tab may have changed the account in the meantime.
+    if (owner !== user.id) throw new Refusal(403, "El avance es de otra cuenta");
+    const current = progressOf(user.id);
+    if (current.rev !== rev) return json(res, 409, current);
+    sql.write.run(user.id, rev + 1, JSON.stringify(data), now());
+    json(res, 200, { rev: rev + 1 });
+  }
+
+  const routes = {
+    "GET /api/session": (req, res) => json(res, 200, { login: true, google: googleOn, user: userOf(req) }),
+    "GET /api/auth/google": startLogin,
+    "GET /api/auth/callback": finishLogin,
+    "POST /api/register": register,
+    "POST /api/login": login,
+    "POST /api/logout": (req, res) => {
+      requireOrigin(req);
+      sql.close.run(hash(token(req)));
+      json(res, 200, {}, { "Set-Cookie": cookie(cookieName, "", "/", 0) });
+    },
+    "GET /api/progress": (req, res) => json(res, 200, progressOf(requireUser(req).id)),
+    "PUT /api/progress": saveProgress,
+    "DELETE /api/account": (req, res) => {
+      requireOrigin(req);
+      sql.forget.run(requireUser(req).id);
+      json(res, 200, {}, { "Set-Cookie": cookie(cookieName, "", "/", 0) });
+    },
+  };
+  return createServer(async (req, res) => {
+    try {
+      const url = new URL(req.url, "http://fretlab");
+      const route = routes[req.method + " " + url.pathname];
+      if (!route) throw new Refusal(404, "No existe");
+      await route(req, res, url);
+    } catch (e) {
+      if (!(e instanceof Refusal)) console.error(e);
+      if (res.headersSent) return res.destroy();
+      // What is left of a refused body is not read.
+      json(res, e.status ?? 500, { error: e.status ? e.message : "Error interno" }, { Connection: "close" });
+    }
+  });
+}

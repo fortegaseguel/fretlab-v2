@@ -47,7 +47,7 @@ export const pent = [
     ],
   ),
   unit(
-    "La quinta disminuida: una nota con fecha de salida",
+    "La quinta disminuida, de paso",
     "A blues 88",
     "La escala de blues añade a la pentatónica menor la ♭5. En {A} es {Eb}, entre {D} y {E}. Funciona por el roce con sus dos vecinas, así que necesita moverse a una de ellas. Si sube, promete. Si baja, se lamenta. Si se queda quieta, molesta, y a veces eso es lo que buscas.",
     "¿Hacia dónde resuelve {Eb} con más calma sobre {A}7?",
@@ -116,7 +116,7 @@ export const pent = [
     ],
   ),
   unit(
-    "Extender la posición: tres notas en una cuerda",
+    "Tres notas en cada cuerda",
     "B rock 104",
     "Las cajas de pentatónica tienen dos notas por cuerda. Si tomas tres en una de ellas, una de las tres ya pertenece a la caja siguiente. El cambio de posición ocurre dentro del ligado y no se nota. Con un solo estiramiento o un deslizamiento conectas dos cajas sin parar la frase.",
     "¿Qué te indica que ya cambiaste de caja?",

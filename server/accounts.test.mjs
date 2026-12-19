@@ -1,0 +1,219 @@
+import assert from "node:assert/strict";
+import { get } from "node:http";
+import { after, before, test } from "node:test";
+import { DatabaseSync } from "node:sqlite";
+import { createApp } from "./app.mjs";
+import { fakeGoogle } from "./fake-google.mjs";
+
+const google = fakeGoogle();
+let server, base, db;
+let clock = Math.floor(Date.now() / 1000);
+before(async () => {
+  await google.listen();
+  db = new DatabaseSync(":memory:");
+  const config = { publicUrl: "http://127.0.0.1:18788", clientId: "test", clientSecret: "test-secret" };
+  server = createApp({ db, config, provider: google.provider, now: () => clock });
+  base = config.publicUrl;
+  await new Promise((r) => server.listen(18788, "127.0.0.1", r));
+});
+after(() => {
+  for (const s of [server, google.server]) {
+    s.close();
+    s.closeAllConnections();
+  }
+});
+/** A browser with its own cookies. */
+function browser() {
+  const jar = new Map();
+  const go = async (path, options = {}) => {
+    const r = await fetch(new URL(path, base), {
+      redirect: "manual",
+      ...options,
+      headers: { cookie: [...jar].map(([k, v]) => k + "=" + v).join("; "), ...options.headers },
+    });
+    for (const c of r.headers.getSetCookie()) {
+      const [k, v] = c.split(";")[0].split("=");
+      if (/Max-Age=0/.test(c)) jar.delete(k);
+      else jar.set(k, v);
+    }
+    return r;
+  };
+  const send = (method, path, body, origin = base) =>
+    go(path, {
+      method,
+      headers: { "Content-Type": "application/json", origin },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+  const login = async (person) => {
+    if (person) google.person = person;
+    const start = await go("/api/auth/google");
+    const consent = await fetch(start.headers.get("location"), { redirect: "manual" });
+    return go(consent.headers.get("location"));
+  };
+  const user = async () => (await (await go("/api/session")).json()).user;
+  return { jar, go, send, login, user };
+}
+const ana = { sub: "a", name: "Ana", email: "ana@example.com" },
+  leo = { sub: "l", name: "Leo", email: "leo@example.com" };
+
+test("a guest has no account and no progress", async () => {
+  const b = browser();
+  assert.deepEqual(await (await b.go("/api/session")).json(), { login: true, google: true, user: null });
+  assert.equal((await b.go("/api/progress")).status, 401);
+  assert.equal((await b.send("PUT", "/api/progress", { rev: 0, data: {} })).status, 401);
+});
+test("each person has their own progress", async () => {
+  const a = browser(),
+    l = browser();
+  assert.equal((await a.login(ana)).headers.get("location"), base + "/");
+  await l.login(leo);
+  const [ua, ul] = [await a.user(), await l.user()];
+  assert.equal(ua.name, "Ana");
+  assert.notEqual(ua.id, ul.id);
+  const data = { "fretlab.guided.done": '["layers:0"]' };
+  assert.equal((await a.send("PUT", "/api/progress", { user: ua.id, rev: 0, data })).status, 200);
+  assert.deepEqual(await (await a.go("/api/progress")).json(), { rev: 1, data });
+  assert.deepEqual(await (await l.go("/api/progress")).json(), { rev: 0, data: {} });
+  // Nobody can write in the name of another account.
+  assert.equal((await l.send("PUT", "/api/progress", { user: ua.id, rev: 1, data: {} })).status, 403);
+  // The same person from another device finds the same account.
+  const again = browser();
+  await again.login(ana);
+  assert.equal((await again.user()).id, ua.id);
+  assert.equal((await (await again.go("/api/progress")).json()).rev, 1);
+});
+test("an old revision is answered with the current one", async () => {
+  const b = browser();
+  await b.login({ sub: "rev", name: "R", email: "" });
+  const { id } = await b.user();
+  const put = (rev, value) => b.send("PUT", "/api/progress", { user: id, rev, data: { "fretlab.x": value } });
+  assert.equal((await put(0, "1")).status, 200);
+  const late = await put(0, "2");
+  assert.equal(late.status, 409);
+  assert.deepEqual(await late.json(), { rev: 1, data: { "fretlab.x": "1" } });
+});
+test("refuses other origins, formats and sizes", async () => {
+  const b = browser();
+  await b.login(ana);
+  const { id } = await b.user();
+  const put = (body, origin) => b.send("PUT", "/api/progress", body, origin);
+  assert.equal((await put({ user: id, rev: 1, data: {} }, "https://otra.example")).status, 403);
+  assert.equal((await b.send("POST", "/api/logout", {}, "https://otra.example")).status, 403);
+  assert.equal((await b.send("DELETE", "/api/account", {}, "https://otra.example")).status, 403);
+  for (const data of [null, [], { otra: "x" }, { "fretlab.x": 1 }])
+    assert.equal((await put({ user: id, rev: 1, data })).status, 400);
+  const big = await put({ user: id, rev: 1, data: { "fretlab.x": "x".repeat(5e6) } }).catch(() => null);
+  assert.ok(!big || big.status === 413);
+  assert.ok(await b.user());
+});
+test("does not open a session with an answer that is not for this login", async () => {
+  for (const change of [
+    { nonce: "otro" },
+    { aud: "otra-app" },
+    { iss: "https://otra.example" },
+    { exp: 1 },
+    { sub: "" },
+  ]) {
+    google.tamper = (c) => ({ ...c, ...change });
+    const b = browser();
+    assert.match((await b.login(ana)).headers.get("location"), /login=error/);
+    assert.equal(await b.user(), null);
+  }
+  google.tamper = (c) => c;
+  const b = browser();
+  await b.go("/api/auth/google");
+  assert.match((await b.go("/api/auth/callback?code=x&state=otro")).headers.get("location"), /login=error/);
+  const state = b.jar.size;
+  assert.equal(state, 0);
+});
+test("closes the session, expires it and deletes the account", async () => {
+  const b = browser();
+  await b.login(leo);
+  const old = new Map(b.jar);
+  await b.send("POST", "/api/logout", {});
+  assert.equal(await b.user(), null);
+  for (const [k, v] of old) b.jar.set(k, v);
+  assert.equal(await b.user(), null, "a closed session cannot be used again");
+  await b.login(leo);
+  clock += 181 * 86400;
+  assert.equal(await b.user(), null);
+  clock -= 181 * 86400;
+  const { id } = await b.user();
+  await b.send("PUT", "/api/progress", { user: id, rev: 0, data: {} });
+  assert.equal((await b.send("DELETE", "/api/account", {})).status, 200);
+  for (const t of ["users", "sessions", "progress"]) {
+    const column = t === "users" ? "id" : "user_id";
+    assert.equal(db.prepare(`SELECT count(*) n FROM ${t} WHERE ${column} = ?`).get(id).n, 0, t);
+  }
+});
+test("signs up and in with a user name and a password", async () => {
+  const b = browser();
+  const enter = (who, path, username, password) => who.send("POST", "/api/" + path, { username, password });
+  assert.equal((await enter(b, "register", "Nico_7", "cuerda-de-mi")).status, 201);
+  const me = await b.user();
+  assert.equal(me.name, "Nico_7");
+  await b.send("PUT", "/api/progress", { user: me.id, rev: 0, data: { "fretlab.x": "1" } });
+  // Upper and lower case are the same person.
+  assert.equal((await enter(browser(), "register", "nico_7", "otra-clave-9")).status, 409);
+  const other = browser();
+  assert.equal((await enter(other, "login", "NICO_7", "cuerda-de-mi")).status, 200);
+  assert.equal((await other.user()).id, me.id);
+  assert.equal((await (await other.go("/api/progress")).json()).rev, 1);
+  const wrong = await enter(browser(), "login", "Nico_7", "cuerda-de-la");
+  const nobody = await enter(browser(), "login", "no-existe", "cuerda-de-la");
+  assert.equal(wrong.status, 401);
+  assert.deepEqual(await wrong.json(), await nobody.json(), "does not say whether the name exists");
+  for (const [name, password] of [
+    ["ab", "12345678"],
+    ["con espacio", "12345678"],
+    ["vale", "corta"],
+    [null, 1],
+  ])
+    assert.equal((await enter(b, "register", name, password)).status, 400);
+  assert.equal((await b.send("POST", "/api/login", {}, "https://otra.example")).status, 403);
+  const { password_hash: stored } = db.prepare("SELECT * FROM users WHERE username = 'nico_7'").get();
+  assert.ok(!stored.includes("cuerda") && stored.length > 60);
+});
+test("stops after too many attempts, and lets in again later", async () => {
+  const b = browser();
+  const enter = (password) => b.send("POST", "/api/login", { username: "Nico_7", password });
+  const answers = await Promise.all(Array.from({ length: 4 }, () => enter("mala-mala")));
+  assert.ok(answers.every((r) => r.status === 401));
+  let last;
+  for (let i = 0; i < 8; i++) last = await enter("mala-mala");
+  assert.equal(last.status, 429);
+  assert.equal((await enter("cuerda-de-mi")).status, 429);
+  clock += 16 * 60;
+  assert.equal((await enter("cuerda-de-mi")).status, 200);
+  clock -= 16 * 60;
+});
+test("works without Google and protects the cookie over https", async () => {
+  const open = async (config) => {
+    const s = createApp({ db: new DatabaseSync(":memory:"), config, provider: google.provider });
+    await new Promise((r) => s.listen(0, "127.0.0.1", r));
+    return { s, at: "http://127.0.0.1:" + s.address().port };
+  };
+  const off = await open({});
+  assert.deepEqual(await (await fetch(off.at + "/api/session")).json(), {
+    login: true,
+    google: false,
+    user: null,
+  });
+  assert.equal((await fetch(off.at + "/api/auth/google", { redirect: "manual" })).status, 404);
+  const on = await open({
+    publicUrl: "https://fretlab.example",
+    clientId: "test",
+    clientSecret: "test-secret",
+  });
+  // From another address the login moves to the public one.
+  const moved = await fetch(on.at + "/api/auth/google", { redirect: "manual" });
+  assert.equal(moved.headers.get("location"), "https://fretlab.example/api/auth/google");
+  const login = await new Promise((done) =>
+    get(on.at + "/api/auth/google", { headers: { host: "fretlab.example" } }, (r) => done(r.resume())),
+  );
+  assert.match(String(login.headers["set-cookie"]), /HttpOnly; SameSite=Lax; Secure/);
+  for (const { s } of [off, on]) {
+    s.close();
+    s.closeAllConnections();
+  }
+});

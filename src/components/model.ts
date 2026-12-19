@@ -16,7 +16,6 @@ export type Articulation =
   | "slide-out"
   | "ghost"
   | "tie";
-export type InstrumentId = "clean" | "jazz" | "overdrive" | "acoustic" | "bass" | "piano" | "drums";
 export interface MusicalEvent {
   id: string;
   startTick: number;

@@ -47,7 +47,7 @@ export const navigation = [
     ],
   ),
   unit(
-    "Cuatro grupos de cuerdas en una sola posición",
+    "Cuatro grupos de cuerdas",
     "C latin 96",
     "Hasta ahora subías por el mástil. Ahora la mano se queda entre dos trastes y el acorde cruza de las cuerdas graves a las agudas. Cada grupo comparte dos notas con el siguiente: cambia un dedo, no la posición. Así se ve la forma completa de CAGED como una suma de tríadas pequeñas.",
     "Entre el grupo 5–4–3 y el 4–3–2, ¿cuántas notas cambian?",

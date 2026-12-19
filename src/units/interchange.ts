@@ -232,7 +232,7 @@ export const interchange = [
     ],
   ),
   unit(
-    "Qué escala tocar: tres maneras de pensarlo",
+    "Qué escala tocar: tres ideas",
     "C fusion 92",
     "Ante un acorde prestado tienes tres estrategias. Uno: toca solo su arpegio, y nunca fallas. Dos: sigue en {C} mayor y cambia solo las notas que el acorde contradice. Sobre {Ab}maj7, {E} y {A} bajan a {Eb} y {Ab}. Tres: cambia de escala entera y piensa en el modo de origen, {C} menor natural. Da igual desde qué nota la nombres: {Ab} lidio, {F} dórico y {C} eólico son las mismas siete.",
     "¿Por qué sirve la misma escala para {Ab}maj7 y {F}m7?",
@@ -278,7 +278,7 @@ export const interchange = [
     ],
   ),
   unit(
-    "Rearmonizar: qué préstamos admite tu nota",
+    "Qué préstamos admite tu nota",
     "C ballad 76",
     "Para rearmonizar no empieces por el acorde: empieza por la nota. Busca qué acordes prestados la contienen. {C} cabe en {F}m, {Ab} y {Db}maj7. {G} cabe en {Eb}, {G}m y {Ab}maj7. {D} cabe en {Bb}, {G}m y {D}m7♭5. {F} cabe en {F}m, {Bb} y {Db}. En cambio, {E}, {A} y {B} chocan con casi todos, porque son justo las que cambian. Déjalas para los acordes de casa.",
     "¿Qué notas de una melodía en {C} mayor no conviene poner sobre un préstamo del menor?",

@@ -93,7 +93,7 @@ export const chromatic = [
     ],
   ),
   unit(
-    "Escalas de ocho notas: el cromatismo que ordena",
+    "Escalas de ocho notas",
     "G swing 120",
     "Una escala de siete notas tocada en corcheas se descoloca: en el segundo compás las notas del acorde caen en el contratiempo. Si añades una octava nota entre la fundamental y la séptima menor, todas las notas del acorde quedan en el pulso. Es la escala bebop dominante: mixolidia más la séptima mayor de paso.",
     "¿Qué notas caen en los cuatro pulsos al bajar desde {G} con la {F#} añadida?",
@@ -139,7 +139,7 @@ export const chromatic = [
     ],
   ),
   unit(
-    "Disminuido que baja y disminuido que adorna",
+    "Disminuidos que bajan o adornan",
     "F ballad 76",
     "No todo disminuido sube. {Ab}°7 entre {A}m7 y {G}m7 baja por semitono: el bajo camina y dos voces quedan casi iguales. El otro caso es el de tónica común: {F}°7 sobre el mismo bajo de {F}, que abre y cierra como una bisagra. Ninguno de los dos actúa como dominante, así que no lo trates como una resolución.",
     "¿Qué nota no se mueve entre {F} y {F}°7?",

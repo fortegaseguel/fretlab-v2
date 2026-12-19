@@ -171,7 +171,7 @@ export const workshops: Record<string, Unit[]> = {
       ],
     ),
     study(
-      "Arpegios verticales, horizontales y diagonales",
+      "Arpegios en tres direcciones",
       9,
       "Am Am Am Am",
       "Un mismo arpegio se puede tocar sin mover la mano, cruzando cuerdas, o por una sola cuerda, viajando. La diagonal mezcla las dos cosas: cambias de cuerda y de posición a la vez, mejor en una nota donde puedas apoyarte. Ninguna ruta es la correcta. Mira en la tablatura cuántas veces se mueve tu índice y elige la que deje respirar a la frase.",

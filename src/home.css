@@ -1,0 +1,356 @@
+/* ---------- Front page ---------- */
+:root .home {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+:root .home > section {
+  padding: clamp(40px, 6vw, 76px) 0 0;
+  border: 0;
+}
+:root .home h1 {
+  margin: 0;
+  max-width: 13ch;
+  font-size: clamp(38px, 5.2vw, 64px);
+  font-weight: 750;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+:root .home h2 {
+  margin: 0 0 10px;
+  font-size: clamp(24px, 2.6vw, 32px);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+:root .home .home-text {
+  max-width: 62ch;
+  margin: 0 0 14px;
+  font-size: 17px;
+  color: var(--aux);
+}
+:root .app-shell .home button:not(.fret-cell, .layer-switch *) {
+  min-height: 44px;
+  border-radius: var(--radius-control);
+}
+:root .app-shell .home button:not(.primary, .fret-cell):hover {
+  background: var(--control);
+}
+.home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: clamp(28px, 4vw, 64px);
+  align-items: center;
+  padding-top: clamp(16px, 4vw, 56px);
+}
+.home-hero .lede {
+  margin-top: 20px;
+  max-width: 46ch;
+  font-size: 19px;
+}
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 28px;
+}
+:root .home .home-demo {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+:root .home .home-demo h2 {
+  font-size: 19px;
+  letter-spacing: 0;
+}
+:root .home .home-demo p {
+  min-height: 3.2em;
+  margin: 10px 0 12px;
+}
+.home-chords {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 14px;
+}
+:root .app-shell .home-chords button {
+  padding-inline: 4px;
+  font-weight: 600;
+}
+:root .app-shell .home-chords button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.home-method dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 22px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+.home-method dl > div {
+  padding: 18px 22px;
+}
+.home-method dl > div + div {
+  border-left: 1px solid var(--line);
+}
+.home-method dt {
+  font-weight: 650;
+  color: var(--accent);
+}
+.home-method dd {
+  margin: 6px 0 0;
+  font-size: 17px;
+}
+:root .home .home-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+}
+:root .home .home-feature.reverse {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+.home-feature.reverse > :first-child {
+  order: 2;
+}
+.home-feature ul {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding-left: 20px;
+}
+.home-shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+.home-chord {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px 32px;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.home-chord .chord-diagram {
+  width: 190px;
+  height: auto;
+}
+:root .home .home-chord h3 {
+  margin: 0;
+  font-size: 26px;
+}
+.home-chord p {
+  margin: 6px 0;
+}
+.home-chord ul {
+  gap: 4px;
+  margin: 0;
+}
+:root .home .home-levels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 32px;
+  margin: 22px 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: level;
+}
+.home-levels li {
+  counter-increment: level;
+  border-top: 1px solid var(--line);
+}
+:root .app-shell .home .home-levels button {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  align-content: start;
+  width: 100%;
+  height: 100%;
+  padding: 16px 8px;
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+}
+.home-levels button::before {
+  content: counter(level);
+  grid-row: span 2;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--accent);
+}
+.home-levels span {
+  color: var(--aux);
+}
+.home-entries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.home-account {
+  margin-bottom: 56px;
+}
+
+/* ---------- Account ---------- */
+:root .app-shell .google-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #747775;
+  border-radius: var(--radius-control);
+  background: #fff;
+  color: #1f1f1f;
+  font-weight: 600;
+  text-decoration: none;
+}
+:root .app-shell .account-enter {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-size);
+  padding: 0 14px;
+  border-radius: var(--radius-control);
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+  border-color: var(--primary-bg);
+  font-weight: 650;
+}
+.account-dialog form {
+  display: grid;
+  gap: 12px;
+  width: min(380px, calc(100vw / var(--zoom, 1) - 86px));
+}
+:root .app-shell .account-dialog :is(h2, p) {
+  margin: 0;
+}
+:root .app-shell .account-dialog label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+:root .app-shell .account-dialog input:not([type="checkbox"]) {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-control);
+  background: var(--desk);
+  color: var(--ink);
+  font: inherit;
+}
+:root .app-shell .account-dialog .show-password {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400;
+}
+.account-dialog [role="alert"] {
+  color: var(--danger);
+}
+.account-menu {
+  position: relative;
+}
+.account-menu summary {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--target-size);
+  height: var(--target-size);
+  border-radius: 50%;
+  background: var(--primary-bg);
+  color: var(--primary-ink);
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+.account-menu summary::-webkit-details-marker {
+  display: none;
+}
+.account-menu summary:is([data-sync="offline"], [data-sync="expired"])::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--desk);
+  border-radius: 50%;
+  background: var(--warning);
+}
+.account-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  display: grid;
+  gap: 8px;
+  width: min(290px, calc(100vw - 24px));
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.28);
+  overflow-wrap: anywhere;
+}
+.account-panel p {
+  margin: 0;
+  font-size: 14px;
+}
+:root .app-shell .account-panel .danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+:root .app-shell .account-dialog {
+  max-width: min(460px, calc(100vw - 32px));
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--ink);
+}
+.account-dialog::backdrop {
+  background: rgb(0 0 0 / 0.55);
+}
+@media (max-width: 860px) {
+  .home-hero,
+  :root .home .home-feature,
+  :root .home .home-feature.reverse {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-feature.reverse > :first-child {
+    order: 0;
+  }
+}
+@media (max-width: 640px) {
+  .home-method dl,
+  :root .home .home-levels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-method dl > div + div {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+  :root .home .home-demo {
+    padding: 16px;
+  }
+}
+
+:root .app-shell .guest-question[open] {
+  display: grid;
+  gap: 14px;
+}
+:root .app-shell .account-dialog form .controls button {
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 15px;
+}

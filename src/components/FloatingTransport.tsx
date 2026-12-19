@@ -1,3 +1,4 @@
+import { isNarrow, rectOf, scale, view } from "../zoom";
 import { createPortal } from "react-dom";
 import { useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
@@ -105,11 +106,11 @@ export function FloatingTransport({
       const w = node.offsetWidth,
         h = node.offsetHeight;
       // On a phone it rests above the main navigation.
-      const bottom = window.matchMedia("(max-width: 760px)").matches ? 72 : 16;
-      const top = preference.point?.y ?? innerHeight - h - bottom;
-      const left = preference.point?.x ?? (innerWidth - w) / 2;
-      node.style.left = Math.max(margin, Math.min(left, innerWidth - w - margin)) + "px";
-      node.style.top = Math.max(margin, Math.min(top, innerHeight - h - margin)) + "px";
+      const bottom = isNarrow(760) ? 72 : 16;
+      const top = preference.point?.y ?? view().height - h - bottom;
+      const left = preference.point?.x ?? (view().width - w) / 2;
+      node.style.left = Math.max(margin, Math.min(left, view().width - w - margin)) + "px";
+      node.style.top = Math.max(margin, Math.min(top, view().height - h - margin)) + "px";
     }
     position();
     const observer = new ResizeObserver(position);
@@ -126,13 +127,13 @@ export function FloatingTransport({
   }, [preference, floating]);
 
   const move = (point: Point, persist: boolean) => {
-    const rect = frame.current?.getBoundingClientRect();
+    const rect = frame.current && rectOf(frame.current);
     if (!rect) return;
     const next = {
       ...preference,
       point: {
-        x: Math.max(margin, Math.min(point.x, innerWidth - rect.width - margin)),
-        y: Math.max(margin, Math.min(point.y, innerHeight - rect.height - margin)),
+        x: Math.max(margin, Math.min(point.x, view().width - rect.width - margin)),
+        y: Math.max(margin, Math.min(point.y, view().height - rect.height - margin)),
       },
     };
     persist ? save(next) : setPreference(next);
@@ -244,23 +245,23 @@ export function FloatingTransport({
                   title="Arrastra o usa las flechas"
                   onPointerDown={(e) => {
                     if (e.button !== 0 || drag.current) return;
-                    const rect = frame.current?.getBoundingClientRect();
+                    const rect = frame.current && rectOf(frame.current);
                     if (!rect) return;
                     drag.current = {
                       id: e.pointerId,
-                      offset: { x: e.clientX - rect.left, y: e.clientY - rect.top },
+                      offset: { x: e.clientX / scale() - rect.left, y: e.clientY / scale() - rect.top },
                     };
                     e.currentTarget.setPointerCapture(e.pointerId);
                   }}
                   onPointerMove={(e) => {
                     const g = drag.current;
                     if (!g || g.id !== e.pointerId) return;
-                    move({ x: e.clientX - g.offset.x, y: e.clientY - g.offset.y }, false);
+                    move({ x: e.clientX / scale() - g.offset.x, y: e.clientY / scale() - g.offset.y }, false);
                   }}
                   onLostPointerCapture={(e) => {
                     if (drag.current?.id !== e.pointerId) return;
                     drag.current = null;
-                    const rect = frame.current?.getBoundingClientRect();
+                    const rect = frame.current && rectOf(frame.current);
                     if (rect) move({ x: rect.left, y: rect.top }, true);
                   }}
                   onKeyDown={(e) => {
@@ -271,7 +272,7 @@ export function FloatingTransport({
                       ArrowDown: { x: 0, y: 16 },
                     };
                     const o = offsets[e.key];
-                    const rect = frame.current?.getBoundingClientRect();
+                    const rect = frame.current && rectOf(frame.current);
                     if (!o || !rect) return;
                     e.preventDefault();
                     move({ x: rect.left + o.x, y: rect.top + o.y }, true);
