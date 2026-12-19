@@ -80,10 +80,10 @@ export const advancedCatalog: Record<string, Unit[]> = {
     {
       title: "Tétradas y notas guía",
       theory:
-        "Una tétrada añade una séptima a la tríada. La tercera y la séptima identifican la función con especial claridad. En {G}7, {B} y {F} resuelven hacia {C} y {E}.",
-      discover: "Escucha primero las estructuras completas y luego las dos voces guía.",
-      practice: "Conserva una voz común y localiza el semitono de resolución.",
-      application: "Armoniza una melodía con tercera y séptima en los puntos de llegada.",
+        "Una tétrada es una tríada con una nota más: la séptima. De las cuatro, hay dos que cuentan casi toda la historia: la tercera, que dice si es mayor o menor, y la séptima, que dice cuánta prisa tiene. En {G}7 son {B} y {F}. Las dos están deseando moverse medio tono, hacia {C} y {E}.",
+      discover: "Escucha los acordes completos y después solo dos de sus voces. ¿Sigues reconociéndolos?",
+      practice: "Busca la voz que se queda quieta y la que baja medio tono. Tócalas solas.",
+      application: "Toca la canción y pon tercera y séptima solo debajo de las notas largas.",
       examples: [
         phrase(
           "Cadencia con tétradas",
@@ -116,10 +116,10 @@ export const advancedCatalog: Record<string, Unit[]> = {
     {
       title: "Arpegios y extensiones",
       theory:
-        "Las notas del arpegio definen el acorde; novena y trecena añaden color. La extensión no sustituye automáticamente la tercera.",
+        "El arpegio dice qué acorde es. La novena y la trecena dicen cómo te sientes al tocarlo. Son notas de color: preciosas, pero no sustituyen a la tercera, que es la que sitúa a quien escucha. Primero que se entienda el acorde. Después, dale brillo.",
       discover: "Sigue el arpegio y canta la nota que no pertenece a la tétrada.",
-      practice: "Conecta el final del arpegio con el comienzo del siguiente.",
-      application: "Añade extensiones breves a una melodía sin desplazar su nota principal.",
+      practice: "Termina cada arpegio cerca de donde empieza el siguiente. Que no haya saltos al cambiar.",
+      application: "Adorna la canción con una novena de vez en cuando. La melodía manda.",
       examples: [
         phrase(
           "Arpegios conectados",
@@ -150,10 +150,11 @@ export const advancedCatalog: Record<string, Unit[]> = {
     {
       title: "Dórico y menor natural",
       theory:
-        "El dórico tiene sexta mayor; el eólico tiene sexta menor. Sobre {D}m7, {B} natural es el color dórico y {Bb} caracteriza el eólico.",
-      discover: "Identifica la sexta en dos frases con idéntico contorno.",
-      practice: "Alterna ambas versiones en la misma región y resuelve hacia {D}.",
-      application: "Construye una respuesta sobre un vamp menor.",
+        "Dos menores se diferencian en una sola nota: la sexta. Sobre {D}m7, {B} es la del dórico, más abierta. {Bb} es la del menor natural, más recogida. No hay una mejor que otra. Tócalas en la misma frase y decide cuál cuenta lo que tú quieres contar.",
+      discover: "Dos frases casi iguales. Busca la única nota que las separa.",
+      practice:
+        "Alterna las dos sin mover la mano y termina siempre en {D}. Quédate con la que te apetezca repetir.",
+      application: "Toca la canción y contéstale con una frase tuya en dórico.",
       examples: [
         phrase(
           "Dórico · sexta mayor",
@@ -184,10 +185,10 @@ export const advancedCatalog: Record<string, Unit[]> = {
     {
       title: "Menor armónica y sensible",
       theory:
-        "La menor armónica eleva la séptima. {G#} es tercera de {E}7 y sensible de {A} menor. No es necesario cambiar toda la colección durante toda la frase.",
+        "En menor natural, la séptima está a un tono de la tónica y llega sin prisa. Súbela medio tono y todo cambia: ahora empuja. En {A} menor esa nota es {G#}, la tercera de {E}7. No hace falta que la uses toda la frase. Guárdala para el dominante y verás cuánto pesa.",
       discover: "Compara {G} natural con {G#} al llegar a {A}.",
-      practice: "Reserva la sensible para el dominante y resuélvela por semitono.",
-      application: "Armoniza un final menor usando una nota guía.",
+      practice: "Guarda la sensible para el dominante y deja que suba medio tono hasta casa.",
+      application: "Busca un final de frase y prepáralo con una sola nota que empuje.",
       examples: [
         phrase(
           "Pentatónica a sensible",
@@ -220,10 +221,10 @@ export const advancedCatalog: Record<string, Unit[]> = {
     {
       title: "Aproximaciones y enclosures",
       theory:
-        "Una nota objetivo puede abordarse desde un vecino diatónico o cromático. Un enclosure rodea el objetivo antes de resolver. La tensión depende del acorde y del momento rítmico.",
-      discover: "Identifica el objetivo {E} sobre {C}maj7.",
-      practice: "Compara abordaje directo, cromático y desde ambos lados.",
-      application: "Añade una aproximación antes de una llegada de la canción.",
+        "Elige una nota a la que quieras llegar y acércate desde una vecina. Puede ser de la escala o estar a medio tono. Si tocas la de arriba y la de abajo antes de llegar, la rodeas. Eso se llama enclosure. No pasa nada porque la vecina roce con el acorde: dura poco y el oído la perdona en cuanto llegas.",
+      discover: "Busca {E} sobre {C}maj7. Todo lo demás la prepara.",
+      practice: "Llega a la misma nota de tres maneras: directa, desde medio tono y rodeándola.",
+      application: "Elige una nota larga de la canción y acércate a ella desde una vecina.",
       examples: [
         phrase(
           "Llegadas directas",
@@ -252,10 +253,10 @@ export const advancedCatalog: Record<string, Unit[]> = {
     {
       title: "Motivo, silencio y síncopa",
       theory:
-        "El motivo es una identidad rítmica y melódica. Repetirlo con silencios o desplazar su inicio puede generar una respuesta sin añadir notas nuevas.",
-      discover: "Escucha los espacios entre los ataques.",
-      practice: "Conserva el motivo y cambia el acento.",
-      application: "Deja una respuesta instrumental entre dos fragmentos melódicos.",
+        "Un motivo es una idea pequeña que se reconoce. Puede tener tres notas. Repítelo, déjale sitio alrededor, empiézalo un poco antes o un poco después. Sin añadir una sola nota nueva, ya estás contando algo.",
+      discover: "Escucha los huecos. Ahí es donde respira la frase.",
+      practice: "Toca el motivo igual y acentúa otra nota. Parece una frase nueva.",
+      application: "Toca un trozo de la canción, calla y contesta con tres notas tuyas.",
       examples: [
         phrase(
           "Pregunta y respuesta",
@@ -286,10 +287,10 @@ export const advancedCatalog: Record<string, Unit[]> = {
     {
       title: "Blues: llamada y respuesta",
       theory:
-        "El blues combina la pentatónica menor con acordes dominantes. La tercera menor melódica y la mayor armónica pueden coexistir como tensión expresiva.",
-      discover: "Escucha la llamada sobre {A}7 y la respuesta sobre {D}7.",
-      practice: "Mantén el motivo y cambia la nota de llegada según el acorde.",
-      application: "Improvisa una respuesta de dos compases sobre una base blues.",
+        "El blues vive en un roce: tú tocas la tercera menor y el acorde tiene la mayor. No lo arregles, es la gracia. Sobre eso, conversa. Haz una llamada corta, espera y contéstate. La respuesta puede ser casi igual, con otra nota final para el acorde nuevo.",
+      discover: "Escucha la llamada sobre {A}7 y cómo se contesta sobre {D}7.",
+      practice: "Repite tu motivo y cambia solo la última nota cuando cambie el acorde.",
+      application: "Toca la canción como si fuera un blues: una frase suya y dos compases tuyos.",
       examples: [
         phrase(
           "Blues con tercera menor y mayor",
@@ -320,10 +321,10 @@ export const advancedCatalog: Record<string, Unit[]> = {
     {
       title: "Neo soul: voz superior y color",
       theory:
-        "Las séptimas y novenas, la continuidad de voces y las anticipaciones rítmicas permiten desarrollar una textura soul. No basta con tocar una escala sobre todos los acordes.",
-      discover: "Sigue la voz superior a través de las inversiones.",
-      practice: "Conserva las notas comunes y evita desplazar toda la mano.",
-      application: "Añade acordes breves entre notas de una melodía tradicional.",
+        "En este estilo el acorde no acompaña, también canta. Fíjate en la nota más aguda de cada acorde: entre todas forman una melodía. Las séptimas y las novenas ponen el color, y llegar un poco antes del pulso pone el balanceo. No busques una escala para todo; sigue esa voz.",
+      discover: "Canta la voz de arriba y deja que los acordes la sigan.",
+      practice: "Antes de cambiar, mira qué dedos pueden quedarse donde están.",
+      application: "Toca la canción y cuela un acorde corto en cada hueco.",
       examples: [
         phrase(
           "Shells y melodía",
@@ -355,11 +356,10 @@ export const advancedCatalog: Record<string, Unit[]> = {
 advancedCatalog.cadences = cadenceStudies.map((s) => ({
   title: s.label,
   theory: s.theory,
-  discover: "Escucha la frase básica y localiza las notas objetivo.",
+  discover: "Escucha la frase entera y canta la nota donde descansa.",
   practice:
-    "Compara el motivo, las notas de paso y las aproximaciones. Mantén el contexto armónico y cambia la región.",
-  application:
-    "Traslada la interpretación al Playground para transportarla y experimentar sobre la misma progresión.",
+    "Toca las tres versiones seguidas. La armonía es la misma: fíjate en cómo llega cada una a su nota.",
+  application: "Llévate tu versión favorita a otra tonalidad. Si sigues oyendo la llegada, ya es tuya.",
   examples: s.variants.map((_, i) => designedCadence(s.id, 0, i)),
 }));
 

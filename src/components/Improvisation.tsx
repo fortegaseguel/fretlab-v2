@@ -9,20 +9,6 @@ import { RegionBar } from "./RegionBar";
 import { Workbench } from "./Workbench";
 import { Instrument } from "./Instrument";
 
-export const challenges: Record<string, string> = {
-  thirds: "Responde al motivo con una tercera. Repite la respuesta en sextas y compara el registro.",
-  triads: "Elige dos notas de cada tríada y conecta los cambios con la inversión más cercana.",
-  sevenths: "Alterna tercera y séptima. Deja un pulso libre antes de cada resolución.",
-  pent: "Crea una pregunta con tres notas de la pentatónica y contéstala cambiando el ritmo.",
-  phrasing: "Toca dos pulsos y deja dos en silencio. Desplaza el motivo una corchea en la repetición.",
-  modes: "Mantén un motivo y cambia solo la nota característica del modo al repetir.",
-  voice: "Sostén una nota común y mueve la otra voz por el camino más corto al siguiente acorde.",
-  cadences: "Anticipa la tercera del acorde de llegada. Prueba después resolver en el primer pulso.",
-  original: "Toma dos ataques del ejemplo, invierte su dirección y conserva el ritmo.",
-  styles: "Alterna una respuesta a contratiempo con una frase que caiga en el pulso fuerte.",
-  repertoire: "Conserva la primera y la última nota de la frase. Improvisa solo el centro.",
-};
-
 export function Improvisation({
   chapter,
   lesson,
@@ -38,7 +24,8 @@ export function Improvisation({
 }: {
   chapter: string;
   lesson?: Material;
-  challenge?: string;
+  /** The rule of this lesson: it is easier to say something with few options. */
+  challenge: string;
   /** The key, the frets and the strings are those of the lesson. */
   delta: number;
   onDelta: (delta: number) => void;
@@ -124,7 +111,7 @@ export function Improvisation({
       left={
         <section className="improv-setup">
           <h2>Tu tarea</h2>
-          <p>{challenge ?? challenges[chapter] ?? challenges.phrasing}</p>
+          <p>{challenge}</p>
           <label>
             Base musical
             <select value={choice} onChange={(e) => choose(e.target.value)}>

@@ -3078,18 +3078,18 @@ body:has(.floating-transport) .app-shell > main {
 :root .app-shell .layer-notes small {
   font-size: 11px;
 }
-:root .app-shell .layer-steps {
+:root .app-shell .lesson-opening {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: 10px 20px;
   margin: 8px 0 12px;
 }
-:root .app-shell .layer-steps dt {
+:root .app-shell .lesson-opening dt {
   color: var(--accent);
   font-size: 12px;
   font-weight: 650;
 }
-:root .app-shell .layer-steps dd {
+:root .app-shell .lesson-opening dd {
   margin: 2px 0 0;
 }
 :root .app-shell .layer-credit {
@@ -3100,4 +3100,17 @@ body:has(.floating-transport) .app-shell > main {
   border: 2px solid var(--role-color);
   background: #241a17;
   color: #fff;
+}
+
+/* The answer waits until the question has been thought about. */
+:root .app-shell .task-answer {
+  margin-top: 4px;
+}
+:root .app-shell .task-answer > summary {
+  color: var(--accent);
+  font-size: 14px;
+  cursor: pointer;
+}
+:root .app-shell .task-answer > p {
+  margin: 6px 0 0;
 }

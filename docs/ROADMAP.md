@@ -446,3 +446,22 @@ Un hilo para toda la app: qué notas tienes sobre este acorde y cuál puedes añ
 
 - `layers.test.ts` comprueba cada ejercicio en todas las combinaciones: notas de la capa, zona y tres cuerdas agudas.
 - Falta probarlo con guitarra y decidir si el método ayuda. Si convence, siguen cuatríada, pentatónica, modos, bebop y cromática, y las tres frases de apertura en los demás capítulos.
+
+## 0.28 · Una sola voz para toda la app
+
+El piloto «Por capas» gustó y su manera de enseñar pasa a todos los capítulos. La guía está en `docs/VOZ.md`.
+
+### Nuevo
+
+- **Apertura propia en cada lección y paso:** «Ya tienes · Sumas · Qué cambia al oírlo», seguida de la explicación.
+- **«Ahora tú» con recorrido:** un primer gesto, una pregunta con la respuesta guardada, una parada para comprobar el oído y un juego con una regla. Antes, más de cien lecciones repetían las mismas tres frases.
+- **Improvisación:** cada lección propone su juego.
+- **Textos reescritos:** intervalos, tríadas, pasos de fundamentos, cadencias y las lecciones más antiguas de los demás capítulos. Los de intervalos y tríadas ya no citan controles de la V1.
+- **Estudios originales:** se conservan intactos y ganan una explicación cercana.
+- Las notas citadas en las cadencias siguen ahora la tonalidad.
+
+### Verificación y pendientes
+
+- `narrative.test.ts` comprueba que cada lección tenga apertura, explicación y juego, que no se repitan y que las notas se transporten.
+- Falta la lectura de quien estudia. La parada de la tercera etapa alterna tres textos comunes.
+- Los textos internos de los estudios completos y del tutor de «Analizar» conservan su redacción.

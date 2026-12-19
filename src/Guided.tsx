@@ -68,6 +68,8 @@ import { Instrument, type LessonFocus } from "./components/Instrument";
 import { useHistoryPlace } from "./history";
 import { LayerBar } from "./components/LayerBar";
 import { layerLessons } from "./units/layers";
+import { openings, originalIdea, playFor, stepOpenings, stopFor } from "./narrative";
+import { LessonOpening } from "./components/LessonOpening";
 import {
   groundOf,
   grounds,
@@ -894,6 +896,9 @@ export function Guided({
       ? "Paso " + (intro + 1) + " de " + introSteps.length
       : (chapter === "repertoire" ? "Pieza " : "Estudio ") + (unit + 1) + " de " + units.length) +
     (hasPhases ? " · " + phases[phase] : "");
+  const opening = (onIntroStep ? stepOpenings[chapter]?.[intro] : undefined) ?? openings[chapter]?.[unit];
+  const idea = stepGuide?.explain ?? advancedUnit?.theory ?? guide?.concept ?? originalIdea(chapter, unit);
+  const play = advancedUnit?.challenge ?? playFor(chapter, unit);
   const lede = instruction(
     stepGuide?.objective ??
       (study
@@ -1412,38 +1417,32 @@ export function Guided({
     )
   ) : (
     <>
-      {workshop && effectivePlan === "original" && (
-        <p>
-          {layerLesson
-            ? layerLesson.tasks[phase]
-            : phase === 3
-              ? instruction(advancedUnit!.challenge!)
-              : [
-                  "Escucha una vuelta sin mirar la tablatura. Intenta cantar el último ataque de cada compás.",
-                  "Alterna este ejemplo con el primero en «Otros ejemplos». Nombra el cambio antes de tocarlo.",
-                  (practising ? "Abre" : "En la vista Practicar, abre") +
-                    " «Practicar enlaces» y repite el cambio más difícil. Después responde con tu propia frase.",
-                ][phase]}
-        </p>
+      {stepGuide ? (
+        <p>{stepGuide.practice}</p>
+      ) : effectivePlan !== "original" ? null : layerLesson ? (
+        <p>{layerLesson.tasks[phase]}</p>
+      ) : phase === 3 ? (
+        <p>{instruction(workshop || !advancedUnit ? play : advancedUnit.application)}</p>
+      ) : guide ? (
+        <p>{guide.tasks[phase]}</p>
+      ) : phase === 2 ? (
+        <p>{stopFor(unit)}</p>
+      ) : phase === 1 && workshop ? (
+        <>
+          <p>{instruction(advancedUnit!.question!)}</p>
+          <details className="task-answer" key={chapter + ":" + unit}>
+            <summary>Ya lo he pensado</summary>
+            <p>{instruction(advancedUnit!.answer!)}</p>
+          </details>
+        </>
+      ) : phase === 1 && advancedUnit ? (
+        <p>{instruction(advancedUnit.practice)}</p>
+      ) : phase === 1 && keys.length > 1 ? (
+        <p>Esta es otra versión de la misma idea. Toca la anterior y esta, y di qué nota ha cambiado.</p>
+      ) : (
+        opening?.first && <p>{instruction(opening.first)}</p>
       )}
-      {advancedUnit && !workshop && (
-        <p>
-          {phase === 0
-            ? instruction(advancedUnit.discover)
-            : phase === 3
-              ? instruction(advancedUnit.application)
-              : instruction(advancedUnit.practice)}
-        </p>
-      )}
-      {guide && (
-        <ol>
-          {guide.tasks.map((t) => (
-            <li key={t}>{t}</li>
-          ))}
-        </ol>
-      )}
-      {stepGuide && <p>{stepGuide.practice}</p>}
-      {!advancedUnit && !guide && !study && ex.caution && <p>{ex.caution}</p>}
+      {phase === 1 && !advancedUnit && !guide && !study && ex.caution && <p>{ex.caution}</p>}
     </>
   );
   const tutorDoNow =
@@ -1482,8 +1481,8 @@ export function Guided({
             </div>
             <p className="muted">
               {played
-                ? "Repite la demostración y luego tócalo tú a menor tempo."
-                : "Mira la demostración siguiendo el cursor; luego toca a tu ritmo."}{" "}
+                ? "Escúchala otra vez si quieres. Después te toca a ti, más despacio."
+                : "Mira y escucha una vuelta. Después toca a tu ritmo."}{" "}
               Selecciona un compás para repetirlo en bucle.
             </p>
             <label className="check">
@@ -1504,7 +1503,7 @@ export function Guided({
     ? stepQuestions[chapter]?.[intro] && localizeStep(stepQuestions[chapter][intro], stepTonic)
     : advancedUnit?.question && !study
       ? instruction(advancedUnit.question)
-      : (guide?.check ?? "¿Dónde llega la frase, qué acorde la sostiene y cuánto se mueve la mano?");
+      : (guide?.check ?? "¿Dónde descansa la frase? ¿Qué acorde suena en ese momento?");
   const tutorExplanation =
     introActive || foundationOpen ? undefined : (
       <>
@@ -1515,13 +1514,12 @@ export function Guided({
         )}
         <p>{theory}</p>
         {!workshop && !study && practiceSource.intention && <p>{instruction(practiceSource.intention)}</p>}
-        {(chapter === "cadences" || (resource === "designed" && effectivePlan !== "original")) &&
-          (source.root + delta) % 12 !== 0 && (
-            <p className="hint">
-              Las notas nombradas en la explicación corresponden al modelo en Do; el diagrama y la
-              interpretación muestran la tonalidad transportada.
-            </p>
-          )}
+        {resource === "designed" && effectivePlan !== "original" && (source.root + delta) % 12 !== 0 && (
+          <p className="hint">
+            Las notas nombradas en la explicación corresponden al modelo en Do; el diagrama y la
+            interpretación muestran la tonalidad transportada.
+          </p>
+        )}
       </>
     );
   const exampleCount = advancedUnit ? advancedUnit.examples.length : !guides ? level.examples.length : 1;
@@ -1693,7 +1691,7 @@ export function Guided({
           chapter={chapter}
           lesson={shown ?? undefined}
           bar={setup && <LayerBar setup={setup} onChange={changeSetup} />}
-          challenge={advancedUnit?.challenge && instruction(advancedUnit.challenge)}
+          challenge={instruction(play)}
           delta={delta}
           onDelta={setDelta}
           min={min}
@@ -1808,9 +1806,9 @@ export function Guided({
           <>
             {introActive ? (
               <section className="lesson-card" aria-label="Contenido del paso">
+                {opening && <LessonOpening opening={opening} write={instruction} />}
                 <p className="lesson-text">
-                  {stepGuide?.explain ??
-                    "Escucha el material y relaciona cada sonido con la escala de origen."}
+                  {stepGuide?.explain ?? "Escucha y busca cada sonido dentro de la escala."}
                 </p>
                 {intro === 0 ? (
                   <>
@@ -1973,30 +1971,15 @@ export function Guided({
                         "."}
                   </p>
                 )}
-                {practising && workshop && (
+                {practising && opening && (
                   <details
                     className="lesson-idea"
                     open={ideaOpen}
                     onToggle={(e) => setIdeaOpen(e.currentTarget.open)}
                   >
-                    <summary>Qué es y cómo funciona</summary>
-                    {layerLesson && (
-                      <dl className="layer-steps">
-                        <div>
-                          <dt>Ya tienes</dt>
-                          <dd>{layerLesson.have}</dd>
-                        </div>
-                        <div>
-                          <dt>Sumas</dt>
-                          <dd>{layerLesson.add}</dd>
-                        </div>
-                        <div>
-                          <dt>Qué cambia al oírlo</dt>
-                          <dd>{layerLesson.change}</dd>
-                        </div>
-                      </dl>
-                    )}
-                    <p>{instruction(advancedUnit!.theory)}</p>
+                    <summary>De qué va esta lección</summary>
+                    <LessonOpening opening={opening} write={instruction} />
+                    {idea && <p>{instruction(idea)}</p>}
                   </details>
                 )}
                 {practising && (
