@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { noteName } from "../music";
+import { spellIn } from "../harmonic-map";
 import { usePreference } from "../preferences";
 import { Region, presets } from "./Region";
 
@@ -48,7 +48,7 @@ export function RegionBar({
             <select value={root} onChange={(e) => onRoot(+e.target.value)}>
               {Array.from({ length: 12 }, (_, i) => (
                 <option key={i} value={i}>
-                  {noteName(i)}
+                  {spellIn(i, i)}
                 </option>
               ))}
             </select>

@@ -12,7 +12,9 @@ import {
 import { fretValid, usePreference } from "../preferences";
 import { scaleOrigin } from "../scale-lore";
 import type { Material } from "../session";
+import { bassUse, roleNames, scaleUses } from "../chord-functions";
 import { ChordDiagram } from "./ChordDiagram";
+import { ChordUses } from "./ChordUses";
 import { Instrument } from "./Instrument";
 import { KeySelect } from "./KeySelect";
 import { RegionBar } from "./RegionBar";
@@ -75,6 +77,7 @@ export function ChordLibrary({
     return full.every((l) => l.length) ? connect([...full, full[0]]) : [];
   }, [shapes, set]);
   const chord = chords[Math.min(chosen, chords.length - 1)];
+  const uses = scaleUses(root, origin.scale.id, chords, sonority);
   const groups = new Map<number, Shape[]>();
   for (const s of visible[chord.index]) groups.set(s.bass, [...(groups.get(s.bass) ?? []), s]);
   const reset = () => setPractice(null);
@@ -181,12 +184,14 @@ export function ChordLibrary({
             >
               <small>{c.degree}</small>
               <strong>{c.name}</strong>
+              <b data-role={uses[i].role}>{roleNames[uses[i].role]}</b>
               {shape ? <ChordDiagram shape={shape} name={c.name} /> : <em>No cabe en esta región</em>}
               <span>{c.notes.join(" ")}</span>
             </button>
           );
         })}
       </div>
+      <ChordUses chord={chord} use={uses[chord.index]} sonority={sonority} />
       <div className="controls">
         <button
           className="primary"
@@ -235,6 +240,7 @@ export function ChordLibrary({
               Con la {bassName(chord.labels[bass])} en el bajo{" "}
               <small>{inversionNames[bass] && bass ? bass + "ª inversión" : "Posición fundamental"}</small>
             </h4>
+            <p>{bassUse(chord.labels[bass])}</p>
             <div className="chord-row small">
               {list.map((s) => (
                 <button key={s.id} onClick={() => sound(s.positions.map((p) => p.midi))}>

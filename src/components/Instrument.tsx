@@ -268,6 +268,29 @@ export function Instrument({
         ),
       );
   const expected = upcoming[0] ?? [];
+  // By layers, the neck always shows the notes in play over the chord that sounds.
+  const { layer } = material;
+  const tones =
+    layer && chord ? formulas[chord.quality].slice(0, layer.size).map((n) => (n + chord.root) % 12) : [];
+  const layerMarks = new Map(
+    tones.map((n, i) => [
+      n,
+      {
+        label: ["fundamental", "tercera", "quinta"][i] + " de " + chordName(chord!, root),
+        symbol: "",
+        className: "layer-tone " + ["role-root", "role-guide", "role-chord"][i],
+      },
+    ]),
+  );
+  const layerPlaces = layer
+    ? layer.strings.flatMap((string) =>
+        Array.from({ length: max - min + 1 }, (_, i) => ({
+          string,
+          fret: min + i,
+          midi: tuning[string] + min + i,
+        })).filter((p) => tones.includes(p.midi % 12)),
+      )
+    : [];
   const mixer = (
     <div className="ft-mixer" role="group" aria-label="Sonido, acompañamiento y mezcla">
       <div className="controls">
@@ -595,39 +618,51 @@ export function Instrument({
         storageKey={panelKey ? "fretlab.panels." + panelKey : undefined}
         neck={
           <Fretboard
-            start={min}
-            end={max}
+            start={layer ? 0 : min}
+            end={layer ? layer.neckEnd : max}
+            strings={layer?.strings}
             tuning={tuning}
             notes={
               new Set(
-                chordTones && chord
-                  ? formulas[chord.quality].map((n) => (n + chord.root) % 12)
-                  : active.flatMap((e) => (e.pitch === undefined ? [] : [e.pitch % 12])),
+                layer
+                  ? [...tones, ...active.map((e) => e.pitch! % 12)]
+                  : chordTones && chord
+                    ? formulas[chord.quality].map((n) => (n + chord.root) % 12)
+                    : active.flatMap((e) => (e.pitch === undefined ? [] : [e.pitch % 12])),
               )
             }
-            root={chordTones && chord ? chord.root : root}
+            root={(layer || chordTones) && chord ? chord.root : root}
             names={noteNames}
-            layers={showRoles && !chordTones ? roleLayers(active, roles) : undefined}
+            layers={layer ? layerMarks : showRoles && !chordTones ? roleLayers(active, roles) : undefined}
             active={free ? [] : active}
             expected={free ? [] : expected}
             upcoming={free ? [] : upcoming}
             positions={
-              chordTones
+              chordTones && !layer
                 ? undefined
-                : active.flatMap((e) =>
-                    e.string === undefined || e.fret === undefined || e.pitch === undefined
-                      ? []
-                      : [
-                          {
-                            string: e.string,
-                            fret: e.fret,
-                            midi: e.pitch,
-                            finger: e.finger,
-                            stretch: e.stretch,
-                            barre: e.barre,
-                          },
-                        ],
-                  )
+                : active
+                    .flatMap((e) =>
+                      e.string === undefined || e.fret === undefined || e.pitch === undefined
+                        ? []
+                        : [
+                            {
+                              string: e.string,
+                              fret: e.fret,
+                              midi: e.pitch,
+                              finger: e.finger,
+                              stretch: e.stretch,
+                              barre: e.barre,
+                            },
+                          ],
+                    )
+                    .concat(
+                      layerPlaces.map((p) => ({
+                        ...p,
+                        finger: undefined,
+                        stretch: undefined,
+                        barre: undefined,
+                      })),
+                    )
             }
             onNote={t.audition}
           />

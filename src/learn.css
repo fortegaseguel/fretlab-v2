@@ -2811,7 +2811,7 @@ body:has(.floating-transport) .app-shell > main {
 /* ---------- Chord boxes ---------- */
 .chord-row {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 8px;
   margin-block: 10px;
 }
@@ -2832,7 +2832,7 @@ body:has(.floating-transport) .app-shell > main {
   color: var(--faint);
 }
 :root .app-shell .chord-row strong {
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
 }
 .chord-diagram line {
@@ -3005,4 +3005,171 @@ body:has(.floating-transport) .app-shell > main {
 }
 :root .app-shell .borrow-map .fret-cell {
   border-radius: 0;
+}
+
+/* ---------- Harmony in layers ---------- */
+:root .app-shell .layer-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+}
+:root .app-shell .layer-switch button {
+  min-height: 38px;
+  margin: 0;
+  padding: 4px 14px;
+  border-radius: 0;
+  background: transparent;
+  font-size: 13px;
+}
+:root .app-shell .layer-switch button + button {
+  border-left: 0;
+}
+:root .app-shell .layer-switch button:first-child {
+  border-radius: 9px 0 0 9px;
+}
+:root .app-shell .layer-switch button:last-child {
+  border-radius: 0 9px 9px 0;
+}
+:root .app-shell .layer-switch button[data-inside] {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+:root .app-shell .layer-switch button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+  font-weight: 650;
+}
+:root .app-shell .layer-bar .region-bar-presets > span {
+  font-size: 13px;
+}
+:root .app-shell .layer-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root .app-shell .layer-notes li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+:root .app-shell .layer-notes li > strong {
+  margin-right: 2px;
+  font-family: inherit;
+  font-size: 14px;
+}
+:root .app-shell .layer-notes li > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--role-color);
+  border-radius: 999px;
+  font-size: 13px;
+}
+:root .app-shell .layer-notes li > span[data-new] {
+  background: color-mix(in srgb, var(--role-color) 24%, transparent);
+}
+:root .app-shell .layer-notes li > span[data-out] {
+  border-style: dashed;
+  opacity: 0.45;
+}
+:root .app-shell .layer-notes small {
+  font-size: 11px;
+}
+:root .app-shell .lesson-opening {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px 20px;
+  margin: 8px 0 12px;
+}
+:root .app-shell .lesson-opening dt {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 650;
+}
+:root .app-shell .lesson-opening dd {
+  margin: 2px 0 0;
+}
+:root .app-shell .layer-credit {
+  margin-top: 20px;
+  font-size: 12px;
+}
+.fretboard .fret-cell.layer-tone.in-scale:not(.playing) > span {
+  border: 2px solid var(--role-color);
+  background: #241a17;
+  color: #fff;
+}
+
+/* The answer waits until the question has been thought about. */
+:root .app-shell .task-answer {
+  margin-top: 4px;
+}
+:root .app-shell .task-answer > summary {
+  color: var(--accent);
+  font-size: 14px;
+  cursor: pointer;
+}
+:root .app-shell .task-answer > p {
+  margin: 6px 0 0;
+}
+
+/* ---------- What a chord is for ---------- */
+:root .app-shell .chord-row b {
+  font-size: 12px;
+  font-weight: 600;
+}
+:root .app-shell :is(.chord-row b, .chord-uses strong)[data-role] {
+  color: var(--faint);
+}
+:root .app-shell :is(.chord-row b, .chord-uses strong)[data-role="tonic"] {
+  color: var(--role-guide);
+}
+:root .app-shell :is(.chord-row b, .chord-uses strong)[data-role="subdominant"],
+:root .app-shell :is(.chord-row b, .chord-uses strong)[data-role="colour"] {
+  color: var(--role-chord);
+}
+:root .app-shell :is(.chord-row b, .chord-uses strong)[data-role="dominant"] {
+  color: var(--role-root);
+}
+:root .app-shell .chord-uses {
+  margin-block: 14px 18px;
+  padding: 4px 16px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+:root .app-shell .chord-uses p {
+  max-width: 80ch;
+  margin: 6px 0;
+}
+:root .app-shell .chord-uses h3 {
+  margin-top: 10px;
+}
+:root .app-shell .chord-uses summary {
+  margin-top: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+:root .app-shell .chord-uses ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px 20px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+:root .app-shell .chord-uses li {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+:root .app-shell .chord-uses li :is(span, small) {
+  font-size: 13px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+:root .app-shell .chord-uses li small {
+  color: var(--faint);
+  font-weight: 400;
 }

@@ -428,3 +428,48 @@ En los estudios instrumentales de cuatro compases, «Practicar enlaces» calcula
 - Navegador: todos los capítulos, estudios y etapas, y los accesos desde índice, objetivos, temas y Consulta, en escritorio y en ancho de móvil.
 - Falta validar de oído y con guitarra las rearmonizaciones y los estudios nuevos.
 - El progreso se guarda por posición: en Repertorio, las piezas cambiadas heredan la marca de la que ocupaba su lugar.
+
+## 0.27 · Piloto «Por capas»
+
+Un hilo para toda la app: qué notas tienes sobre este acorde y cuál puedes añadir. El enfoque se inspira en *Armonía en Capas*, de Pedro Bellora. Los textos, los ejercicios y el código son propios, y la lección cita la fuente.
+
+### Nuevo
+
+- **Capítulo «Por capas: una nota, dos, tres»**, el primero del nivel 1: 8 lecciones con cuatro ejercicios, para fundamental, tercera y quinta. Cada una se abre con «Ya tienes · Sumas · Qué cambia al oírlo».
+- **Control de capas:** la misma frase con una, dos o tres notas por acorde, sobre blues, ii–V–I mayor y ii–V–i menor, en cinco zonas y doce tonalidades. Sustituye a la barra de región solo en este capítulo.
+- **Mástil por capas:** muestra las notas disponibles del acorde que suena, con un color por función. Añadir una capa no mueve las notas anteriores.
+- **Hilo conductor:** se elige una nota por acorde y la app añade adornos de la tríada o de la escala.
+- **Improvisación restringida:** el mástil ofrece solo las notas de la capa, también sobre las canciones. La base sigue sonando al cambiar de capa o de zona.
+- La portada y el objetivo «Empiezo desde cero» llevan a este capítulo. Los selectores de tonalidad escriben B♭ y no A♯.
+
+### Verificación y pendientes
+
+- `layers.test.ts` comprueba cada ejercicio en todas las combinaciones: notas de la capa, zona y tres cuerdas agudas.
+- Falta probarlo con guitarra y decidir si el método ayuda. Si convence, siguen cuatríada, pentatónica, modos, bebop y cromática, y las tres frases de apertura en los demás capítulos.
+
+## 0.28 · Una sola voz para toda la app
+
+El piloto «Por capas» gustó y su manera de enseñar pasa a todos los capítulos. La guía está en `docs/VOZ.md`.
+
+### Nuevo
+
+- **Apertura propia en cada lección y paso:** «Ya tienes · Sumas · Qué cambia al oírlo», seguida de la explicación.
+- **«Ahora tú» con recorrido:** un primer gesto, una pregunta con la respuesta guardada, una parada para comprobar el oído y un juego con una regla. Antes, más de cien lecciones repetían las mismas tres frases.
+- **Improvisación:** cada lección propone su juego.
+- **Textos reescritos:** intervalos, tríadas, pasos de fundamentos, cadencias y las lecciones más antiguas de los demás capítulos. Los de intervalos y tríadas ya no citan controles de la V1.
+- **Estudios originales:** se conservan intactos y ganan una explicación cercana.
+- Las notas citadas en las cadencias siguen ahora la tonalidad.
+
+### Verificación y pendientes
+
+- `narrative.test.ts` comprueba que cada lección tenga apertura, explicación y juego, que no se repitan y que las notas se transporten.
+- Falta la lectura de quien estudia. La parada de la tercera etapa alterna tres textos comunes.
+- Los textos internos de los estudios completos y del tutor de «Analizar» conservan su redacción.
+
+## 0.29 · Para qué sirve cada acorde
+
+- **Función en la tonalidad:** cada acorde de la biblioteca dice si es tónica, subdominante o dominante. En los modos señala los que llevan su nota propia y qué papel tienen en la escala madre.
+- **Nota «Para qué sirve»:** cuándo se usa, adónde suele ir, en qué músicas aparece y en qué otras tonalidades funciona, con la escala para improvisar.
+- **Inversiones:** cada grupo explica para qué conviene ese bajo.
+- **Diagramas más grandes** y con más aire entre cuerdas, también en las tríadas de CAGED.
+- `chord-functions.test.ts` comprueba las 21 escalas, 12 tonalidades y 9 sonoridades: las notas del acorde caben siempre en la escala propuesta.

@@ -66,6 +66,20 @@ import { useMemo, useState, useEffect, useRef } from "react";
 import { Workbench } from "./components/Workbench";
 import { Instrument, type LessonFocus } from "./components/Instrument";
 import { useHistoryPlace } from "./history";
+import { LayerBar } from "./components/LayerBar";
+import { layerLessons } from "./units/layers";
+import { openings, originalIdea, playFor, stepOpenings, stopFor } from "./narrative";
+import { LessonOpening } from "./components/LessonOpening";
+import {
+  groundOf,
+  grounds,
+  layerExample,
+  NECK_END,
+  neckStrings,
+  tabStrings,
+  zones,
+  type Setup,
+} from "./layers";
 import { BorrowMap } from "./components/BorrowMap";
 import { MoreAbout } from "./components/MoreAbout";
 import { RegionBar } from "./components/RegionBar";
@@ -82,7 +96,7 @@ import {
   type Example,
 } from "./guided-material";
 import { thirds, triads } from "./pilot-guides";
-import { intervalContext } from "./harmonic-map";
+import { intervalContext, spellIn } from "./harmonic-map";
 import { noteName, type FingeringOptions } from "./music";
 import type { Material } from "./session";
 const chapters = chapterOrder.map((id) => [id, chapterLabels[id]] as const);
@@ -324,13 +338,13 @@ export function Guided({
     [variantKey, setVariantKey] = useState("A"),
     [exampleIndex, setExampleIndex] = useState(0),
     [tune, setTune] = useState(0),
-    [min, setMin] = usePreference<number>("guided.min", 0, fretValid),
-    [max, setMax] = usePreference<number>("guided.max", 12, fretValid),
+    [userMin, setMin] = usePreference<number>("guided.min", 0, fretValid),
+    [userMax, setMax] = usePreference<number>("guided.max", 12, fretValid),
     [delta, setDelta] = usePreference("guided.delta", 0),
-    [skip, setSkip] = usePreference("guided.skip", false),
+    [userSkip, setSkip] = usePreference("guided.skip", false),
     [reach, setReach] = usePreference<Reach>("guided.reach", 4),
-    [register, setRegister] = usePreference<number | "auto">("guided.register", "auto"),
-    [strings, setStrings] = usePreference<number[]>("guided.strings", [1, 2, 3, 4, 5, 6]),
+    [userRegister, setRegister] = usePreference<number | "auto">("guided.register", "auto"),
+    [userStrings, setStrings] = usePreference<number[]>("guided.strings", [1, 2, 3, 4, 5, 6]),
     [plan, setPlan] = usePreference("guided.plan", "original"),
     [resource, setResource] = usePreference<Resource>("guided.resource", "thirds"),
     [auto, setAuto] = useState(false),
@@ -344,6 +358,34 @@ export function Guided({
         return [];
       }
     });
+  // Lessons by layers choose the notes, the progression and the zone. The rest keeps its own region.
+  const [ground, setGround] = usePreference<string>("layers.ground", "blues", (g) =>
+      grounds.some((x) => x.id === g),
+    ),
+    [zone, setZone] = usePreference<number>("layers.zone", 2, (n) => Number.isInteger(n) && n >= 0 && n < 5),
+    [layerOverride, setLayerOverride] = useState<Partial<Pick<Setup, "size" | "thread" | "ornament">>>({});
+  const layerLesson = chapter === "layers" ? layerLessons[unit] : undefined;
+  const exercise = layerLesson?.exercises[Math.max(0, Math.min(exampleIndex, 3))];
+  const setup = useMemo<Setup | undefined>(
+    () =>
+      exercise && {
+        ground,
+        zone,
+        delta,
+        size: exercise.size,
+        ornament: exercise.kind === "thread" ? exercise.ornament : undefined,
+        thread: exercise.kind === "thread" ? exercise.thread : undefined,
+        ...layerOverride,
+      },
+    [exercise, ground, zone, delta, layerOverride],
+  );
+  const place = setup && zones((groundOf(ground).root + delta) % 12)[zone];
+  const min = place?.start ?? userMin,
+    max = place?.end ?? userMax,
+    strings = setup ? tabStrings : userStrings,
+    register = setup ? 0 : userRegister,
+    skip = setup ? false : userSkip;
+  useEffect(() => setLayerOverride({}), [chapter, unit, exampleIndex]);
   useEffect(() => {
     if (atlasChapter) setView("lesson");
   }, [atlasChapter, setView]);
@@ -412,6 +454,7 @@ export function Guided({
     if (study && passage && opened)
       return opened.take === "study" ? excerptOf(study, passage) : comparison(study, passage[opened.take]);
     if (study) return study;
+    if (exercise && setup) return layerExample(exercise, setup);
     if (songStage) return tuneExample(tunes[tune]);
     if (advancedUnit)
       return advancedUnit.examples[Math.max(0, Math.min(exampleIndex, advancedUnit.examples.length - 1))];
@@ -447,8 +490,10 @@ export function Guided({
     study,
     passage,
     opened,
+    exercise,
+    setup,
   ]);
-  const effectivePlan = structured && intro === 0 ? "original" : plan;
+  const effectivePlan = setup || (structured && intro === 0) ? "original" : plan;
   const cadenceId =
     chapter === "cadences" && !workshop
       ? cadenceStudies[Math.min(unit, cadenceStudies.length - 1)].id
@@ -472,7 +517,7 @@ export function Guided({
             ? "targets"
             : "original"
       : variation;
-  const texturesAvailable = !introActive;
+  const texturesAvailable = !introActive && !setup;
   const activeTexture: TextureId = texturesAvailable ? texture : "original";
   const preferred =
     effectivePlan === "original" && activeTexture === "original" && mode === "original"
@@ -654,6 +699,7 @@ export function Guided({
     let m = result.material;
     // The versions of a passage share the tempo of their study.
     if (m && study && passage) m = { ...m, title: study.title };
+    if (m && setup) m = { ...m, layer: { size: setup.size, strings: neckStrings, neckEnd: NECK_END } };
     if (!m || !muted.length) return m;
     return {
       ...m,
@@ -663,7 +709,7 @@ export function Guided({
         events: m.score.events.map((e) => (muted.includes(e.voice as VoiceRole) ? { ...e, muted: true } : e)),
       },
     };
-  }, [result.material, muted, study, passage]);
+  }, [result.material, muted, study, passage, setup]);
   const presentVoices = useMemo(
     () =>
       (["melody", "second", "inner", "bass"] as VoiceRole[]).filter((v) =>
@@ -850,6 +896,9 @@ export function Guided({
       ? "Paso " + (intro + 1) + " de " + introSteps.length
       : (chapter === "repertoire" ? "Pieza " : "Estudio ") + (unit + 1) + " de " + units.length) +
     (hasPhases ? " · " + phases[phase] : "");
+  const opening = (onIntroStep ? stepOpenings[chapter]?.[intro] : undefined) ?? openings[chapter]?.[unit];
+  const idea = stepGuide?.explain ?? advancedUnit?.theory ?? guide?.concept ?? originalIdea(chapter, unit);
+  const play = advancedUnit?.challenge ?? playFor(chapter, unit);
   const lede = instruction(
     stepGuide?.objective ??
       (study
@@ -1138,7 +1187,24 @@ export function Guided({
       </label>
     </details>
   );
-  const regionBar = (
+  function changeSetup({ ground: g, zone: z, delta: d, ...rest }: Partial<Setup>) {
+    if (g !== undefined) setGround(g);
+    if (z !== undefined) setZone(z);
+    if (d !== undefined) setDelta(d);
+    if (Object.keys(rest).length) setLayerOverride((old) => ({ ...old, ...rest }));
+  }
+  const regionBar = setup ? (
+    <LayerBar
+      setup={setup}
+      thread={exercise!.kind === "thread" && !improv}
+      onChange={(change) => {
+        changeSetup(change);
+        // Hear the difference at once, as when choosing another example.
+        setAuto(true);
+        setReplay((n) => n + 1);
+      }}
+    />
+  ) : (
     <RegionBar
       min={min}
       max={max}
@@ -1351,36 +1417,32 @@ export function Guided({
     )
   ) : (
     <>
-      {workshop && effectivePlan === "original" && (
-        <p>
-          {phase === 3
-            ? instruction(advancedUnit!.challenge!)
-            : [
-                "Escucha una vuelta sin mirar la tablatura. Intenta cantar el último ataque de cada compás.",
-                "Alterna este ejemplo con el primero en «Otros ejemplos». Nombra el cambio antes de tocarlo.",
-                (practising ? "Abre" : "En la vista Practicar, abre") +
-                  " «Practicar enlaces» y repite el cambio más difícil. Después responde con tu propia frase.",
-              ][phase]}
-        </p>
+      {stepGuide ? (
+        <p>{stepGuide.practice}</p>
+      ) : effectivePlan !== "original" ? null : layerLesson ? (
+        <p>{layerLesson.tasks[phase]}</p>
+      ) : phase === 3 ? (
+        <p>{instruction(workshop || !advancedUnit ? play : advancedUnit.application)}</p>
+      ) : guide ? (
+        <p>{guide.tasks[phase]}</p>
+      ) : phase === 2 ? (
+        <p>{stopFor(unit)}</p>
+      ) : phase === 1 && workshop ? (
+        <>
+          <p>{instruction(advancedUnit!.question!)}</p>
+          <details className="task-answer" key={chapter + ":" + unit}>
+            <summary>Ya lo he pensado</summary>
+            <p>{instruction(advancedUnit!.answer!)}</p>
+          </details>
+        </>
+      ) : phase === 1 && advancedUnit ? (
+        <p>{instruction(advancedUnit.practice)}</p>
+      ) : phase === 1 && keys.length > 1 ? (
+        <p>Esta es otra versión de la misma idea. Toca la anterior y esta, y di qué nota ha cambiado.</p>
+      ) : (
+        opening?.first && <p>{instruction(opening.first)}</p>
       )}
-      {advancedUnit && !workshop && (
-        <p>
-          {phase === 0
-            ? instruction(advancedUnit.discover)
-            : phase === 3
-              ? instruction(advancedUnit.application)
-              : instruction(advancedUnit.practice)}
-        </p>
-      )}
-      {guide && (
-        <ol>
-          {guide.tasks.map((t) => (
-            <li key={t}>{t}</li>
-          ))}
-        </ol>
-      )}
-      {stepGuide && <p>{stepGuide.practice}</p>}
-      {!advancedUnit && !guide && !study && ex.caution && <p>{ex.caution}</p>}
+      {phase === 1 && !advancedUnit && !guide && !study && ex.caution && <p>{ex.caution}</p>}
     </>
   );
   const tutorDoNow =
@@ -1419,8 +1481,8 @@ export function Guided({
             </div>
             <p className="muted">
               {played
-                ? "Repite la demostración y luego tócalo tú a menor tempo."
-                : "Mira la demostración siguiendo el cursor; luego toca a tu ritmo."}{" "}
+                ? "Escúchala otra vez si quieres. Después te toca a ti, más despacio."
+                : "Mira y escucha una vuelta. Después toca a tu ritmo."}{" "}
               Selecciona un compás para repetirlo en bucle.
             </p>
             <label className="check">
@@ -1441,7 +1503,7 @@ export function Guided({
     ? stepQuestions[chapter]?.[intro] && localizeStep(stepQuestions[chapter][intro], stepTonic)
     : advancedUnit?.question && !study
       ? instruction(advancedUnit.question)
-      : (guide?.check ?? "¿Dónde llega la frase, qué acorde la sostiene y cuánto se mueve la mano?");
+      : (guide?.check ?? "¿Dónde descansa la frase? ¿Qué acorde suena en ese momento?");
   const tutorExplanation =
     introActive || foundationOpen ? undefined : (
       <>
@@ -1452,42 +1514,42 @@ export function Guided({
         )}
         <p>{theory}</p>
         {!workshop && !study && practiceSource.intention && <p>{instruction(practiceSource.intention)}</p>}
-        {(chapter === "cadences" || (resource === "designed" && effectivePlan !== "original")) &&
-          (source.root + delta) % 12 !== 0 && (
-            <p className="hint">
-              Las notas nombradas en la explicación corresponden al modelo en Do; el diagrama y la
-              interpretación muestran la tonalidad transportada.
-            </p>
-          )}
+        {resource === "designed" && effectivePlan !== "original" && (source.root + delta) % 12 !== 0 && (
+          <p className="hint">
+            Las notas nombradas en la explicación corresponden al modelo en Do; el diagrama y la
+            interpretación muestran la tonalidad transportada.
+          </p>
+        )}
       </>
     );
   const exampleCount = advancedUnit ? advancedUnit.examples.length : !guides ? level.examples.length : 1;
-  const tutorSuggestions = foundationOpen
-    ? []
-    : suggestFor({
-        chapter,
-        phase,
-        introStep: introActive ? intro : undefined,
-        mode,
-        plan,
-        resource,
-        delta,
-        root: source.root,
-        skip,
-        examples: hasPhases && !songStage ? exampleCount : 1,
-        example: exampleIndex,
-        variantsAvailable: effectivePlan === "original" && hasPhases,
-        texture: activeTexture,
-        texturesAvailable,
-        separable: !!guides && hasPhases,
-        versions:
-          !study && !advancedUnit && !guides && hasPhases && phase !== 3
-            ? keys.map((k) => ({ key: k, title: ex.variants[k].title }))
-            : undefined,
-        version: key,
-        firstCadence: { id: cadenceStudies[0].id, label: cadenceStudies[0].label },
-        tried,
-      });
+  const tutorSuggestions =
+    foundationOpen || setup
+      ? []
+      : suggestFor({
+          chapter,
+          phase,
+          introStep: introActive ? intro : undefined,
+          mode,
+          plan,
+          resource,
+          delta,
+          root: source.root,
+          skip,
+          examples: hasPhases && !songStage ? exampleCount : 1,
+          example: exampleIndex,
+          variantsAvailable: effectivePlan === "original" && hasPhases,
+          texture: activeTexture,
+          texturesAvailable,
+          separable: !!guides && hasPhases,
+          versions:
+            !study && !advancedUnit && !guides && hasPhases && phase !== 3
+              ? keys.map((k) => ({ key: k, title: ex.variants[k].title }))
+              : undefined,
+          version: key,
+          firstCadence: { id: cadenceStudies[0].id, label: cadenceStudies[0].label },
+          tried,
+        });
   const tutorExamples =
     !introActive &&
     !foundationOpen &&
@@ -1627,8 +1689,9 @@ export function Guided({
         </header>
         <Improvisation
           chapter={chapter}
-          lesson={result.material ?? undefined}
-          challenge={advancedUnit?.challenge && instruction(advancedUnit.challenge)}
+          lesson={shown ?? undefined}
+          bar={setup && <LayerBar setup={setup} onChange={changeSetup} />}
+          challenge={instruction(play)}
           delta={delta}
           onDelta={setDelta}
           min={min}
@@ -1736,16 +1799,16 @@ export function Guided({
                 <span aria-hidden="true">←</span> Ver todo el temario
               </button>
             </nav>
-            {settings}
+            {!setup && settings}
           </>
         }
         center={
           <>
             {introActive ? (
               <section className="lesson-card" aria-label="Contenido del paso">
+                {opening && <LessonOpening opening={opening} write={instruction} />}
                 <p className="lesson-text">
-                  {stepGuide?.explain ??
-                    "Escucha el material y relaciona cada sonido con la escala de origen."}
+                  {stepGuide?.explain ?? "Escucha y busca cada sonido dentro de la escala."}
                 </p>
                 {intro === 0 ? (
                   <>
@@ -1865,7 +1928,9 @@ export function Guided({
                             ? " · " + leaving.length + (leaving.length === 1 ? " nota fuera" : " notas fuera")
                             : ""}
                         </span>
-                        <span className="pill">Tonalidad {noteName((source.root + delta) % 12)}</span>
+                        <span className="pill">
+                          Tonalidad {spellIn((source.root + delta) % 12, (source.root + delta) % 12)}
+                        </span>
                         {result.material.fingering && result.material.fingering.span > 3 ? (
                           <span
                             className="pill pill-warn"
@@ -1879,7 +1944,7 @@ export function Guided({
                       </p>
                     )}
                   </div>
-                  {!practising && (
+                  {!practising && !setup && (
                     <button onClick={() => setFoundationOpen(true)}>Repasar fundamentos</button>
                   )}
                   {result.material?.fingering?.adapted && (
@@ -1895,7 +1960,7 @@ export function Guided({
                     </p>
                   ) : null}
                 </div>
-                {preferred && (
+                {preferred && !setup && (
                   <p className="hint">
                     {preferred === routeStrings
                       ? preferred.length === 1
@@ -1906,14 +1971,15 @@ export function Guided({
                         "."}
                   </p>
                 )}
-                {practising && workshop && (
+                {practising && opening && (
                   <details
                     className="lesson-idea"
                     open={ideaOpen}
                     onToggle={(e) => setIdeaOpen(e.currentTarget.open)}
                   >
-                    <summary>Qué es y cómo funciona</summary>
-                    <p>{instruction(advancedUnit!.theory)}</p>
+                    <summary>De qué va esta lección</summary>
+                    <LessonOpening opening={opening} write={instruction} />
+                    {idea && <p>{instruction(idea)}</p>}
                   </details>
                 )}
                 {practising && (
@@ -1999,125 +2065,137 @@ export function Guided({
                         harmony={practiceSource.chords.map((h) => ({ ...h, root: (h.root + delta) % 12 }))}
                       />
                     )}
-                    <div className="change-example">
-                      <h3>Cambia el ejemplo</h3>
-                      <details className="progression-lab region-settings">
-                        <summary>
-                          Práctica contextual · {plan === "original" ? "Original" : plans[plan]?.label}
-                        </summary>
-                        <div className="controls">
-                          <label>
-                            Progresión{" "}
-                            <select
-                              value={plan}
-                              onChange={(e) => {
-                                setPlan(e.target.value);
-                                setSeed(0);
-                                if (
-                                  resource === "designed" &&
-                                  !cadenceStudies.some((s) => s.id === e.target.value)
-                                )
-                                  setResource("motif");
-                              }}
-                            >
-                              <option value="original">Original de la unidad</option>
-                              <optgroup label="Cuatro progresiones de referencia">
-                                {cadenceStudies.map((p) => (
-                                  <option key={p.id} value={p.id}>
-                                    {p.label}
-                                  </option>
-                                ))}
-                              </optgroup>
-                              <optgroup label="Otras progresiones">
-                                {Object.entries(plans)
-                                  .filter(([k]) => !cadenceStudies.some((s) => s.id === k))
-                                  .map(([k, p]) => (
-                                    <option key={k} value={k}>
+                    {!setup && (
+                      <div className="change-example">
+                        <h3>Cambia el ejemplo</h3>
+                        <details className="progression-lab region-settings">
+                          <summary>
+                            Práctica contextual · {plan === "original" ? "Original" : plans[plan]?.label}
+                          </summary>
+                          <div className="controls">
+                            <label>
+                              Progresión{" "}
+                              <select
+                                value={plan}
+                                onChange={(e) => {
+                                  setPlan(e.target.value);
+                                  setSeed(0);
+                                  if (
+                                    resource === "designed" &&
+                                    !cadenceStudies.some((s) => s.id === e.target.value)
+                                  )
+                                    setResource("motif");
+                                }}
+                              >
+                                <option value="original">Original de la unidad</option>
+                                <optgroup label="Cuatro progresiones de referencia">
+                                  {cadenceStudies.map((p) => (
+                                    <option key={p.id} value={p.id}>
                                       {p.label}
                                     </option>
                                   ))}
-                              </optgroup>
-                            </select>
-                          </label>
-                          {plan !== "original" && (
-                            <>
-                              <label>
-                                Recurso{" "}
-                                <select
-                                  value={resource}
-                                  onChange={(e) => setResource(e.target.value as Resource)}
-                                >
-                                  {resources
-                                    .filter(
-                                      (k) => k !== "designed" || cadenceStudies.some((s) => s.id === plan),
-                                    )
-                                    .map((k) => (
+                                </optgroup>
+                                <optgroup label="Otras progresiones">
+                                  {Object.entries(plans)
+                                    .filter(([k]) => !cadenceStudies.some((s) => s.id === k))
+                                    .map(([k, p]) => (
                                       <option key={k} value={k}>
-                                        {resourceLabels[k]}
+                                        {p.label}
                                       </option>
                                     ))}
-                                </select>
-                              </label>
-                              {resource === "designed" ? (
+                                </optgroup>
+                              </select>
+                            </label>
+                            {plan !== "original" && (
+                              <>
                                 <label>
-                                  Interpretación{" "}
-                                  <select value={seed % 3} onChange={(e) => setSeed(+e.target.value)}>
-                                    {cadenceStudies
-                                      .find((s) => s.id === plan)
-                                      ?.variants.map((v, i) => (
-                                        <option key={i} value={i}>
-                                          {i + 1}. {v.title}
+                                  Recurso{" "}
+                                  <select
+                                    value={resource}
+                                    onChange={(e) => setResource(e.target.value as Resource)}
+                                  >
+                                    {resources
+                                      .filter(
+                                        (k) => k !== "designed" || cadenceStudies.some((s) => s.id === plan),
+                                      )
+                                      .map((k) => (
+                                        <option key={k} value={k}>
+                                          {resourceLabels[k]}
                                         </option>
                                       ))}
                                   </select>
                                 </label>
-                              ) : (
-                                <button onClick={() => setSeed((s) => s + 1)}>Otra combinación</button>
-                              )}
-                            </>
-                          )}
-                        </div>
-                      </details>
-                      {progKey && plans[progKey] && (
-                        <ProgressionEditor
-                          key={progKey}
-                          original={plans[progKey].chords}
-                          edits={progEdits}
-                          keyRoot={(source.root + delta) % 12}
-                          designed={effectivePlan === "original" || resource === "designed"}
-                          onChange={(e) => setEdits((old) => ({ ...old, [progKey]: e }))}
-                        />
-                      )}
-                      <details className="region-settings">
-                        <summary>Variantes del ejemplo original</summary>
-                        <div className="controls">
-                          {modes.map(([v, n]) => (
+                                {resource === "designed" ? (
+                                  <label>
+                                    Interpretación{" "}
+                                    <select value={seed % 3} onChange={(e) => setSeed(+e.target.value)}>
+                                      {cadenceStudies
+                                        .find((s) => s.id === plan)
+                                        ?.variants.map((v, i) => (
+                                          <option key={i} value={i}>
+                                            {i + 1}. {v.title}
+                                          </option>
+                                        ))}
+                                    </select>
+                                  </label>
+                                ) : (
+                                  <button onClick={() => setSeed((s) => s + 1)}>Otra combinación</button>
+                                )}
+                              </>
+                            )}
+                          </div>
+                        </details>
+                        {progKey && plans[progKey] && (
+                          <ProgressionEditor
+                            key={progKey}
+                            original={plans[progKey].chords}
+                            edits={progEdits}
+                            keyRoot={(source.root + delta) % 12}
+                            designed={effectivePlan === "original" || resource === "designed"}
+                            onChange={(e) => setEdits((old) => ({ ...old, [progKey]: e }))}
+                          />
+                        )}
+                        <details className="region-settings">
+                          <summary>Variantes del ejemplo original</summary>
+                          <div className="controls">
+                            {modes.map(([v, n]) => (
+                              <button
+                                key={v}
+                                className={mode === v ? "selected" : ""}
+                                aria-pressed={mode === v}
+                                onClick={() => {
+                                  setVariation(v);
+                                  setTexture("original");
+                                  setMuted([]);
+                                  setAuto(false);
+                                }}
+                              >
+                                {n}
+                              </button>
+                            ))}
                             <button
-                              key={v}
-                              className={mode === v ? "selected" : ""}
-                              aria-pressed={mode === v}
                               onClick={() => {
-                                setVariation(v);
-                                setTexture("original");
-                                setMuted([]);
-                                setAuto(false);
+                                setVariation("mixed");
+                                setSeed((s) => s + 1);
                               }}
                             >
-                              {n}
+                              Generar combinación
                             </button>
-                          ))}
-                          <button
-                            onClick={() => {
-                              setVariation("mixed");
-                              setSeed((s) => s + 1);
-                            }}
-                          >
-                            Generar combinación
-                          </button>
-                        </div>
-                      </details>
-                    </div>
+                          </div>
+                        </details>
+                      </div>
+                    )}
                   </>
+                )}
+                {layerLesson && (
+                  <p className="muted layer-credit">
+                    El recorrido por capas, las tres progresiones y el trabajo en las tres cuerdas agudas se
+                    inspiran en{" "}
+                    <a href="http://www.pedrobellora.com.ar" target="_blank" rel="noreferrer">
+                      Armonía en Capas
+                    </a>
+                    , de Pedro Bellora. Los textos y los ejemplos son propios.
+                  </p>
                 )}
                 {chapter === "interchange" && (
                   <details className="more-about" key={"borrow:" + focus} open={!practising}>

@@ -58,6 +58,13 @@ const skills = [
   },
 
   {
+    id: "layers",
+    title: "Por capas",
+    chapter: "layers",
+    requires: [],
+    concept: "Fundamental, tercera y quinta sobre tres progresiones, en cinco zonas del mástil.",
+  },
+  {
     id: "intervals",
     title: "Intervalos y segunda voz",
     chapter: "thirds",

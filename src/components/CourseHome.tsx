@@ -73,8 +73,8 @@ export function CourseHome({
         <p className="eyebrow">Método de estudio</p>
         <h1>Aprender</h1>
         <p className="lede">
-          De cero a un lenguaje propio en siete niveles. Elige el punto que ya conoces y transforma una idea
-          musical a la vez.
+          Una pregunta recorre los siete niveles: qué notas tienes sobre este acorde y cuál puedes añadir.
+          Empieza con una sola, o entra en el punto que ya conoces.
         </p>
       </header>
       <div className="course-grid">

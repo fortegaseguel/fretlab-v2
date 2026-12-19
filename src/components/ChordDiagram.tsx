@@ -1,9 +1,10 @@
 import type { Shape } from "../chord-library";
-const W = 92,
-  LEFT = 20,
+const W = 112,
+  LEFT = 25,
   TOP = 20,
-  GAP = 13,
-  ROW = 19;
+  GAP = 15.5,
+  ROW = 19,
+  SCALE = 1.25;
 /** Chord box with the degree written on each note. The bass string is on the left. */
 export function ChordDiagram({ shape, name }: { shape: Shape; name?: string }) {
   const open = shape.min === 0 || shape.max <= 4;
@@ -16,8 +17,8 @@ export function ChordDiagram({ shape, name }: { shape: Shape; name?: string }) {
     <svg
       className="chord-diagram"
       viewBox={`0 0 ${W} ${height}`}
-      width={W}
-      height={height}
+      width={W * SCALE}
+      height={height * SCALE}
       role="img"
       aria-label={
         (name ? name + ": " : "") +
@@ -47,7 +48,7 @@ export function ChordDiagram({ shape, name }: { shape: Shape; name?: string }) {
         />
       ))}
       {!open && (
-        <text className="diagram-fret" x={x(6) - 8} y={TOP + ROW * 0.5 + 4} textAnchor="end">
+        <text className="diagram-fret" x={x(6) - 11} y={TOP + ROW * 0.5 + 4} textAnchor="end">
           {first}
         </text>
       )}

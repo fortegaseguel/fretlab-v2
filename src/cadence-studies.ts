@@ -1,3 +1,4 @@
+import { rewriteStudy } from "./workshops";
 import type { Example, Attack } from "./guided-material";
 import type { HarmonySpan } from "./harmonic-map";
 import { pc } from "./theory";
@@ -26,7 +27,7 @@ export const cadenceStudies: Study[] = [
       [0, "major"],
     ],
     theory:
-      "La tónica establece el motivo; IV lo transforma y V7 introduce B y F, que pueden resolver hacia C y E.",
+      "Casi todo lo que cantas sale de aquí. El I es casa. El IV se aleja un poco y el V7 trae dos notas con ganas de volver: {B} sube a {C} y {F} baja a {E}. Toca el mismo motivo en cada acorde y escucha cómo cambia su ánimo sin cambiar de forma.",
     variants: [
       {
         title: "Arpegios y notas objetivo",
@@ -40,7 +41,8 @@ export const cadenceStudies: Study[] = [
       },
       {
         title: "Motivo con notas de paso",
-        intention: "Alterna notas del acorde con pasos diatónicos; B prepara C en el cuarto compás.",
+        intention:
+          "Entre las notas del acorde hay pasos de la escala. {B} avisa de {C} justo antes del cuarto compás.",
         bars: [
           [0, null, 4, 5, 7, 4, 2, null],
           [0, null, 5, 7, 9, 5, 4, null],
@@ -51,7 +53,7 @@ export const cadenceStudies: Study[] = [
       {
         title: "Aproximación cromática y respuesta",
         intention:
-          "Rodea E con F y D♯ antes de la resolución; distingue el cromatismo de la armonía de base.",
+          "{F} y {D#} rodean a {E} antes de llegar. {D#} no es del acorde y no importa: dura un instante.",
         bars: [
           [0, 4, 7, null, 9, 7, 4, null],
           [5, 9, 12, null, 9, 7, 5, null],
@@ -72,11 +74,11 @@ export const cadenceStudies: Study[] = [
       [0, "minor"],
     ],
     theory:
-      "El dominante mayor añade la sensible B a C menor. La menor armónica y la frigia dominante comparten esa colección.",
+      "La casa ahora es menor, pero el dominante sigue siendo mayor. Para eso hace falta una nota que no está en la escala natural: {B}, la sensible. Sin ella el acorde se queda mirando; con ella empuja hacia {C}m. Es la razón de que exista la menor armónica.",
     variants: [
       {
         title: "La sensible y el arpegio menor",
-        intention: "B conduce a C; contrasta la tercera menor E♭ con la tercera mayor B del dominante.",
+        intention: "{B} empuja hacia {C}. Compara el color de {Eb}, en casa, con el de {B}, en el dominante.",
         bars: [
           [0, 3, 7, null, 3, null, 0, null],
           [-1, 2, 5, null, 2, null, -1, null],
@@ -86,7 +88,7 @@ export const cadenceStudies: Study[] = [
       },
       {
         title: "Pentatónica y menor armónica",
-        intention: "Mantén el contorno menor y activa A♭ y B en G7; A♭ baja a G.",
+        intention: "La frase es la misma hasta que llega {G}7. Ahí entran {Ab} y {B}, y {Ab} cae en {G}.",
         bars: [
           [0, null, 3, 5, 7, 5, 3, null],
           [2, 5, 7, 8, 7, 5, 2, -1],
@@ -96,7 +98,7 @@ export const cadenceStudies: Study[] = [
       },
       {
         title: "Tensión ♭9 y enclosure",
-        intention: "A♭ es ♭9 de G7; D y B rodean C justo antes de la llegada.",
+        intention: "{Ab} es la ♭9 de {G}7. Después, {D} y {B} rodean a {C} justo antes de llegar.",
         bars: [
           [0, 3, 7, null, 10, 7, 5, 3],
           [7, 8, 7, 5, 2, null, 2, -1],
@@ -116,11 +118,12 @@ export const cadenceStudies: Study[] = [
       [0, "maj7"],
       [0, "maj7"],
     ],
-    theory: "Dm7 comparte F con G7. C desciende a B; F puede bajar a E y B subir a C sobre la tónica.",
+    theory:
+      "Antes de la tensión, un acorde que la prepara. {D}m7 ya tiene {F}, que se queda quieta cuando llega {G}7. {C} baja a {B}. Después {F} baja a {E} y ya estás en casa. Son dos voces que se pasan el turno: sigue a una y oirás toda la progresión.",
     variants: [
       {
         title: "Notas guía y reposo",
-        intention: "C–B–C y F–F–E son rutas posibles. Escucha los apoyos con pausas.",
+        intention: "Hay dos hilos: {C}–{B}–{C} y {F}–{F}–{E}. Las pausas te dejan oírlos.",
         bars: [
           [2, 5, 9, null, 0, null, 5, null],
           [-1, 2, 5, null, 2, null, -1, null],
@@ -130,7 +133,7 @@ export const cadenceStudies: Study[] = [
       },
       {
         title: "Arpegios enlazados y novena",
-        intention: "La novena E sobre Dm7 y A sobre G7 añaden color sin perder el objetivo E.",
+        intention: "{E} sobre {D}m7 y {A} sobre {G}7 son novenas: dan color de camino a {E}.",
         bars: [
           [2, 5, 9, 12, 9, 5, 4, 5],
           [7, 9, 11, 14, 11, 7, 5, 2],
@@ -140,7 +143,7 @@ export const cadenceStudies: Study[] = [
       },
       {
         title: "Enclosure de la tercera",
-        intention: "F y D♯ rodean E al cambiar a Cmaj7; conserva el silencio como parte de la frase.",
+        intention: "{F} y {D#} rodean a {E} cuando llega {C}maj7. El silencio también es parte de la frase.",
         bars: [
           [5, 9, 12, null, 9, 5, 4, 5],
           [7, 11, 14, 17, 14, 11, 5, 3],
@@ -161,11 +164,11 @@ export const cadenceStudies: Study[] = [
       [0, "minor"],
     ],
     theory:
-      "El iiø anticipa el modo menor. G7♭9 contiene B–D–F–A♭, estructura de séptima disminuida que dirige la resolución.",
+      "Es el mismo viaje en menor. {D}m7♭5 ya avisa de lo que viene, porque trae {Ab}. Esa nota sigue en {G}7♭9 y solo se suelta al llegar, cuando cae a {G}. Si la mantienes en el oído durante los dos acordes, la progresión deja de parecer difícil.",
     variants: [
       {
         title: "Semidisminuido, dominante y tónica",
-        intention: "Escucha D–F–A♭–C, B–D–F y el regreso a C–E♭–G.",
+        intention: "Escucha {D}–{F}–{Ab}–{C}, después {B}–{D}–{F} y la vuelta a {C}–{Eb}–{G}.",
         bars: [
           [2, 5, 8, null, 0, null, 5, null],
           [-1, 2, 5, null, 8, 5, -1, null],
@@ -176,7 +179,7 @@ export const cadenceStudies: Study[] = [
       {
         title: "Disminuido sobre V7♭9",
         intention:
-          "Usa B–D–F–A♭ sobre G7♭9; B sube a C en la llegada y A♭ vuelve como bordadura de G sobre la tónica.",
+          "{B}–{D}–{F}–{Ab} dibujan {G}7♭9. {B} sube a {C} al llegar y {Ab} vuelve un momento para adornar a {G}.",
         bars: [
           [2, 5, 8, 12, 8, 5, 2, null],
           [-1, 2, 5, 8, 5, 2, 8, -1],
@@ -186,8 +189,7 @@ export const cadenceStudies: Study[] = [
       },
       {
         title: "Cromatismo y resolución menor",
-        intention:
-          "F y D rodean E♭; B anticipa C como sensible. No confundas estas notas de paso con un cambio de acorde.",
+        intention: "{F} y {D} rodean a {Eb}, y {B} anuncia {C}. El acorde no cambia: son notas de paso.",
         bars: [
           [2, 5, 8, null, 12, 8, 5, 2],
           [-1, 2, 5, 8, 7, 5, 5, 2],
@@ -225,7 +227,7 @@ export function designedCadence(id: string, root: number, variant: number): Exam
   }));
   return {
     title: study.label + " · " + v.title,
-    intention: v.intention,
+    intention: rewriteStudy(v.intention, pc(root)),
     attacks,
     chords,
     root: pc(root),
