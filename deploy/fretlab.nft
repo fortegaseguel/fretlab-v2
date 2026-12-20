@@ -1,0 +1,21 @@
+#!/usr/sbin/nft -f
+# FretLab answers, but never starts a conversation: not with the home network, not with the internet
+# and not with the other services of this computer. A table of its own, apart from Docker's rules.
+table inet fretlab
+delete table inet fretlab
+table inet fretlab {
+  chain forward {
+    type filter hook forward priority filter - 10; policy accept;
+    iifname != { "fretlab-front", "fretlab-back" } accept
+    ct state established,related accept
+    iifname "fretlab-front" oifname "fretlab-front" accept
+    iifname "fretlab-back" oifname "fretlab-back" accept
+    counter drop
+  }
+  chain input {
+    type filter hook input priority filter - 10; policy accept;
+    iifname != { "fretlab-front", "fretlab-back" } accept
+    ct state established,related accept
+    counter drop
+  }
+}

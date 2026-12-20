@@ -55,11 +55,11 @@ La app sigue en Jarvis. Un túnel de Cloudflare (`cloudflared`) sale desde allí
 - El túnel entra por el puerto `127.0.0.1:8091`, distinto del de casa y solo accesible desde el propio Jarvis. Solo ahí se confía en la dirección del visitante que indica Cloudflare.
 - `http://` y `www.` llevan a la dirección principal. `http://fretlab.local` sigue funcionando en casa.
 
-Pasos, una sola vez:
+Pasos, una sola vez, con las protecciones de [SEGURIDAD.md](SEGURIDAD.md) ya instaladas:
 
 1. En Cloudflare, añadir `fretlab.online` con el plan gratuito. En Namecheap, en «Nameservers», elegir «Custom DNS» y poner los dos que indique Cloudflare. Esperar a que el dominio aparezca como activo.
 2. En `/data/Projects/fretlab-v2/.env` de Jarvis, añadir `FRETLAB_INVITE_CODE=...` y publicar con `npm run deploy:jarvis`.
 3. En Jarvis, `cloudflared tunnel login`. Muestra una dirección: se abre, se entra en Cloudflare y se elige el dominio.
 4. En Jarvis, `./deploy/setup-tunnel.sh fretlab.online`. Se detiene si el registro está abierto a cualquiera.
 
-Para cerrar la puerta a internet sin tocar lo demás: `sudo systemctl disable --now cloudflared`.
+Para cerrar la puerta a internet sin tocar lo demás: `sudo systemctl disable --now fretlab-tunnel`.

@@ -23,8 +23,10 @@ id="$(id_of)"
 credentials=~/.cloudflared/"$id".json
 [[ -f "$credentials" ]] || die "el túnel «$name» se creó en otro equipo: faltan sus credenciales"
 
+# The tunnel has a user of its own, without a home or permissions, that only reads its credentials.
+id -u fretlab-tunnel >/dev/null 2>&1 || sudo useradd --system --no-create-home --shell /usr/sbin/nologin fretlab-tunnel
 sudo install -d -m 755 /etc/cloudflared
-sudo install -m 600 "$credentials" "/etc/cloudflared/$id.json"
+sudo install -m 400 -o fretlab-tunnel "$credentials" "/etc/cloudflared/$id.json"
 # Only FretLab goes out: any other name is answered with a 404.
 sudo tee /etc/cloudflared/config.yml >/dev/null <<YAML
 tunnel: $id
@@ -37,8 +39,15 @@ ingress:
   - service: http_status:404
 YAML
 sudo cloudflared --config /etc/cloudflared/config.yml tunnel ingress validate
-# The service starts with the computer.
-sudo cloudflared --config /etc/cloudflared/config.yml service install
+sudo install -m 644 deploy/systemd/fretlab-tunnel*.{service,timer} /etc/systemd/system/
+sudo systemctl daemon-reload
+# Both start with the computer.
+sudo systemctl enable --now fretlab-tunnel.service fretlab-tunnel-update.timer
+for _ in $(seq 1 30); do
+  ! curl -fsS --max-time 2 -o /dev/null http://127.0.0.1:20241/ready 2>/dev/null || break
+  sleep 1
+done
+curl -fsS --max-time 5 -o /dev/null http://127.0.0.1:20241/ready || die 'el túnel no conecta: journalctl -u fretlab-tunnel'
 # The names move last, when the tunnel is already up.
 cloudflared tunnel route dns --overwrite-dns "$id" "$domain"
 cloudflared tunnel route dns --overwrite-dns "$id" "www.$domain"

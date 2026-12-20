@@ -1,0 +1,13 @@
+[Unit]
+Description=FretLab: los contenedores no inician conexiones
+Before=docker.service
+After=nftables.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/fretlab/fretlab.nft
+ExecStop=/usr/sbin/nft delete table inet fretlab
+
+[Install]
+WantedBy=multi-user.target

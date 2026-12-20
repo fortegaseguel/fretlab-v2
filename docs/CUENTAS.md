@@ -35,7 +35,8 @@ Sin estos pasos no aparece el botón de Google. Una cuenta de Google y una de us
    GOOGLE_CLIENT_SECRET=...
    ```
 
-4. Publicar de nuevo con `npm run deploy:jarvis`.
+4. El servicio de cuentas no tiene salida a internet y Google la necesita: hay que añadirle en `compose.yaml` una red con salida y permitirla en `deploy/fretlab.nft`.
+5. Publicar de nuevo con `npm run deploy:jarvis`.
 
 Cada dirección tiene su propio almacenamiento en el navegador. Lo practicado sin cuenta en `fretlab.local` no aparece al abrir la dirección pública.
 
@@ -55,11 +56,7 @@ Cada dirección tiene su propio almacenamiento en el navegador. Lo practicado si
 
 Todo está en el volumen `fretlab-v2_accounts`. `docker compose down -v` lo borra.
 
-`deploy/backup.sh` guarda una copia completa en `/data/backups/fretlab-v2` sin parar el servicio, comprueba que se puede leer y conserva las 30 últimas. Para que se haga cada noche, en el `crontab -e` de Jarvis:
-
-```
-15 4 * * * /data/Projects/fretlab-v2/deploy/backup.sh >> /data/backups/fretlab-v2.log 2>&1
-```
+`deploy/backup.sh` guarda una copia completa en `/data/backups/fretlab-v2` sin parar el servicio, comprueba que se puede leer y conserva las 30 últimas. El temporizador `fretlab-backup.timer` la hace cada noche a las 4:15 ([SEGURIDAD.md](SEGURIDAD.md)).
 
 La copia vive en el mismo equipo: protege de un error, no de perder Jarvis. Contiene los avances y las contraseñas derivadas, así que no debe ir a un sitio público.
 

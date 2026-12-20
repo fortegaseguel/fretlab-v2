@@ -505,6 +505,7 @@ El piloto «Por capas» gustó y su manera de enseñar pasa a todos los capítul
 - **`fretlab.online` desde Jarvis**, con un túnel de Cloudflare y HTTPS. Pasos en [DEPLOY.md](DEPLOY.md#en-internet).
 - **Registro con invitación**, opcional. Los límites de intentos distinguen a cada visitante.
 - **Copias de seguridad** de cuentas y avances, con restauración probada.
+- **Protecciones** de los contenedores, la web y el túnel. Detalles en [SEGURIDAD.md](SEGURIDAD.md).
 
 ### Pendientes
 

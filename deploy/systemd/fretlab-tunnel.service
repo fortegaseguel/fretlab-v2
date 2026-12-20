@@ -1,0 +1,28 @@
+[Unit]
+Description=FretLab: túnel de Cloudflare
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+User=fretlab-tunnel
+ExecStart=/usr/local/bin/cloudflared --no-autoupdate --metrics 127.0.0.1:20241 --config /etc/cloudflared/config.yml tunnel run
+Restart=always
+RestartSec=5
+# It reaches Cloudflare and this computer, never the rest of the home network.
+IPAddressDeny=10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 169.254.0.0/16 fe80::/10 fc00::/7
+CapabilityBoundingSet=
+LockPersonality=yes
+NoNewPrivileges=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectControlGroups=yes
+ProtectHome=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectSystem=strict
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=multi-user.target

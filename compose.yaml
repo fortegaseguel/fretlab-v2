@@ -14,6 +14,18 @@ services:
       - "127.0.0.1:${FRETLAB_TUNNEL_PORT:-8091}:8081"
     security_opt:
       - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add: # What nginx needs to open port 80 and hand over to its own user.
+      - CHOWN
+      - NET_BIND_SERVICE
+      - SETGID
+      - SETUID
+    mem_limit: 256m
+    pids_limit: 100
+    networks:
+      - front
+      - back
     read_only: true
     tmpfs:
       - /var/cache/nginx
@@ -42,6 +54,10 @@ services:
       INVITE_CODE: "${FRETLAB_INVITE_CODE:-}"
       GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
       GOOGLE_CLIENT_SECRET: "${GOOGLE_CLIENT_SECRET:-}"
+    networks:
+      - back
+    mem_limit: 512m
+    pids_limit: 100
     volumes:
       - accounts:/data
     security_opt:
@@ -56,5 +72,15 @@ services:
       start_period: 10s
       start_interval: 1s
     logging: *logging
+# The bridges have a fixed name because deploy/fretlab.nft closes their way out by name.
+networks:
+  front:
+    driver_opts:
+      com.docker.network.bridge.name: fretlab-front
+  # No way out to the internet. Signing in with Google would need one.
+  back:
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.name: fretlab-back
 volumes:
   accounts:
