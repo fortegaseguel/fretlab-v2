@@ -22,6 +22,12 @@ Quien se registre verá esa dirección como remitente. Para dejar de usarla, se 
 
 Sin correo configurado, el registro pide el código de `FRETLAB_INVITE_CODE`, y sin ninguno de los dos queda abierto a cualquiera.
 
+### Gestionar usuarios
+
+Quien administra ve «Gestionar usuarios» en el menú de su cuenta: la lista de cuentas, con su correo, desde cuándo están y cuándo guardaron algo por última vez, y un botón para borrar cada una. Al borrar una cuenta, su usuario y su correo quedan libres.
+
+Administra la cuenta que haya confirmado con un código el correo de `FRETLAB_ADMIN_EMAIL`. Sin esa línea en `.env`, es el Gmail que envía los códigos. No hay otra contraseña ni otra página.
+
 ### Otros detalles
 
 - Todavía no hay recuperación automática de la contraseña. Para poner una contraseña nueva, en Jarvis:

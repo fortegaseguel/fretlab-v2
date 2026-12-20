@@ -519,3 +519,8 @@ El piloto «Por capas» gustó y su manera de enseñar pasa a todos los capítul
 
 - Poner la contraseña de aplicación de Gmail en Jarvis y probar un envío real.
 - Recuperar la contraseña por correo.
+
+## 0.34 · En internet y con panel de usuarios
+
+- La app responde en `https://fretlab.online` a través del túnel. El envío real de códigos por Gmail funciona.
+- **Gestionar usuarios**, en el menú de la cuenta de quien administra: ver y borrar cuentas.

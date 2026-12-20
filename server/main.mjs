@@ -13,6 +13,7 @@ const config = {
   clientId: process.env.GOOGLE_CLIENT_ID,
   clientSecret: process.env.GOOGLE_CLIENT_SECRET,
   mail: mailConfig(process.env),
+  adminEmail: process.env.ADMIN_EMAIL || process.env.SMTP_USER,
   inviteCode: process.env.INVITE_CODE?.trim(),
 };
 const server = createApp({ db, config });
