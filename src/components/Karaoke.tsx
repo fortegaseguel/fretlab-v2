@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { accompany } from "../accompaniment";
 import { defaultMix } from "../clean-audio";
 import { realize, type Example } from "../guided-material";
@@ -10,6 +10,7 @@ import { spellOver } from "../theory";
 import { useTransport } from "../transport";
 import { isNarrow } from "../zoom";
 import { Fretboard } from "./Fretboard";
+import { Notation } from "./Notation";
 import { measureIndex, scoreMeasures } from "./score-measures";
 import { Tablature } from "./Tablature";
 
@@ -22,7 +23,7 @@ const guides = {
 type Guide = keyof typeof guides;
 const speeds = [60, 75, 90, 100];
 
-/** The piece that closes a lesson, to play along: the band sounds and the tablature waits for you. */
+/** The piece that closes a lesson, to play along: the neck on top and one line of music under it. */
 export function Karaoke({
   pieces,
   say,
@@ -59,6 +60,8 @@ export function Karaoke({
   const [guide, setGuide] = usePreference<Guide>("karaoke.guide", "soft", (g) => g in guides);
   const [speed, setSpeed] = usePreference<number>("karaoke.speed", 75, (s) => speeds.includes(s));
   const [neck, setNeck] = usePreference<boolean>("karaoke.neck", true);
+  const [tab, setTab] = usePreference<boolean>("karaoke.tab", true);
+  const [staff, setStaff] = usePreference<boolean>("karaoke.staff", false);
   const [loop, setLoop] = useState(false);
   const [part, setPart] = useState(-1);
   const [finished, setFinished] = useState(false);
@@ -71,7 +74,7 @@ export function Karaoke({
   }, []);
   // Sixteenth notes need wider bars.
   const dense = useMemo(() => example.attacks.some((a) => a.duration <= 0.25), [example]);
-  const perLine = (small === 2 ? 2 : 4) / (dense && small ? 2 : 1);
+  const perLine = (small === 2 ? 2 : 4) / (dense && (small || staff) ? 2 : 1);
   const parts = useMemo(
     () =>
       Array.from({ length: Math.ceil(measures.length / 4) }, (_, i) => ({
@@ -120,7 +123,7 @@ export function Karaoke({
   const stage = useRef<HTMLDivElement>(null);
   const start = () => {
     stopped.current = false;
-    // The line that sounds, the next one and the neck fit together from here.
+    // The neck and the line that sounds fit together from here.
     stage.current?.scrollIntoView({ block: "start" });
     setFinished(false);
     t.play();
@@ -168,7 +171,6 @@ export function Karaoke({
 
   const current = measureIndex(measures, tick);
   const line = Math.floor(current / perLine);
-  const lines = [line, line + 1].filter((i) => i * perLine < measures.length);
   const lead = useMemo(
     () =>
       Array.from({ length: Math.ceil(measures.length / perLine) }, (_, i) => {
@@ -178,6 +180,15 @@ export function Karaoke({
       }),
     [written, measures, perLine],
   );
+  const { from, to, events } = lead[line];
+  const firstBar = line * perLine,
+    lastBar = Math.min(measures.length, firstBar + perLine);
+  /** Start of the page before or after, inside the part that is being practised. */
+  const turn = (step: number) => {
+    const at = lead[line + step]?.from;
+    if (at === undefined || at >= range[1] || lead[line + step].to <= range[0]) return;
+    return Math.max(at, range[0]);
+  };
   const active = written.filter((e) => e.startTick <= tick && e.startTick + e.durationTicks > tick);
   const activeIds = new Set(t.playing ? active.map((e) => e.id) : []);
   const upcoming = upcomingAttacks(score.events, tick, range, loop, 2);
@@ -241,9 +252,19 @@ export function Karaoke({
           <input type="checkbox" checked={loop} onChange={(e) => change(() => setLoop(e.target.checked))} />{" "}
           Repetir
         </label>
-        <label className="check">
-          <input type="checkbox" checked={neck} onChange={(e) => setNeck(e.target.checked)} /> Mástil
-        </label>
+        <div className="karaoke-views" role="group" aria-label="Qué quieres ver">
+          {(
+            [
+              ["Mástil", neck, setNeck],
+              ["Tablatura", tab, setTab],
+              ["Partitura", staff, setStaff],
+            ] as const
+          ).map(([name, shown, show]) => (
+            <label className="check" key={name}>
+              <input type="checkbox" checked={shown} onChange={(e) => show(e.target.checked)} /> {name}
+            </label>
+          ))}
+        </div>
       </div>
       <div className="karaoke-now transportbar" aria-live="off" ref={stage}>
         <div className="karaoke-play">
@@ -277,6 +298,32 @@ export function Karaoke({
             ))
           )}
         </p>
+        {(tab || staff) && (
+          <div className="karaoke-turn">
+            <button
+              className="ft-icon"
+              aria-label="Página anterior"
+              disabled={turn(-1) === undefined}
+              onClick={() => halt(() => t.seek(turn(-1)!))}
+            >
+              ←
+            </button>
+            <span>
+              {lastBar === firstBar + 1
+                ? "Compás " + lastBar
+                : "Compases " + (firstBar + 1) + " a " + lastBar}{" "}
+              de {measures.length}
+            </span>
+            <button
+              className="ft-icon"
+              aria-label="Página siguiente"
+              disabled={turn(1) === undefined}
+              onClick={() => halt(() => t.seek(turn(1)!))}
+            >
+              →
+            </button>
+          </div>
+        )}
         <p className="karaoke-next">
           <small>Después</small>
           <strong>{next ? chordName(next, root) : "Final"}</strong>
@@ -287,45 +334,6 @@ export function Karaoke({
           Preparación
         </p>
       )}
-      <div className="karaoke-lines">
-        {lines.map((i) => {
-          const { from, to, events } = lead[i];
-          const now = i === line;
-          return (
-            <div key={i} className={"karaoke-line" + (now ? " now" : "")} aria-current={now || undefined}>
-              <div className="karaoke-chords" aria-hidden="true">
-                {measures.slice(i * perLine, (i + 1) * perLine).map((m, j) => (
-                  <span
-                    key={m.start}
-                    className={now && i * perLine + j === current ? "current" : ""}
-                    style={{ flex: 1 }}
-                  >
-                    <small>{i * perLine + j + 1}</small>
-                    {harmony
-                      .filter((h) => h.start < m.end && h.end > m.start)
-                      .map((h) => chordName(h, root))
-                      .join(" · ")}
-                  </span>
-                ))}
-              </div>
-              <Tablature
-                events={events}
-                active={now ? activeIds : new Set()}
-                tuning={tuning}
-                offsetTick={from}
-                durationTicks={to - from}
-                beatsPerBar={score.beatsPerBar}
-                firstBar={i * perLine + 1}
-                proportional
-                follow={false}
-                cursorTick={now ? tick : undefined}
-                onSeek={(at) => halt(() => t.seek(at))}
-                onAudition={t.audition}
-              />
-            </div>
-          );
-        })}
-      </div>
       {neck && (
         <Fretboard
           start={material.min}
@@ -353,6 +361,52 @@ export function Karaoke({
           )}
           onNote={t.audition}
         />
+      )}
+      {(tab || staff) && (
+        <div className="karaoke-page" style={{ "--bars": perLine } as CSSProperties}>
+          {tab && (
+            <div>
+              <div className="karaoke-chords" aria-hidden="true">
+                {measures.slice(firstBar, lastBar).map((m, j) => (
+                  <span key={m.start} className={firstBar + j === current ? "current" : ""}>
+                    <small>{firstBar + j + 1}</small>
+                    {harmony
+                      .filter((h) => h.start < m.end && h.end > m.start)
+                      .map((h) => chordName(h, root))
+                      .join(" · ")}
+                  </span>
+                ))}
+              </div>
+              <Tablature
+                events={events}
+                active={activeIds}
+                tuning={tuning}
+                offsetTick={from}
+                durationTicks={to - from}
+                beatsPerBar={score.beatsPerBar}
+                firstBar={firstBar + 1}
+                proportional
+                follow={false}
+                cursorTick={tick}
+                onSeek={(at) => halt(() => t.seek(at))}
+                onAudition={t.audition}
+              />
+            </div>
+          )}
+          {staff && (
+            <Notation
+              events={written}
+              activeBar={current}
+              cursorTick={tick}
+              measures={measures}
+              harmony={harmony}
+              root={root}
+              from={firstBar}
+              to={lastBar}
+              onSeek={(at) => halt(() => t.seek(at))}
+            />
+          )}
+        </div>
       )}
       {finished && (
         <div className="karaoke-end" role="status">

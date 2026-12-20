@@ -10,6 +10,8 @@ type Bar = {
   numerator: number;
   denominator: number;
   voices: Figure[][] | null;
+  /** The piece ends here, not only the page. */
+  closes: boolean;
 };
 
 /** Distance between lines. A head is 10 tall, so stacked thirds keep air between them. */
@@ -18,10 +20,12 @@ const TOP = 4 * SPACE;
 const CLEF = 78;
 const NARROW = 130;
 /** Four bars read as one phrase; narrower panels fold them in halves. */
-export function barsPerRow(width: number, bars: Pick<Bar, "voices">[]) {
+export function barsPerRow(width: number, bars: Pick<Bar, "voices">[], fixed = false) {
   const densest = Math.max(1, ...bars.map((b) => Math.max(1, ...(b.voices?.map((v) => v.length) ?? []))));
   // Stacked notes also need room for their accidentals.
   const stacked = bars.some((b) => b.voices?.some((v) => v.some((f) => (f.pitches?.length ?? 0) > 2)));
+  // A fixed page keeps its bars on one line while they are legible.
+  if (fixed && bars.length * NARROW + CLEF <= width) return bars.length;
   const need = Math.max(stacked ? 170 : NARROW, (stacked ? 34 : 26) * densest + 40);
   return [4, 2].find((n) => bars.length >= n && n * need + CLEF <= width) ?? 1;
 }
@@ -32,6 +36,7 @@ async function draw(
   width: number,
   harmony: HarmonySpan[],
   root: number,
+  fixed: boolean,
   cancelled: () => boolean,
 ) {
   const vex = await import("vexflow");
@@ -43,7 +48,7 @@ async function draw(
   host.replaceChildren();
   const home = harmony.find((h) => h.root === root);
   const key = signature(root, !!home && ["minor", "m7", "mMaj7", "m6"].includes(home.quality));
-  const perRow = barsPerRow(width, bars);
+  const perRow = barsPerRow(width, bars, fixed);
   for (let r = 0; r < bars.length; r += perRow) {
     const row = bars.slice(r, r + perRow);
     const element = document.createElement("div");
@@ -72,9 +77,12 @@ async function draw(
       const stave = new Stave(x, 0, size, { spacingBetweenLinesPx: SPACE });
       if (first) stave.addClef("treble").addKeySignature(key);
       const previous = bars[bars.indexOf(bar) - 1];
-      if (!bar.index || bar.numerator !== previous?.numerator || bar.denominator !== previous?.denominator)
+      if (
+        !bar.index ||
+        (previous && (bar.numerator !== previous.numerator || bar.denominator !== previous.denominator))
+      )
         stave.addTimeSignature(bar.numerator + "/" + bar.denominator);
-      if (bar === bars.at(-1)) stave.setEndBarType(Barline.type.END);
+      if (bar.closes) stave.setEndBarType(Barline.type.END);
       stave.setContext(context).draw();
       const anchors: { at: number; note: InstanceType<typeof StaveNote> }[] = [];
       if (bar.voices) {
@@ -231,6 +239,8 @@ export function Notation({
   measures,
   harmony,
   root,
+  from,
+  to,
 }: {
   events: MusicalEvent[];
   activeBar: number;
@@ -239,24 +249,29 @@ export function Notation({
   measures: ScoreMeasure[];
   harmony: HarmonySpan[];
   root: number;
+  /** Bars of the page, when someone else turns it. */
+  from?: number;
+  to?: number;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [error, setError] = useState(false);
   const [drawn, setDrawn] = useState(0);
   // Long songs show eight bars at a time. The page turns with the music.
-  const page = measures.length > 12 ? Math.floor(activeBar / 8) : 0;
+  const fixed = from !== undefined;
+  const first = from ?? (measures.length > 12 ? Math.floor(activeBar / 8) * 8 : 0);
+  const last = to ?? (measures.length > 12 ? first + 8 : measures.length);
   const bars = useMemo(() => {
-    const shown = measures.length > 12 ? measures.slice(page * 8, page * 8 + 8) : measures;
-    return shown.map((m, i): Bar => ({
-      index: page * 8 + i,
+    return measures.slice(first, last).map((m, i): Bar => ({
+      index: first + i,
       start: m.start,
       end: m.end,
       numerator: m.numerator,
       denominator: m.denominator ?? 4,
       voices: barVoices(events, m.start, m.end),
+      closes: m === measures.at(-1),
     }));
-  }, [events, measures, page]);
+  }, [events, measures, first, last]);
   useEffect(() => {
     const node = host.current?.parentElement;
     if (!node) return;
@@ -268,7 +283,7 @@ export function Notation({
     const element = host.current;
     if (!element || width < 120) return;
     let disposed = false;
-    draw(element, bars, width, harmony, root, () => disposed)
+    draw(element, bars, width, harmony, root, fixed, () => disposed)
       .then(() => {
         if (disposed) return;
         setError(false);
@@ -283,7 +298,7 @@ export function Notation({
     return () => {
       disposed = true;
     };
-  }, [bars, width, harmony, root]);
+  }, [bars, width, harmony, root, fixed]);
   useEffect(() => {
     host.current?.querySelectorAll("[data-onset]").forEach((n) => {
       const sounding =
@@ -298,7 +313,7 @@ export function Notation({
   const missing = bars.filter((b) => !b.voices).length;
   return (
     <div className="study-notation">
-      {measures.length > 1 && (
+      {!fixed && measures.length > 1 && (
         <div className="notation-navigation">
           <button
             aria-label="Compás anterior"

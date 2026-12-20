@@ -105,7 +105,9 @@ main:focus {
 }
 
 /* Buttons: one primary per region, ghost and link for the rest. */
-:root :is(.course-home, .lesson-view, .topbar) :is(button, select):not(.instrument-workspace *) {
+:root
+  :is(.course-home, .lesson-view, .topbar)
+  :is(button, select):not(.instrument-workspace *, .fretboard *) {
   min-height: var(--target-size);
   border-radius: var(--radius-control);
 }
@@ -119,7 +121,9 @@ main:focus {
   background: var(--primary-hover);
   border-color: var(--primary-hover);
 }
-:root :is(.course-home, .lesson-view) button:not(.primary, .selected, .link, .instrument-workspace *):hover {
+:root
+  :is(.course-home, .lesson-view)
+  button:not(.primary, .selected, .link, .instrument-workspace *, .fretboard *):hover {
   background: var(--control);
 }
 :root .app-shell .ghost {
@@ -3003,9 +3007,6 @@ body:has(.floating-transport) .app-shell > main {
 :root .app-shell .borrow-map .sibling-modes strong {
   font-family: inherit;
 }
-:root .app-shell .borrow-map .fret-cell {
-  border-radius: 0;
-}
 
 /* ---------- Harmony in layers ---------- */
 :root .app-shell .layer-switch {
@@ -3289,10 +3290,11 @@ body:has(.floating-transport) .app-shell > main {
 }
 :root .app-shell .karaoke-now {
   display: grid;
-  grid-template-columns: auto 1fr auto 1fr;
+  grid-template-columns: auto 1fr auto auto 1fr;
   align-items: center;
   gap: 8px 24px;
-  scroll-margin-top: 76px;
+  scroll-margin-top: 68px;
+  padding-block: 8px;
 }
 :root .app-shell .karaoke-play {
   display: flex;
@@ -3342,15 +3344,35 @@ body:has(.floating-transport) .app-shell > main {
   line-height: 1;
   color: var(--accent);
 }
-:root .app-shell .karaoke-lines {
+:root .app-shell .karaoke-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-left: auto;
+}
+/* The neck stays put on top. Under it, one line of music turns its page. */
+:root .app-shell .karaoke:has(.karaoke-page) {
+  row-gap: 12px;
+}
+:root .app-shell .karaoke .fretboard-scroll {
+  margin: 0;
+}
+:root .app-shell .karaoke-page {
   display: grid;
-  gap: 14px;
+  gap: 10px;
 }
-:root .app-shell .karaoke-line {
-  opacity: 0.5;
+:root .app-shell .karaoke-turn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
 }
-:root .app-shell .karaoke-line.now {
-  opacity: 1;
+:root .app-shell .karaoke-page :is(.engraved-tablature, .study-notation) {
+  margin: 0;
+  padding-block: 4px;
 }
 :root .app-shell .karaoke-chords {
   display: flex;
@@ -3360,6 +3382,7 @@ body:has(.floating-transport) .app-shell > main {
   color: var(--muted);
 }
 :root .app-shell .karaoke-chords span {
+  flex: 0 0 calc(100% / var(--bars));
   padding-left: 8px;
 }
 :root .app-shell .karaoke-chords small {
@@ -3379,7 +3402,7 @@ body:has(.floating-transport) .app-shell > main {
   overflow: visible;
 }
 :root .app-shell .karaoke .tab-measure {
-  flex: 1 1 0;
+  flex: 0 0 calc(100% / var(--bars));
   min-width: 0;
   padding: 4px 0 8px;
   border-right: 1px solid var(--tab-line);
@@ -3444,6 +3467,9 @@ body:has(.floating-transport) .app-shell > main {
   box-shadow: none;
 }
 @media (max-width: 760px) {
+  :root .app-shell .karaoke-views {
+    margin-left: 0;
+  }
   :root .app-shell .karaoke-now {
     grid-template-columns: auto 1fr auto;
   }
@@ -3451,9 +3477,14 @@ body:has(.floating-transport) .app-shell > main {
     display: none;
   }
   :root .app-shell .karaoke-beats {
-    grid-column: 1 / -1;
+    grid-column: 1;
     grid-row: 2;
     height: 34px;
+  }
+  :root .app-shell .karaoke-turn {
+    grid-column: 2 / -1;
+    grid-row: 2;
+    justify-content: flex-end;
   }
 }
 :root .app-shell .lesson-view > .karaoke {
