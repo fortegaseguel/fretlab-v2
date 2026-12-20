@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { answerGuest, deleteAccount, enter, signOut, useAccount, type SyncState } from "../account";
+import { answerGuest, askCode, deleteAccount, enter, signOut, useAccount, type SyncState } from "../account";
 
 const loginUrl = "/api/auth/google";
 const syncText: Record<SyncState, string> = {
@@ -34,14 +34,16 @@ export function GoogleButton({ children = "Continuar con Google" }: { children?:
 const OPEN = "fretlab:enter";
 export const openLogin = (kind: "login" | "register" = "login") =>
   window.dispatchEvent(new CustomEvent(OPEN, { detail: kind }));
-/** User name and password, to enter or to create the account. */
+/** User name and password, to enter or to create the account. A new one confirms its mail first. */
 export function LoginDialog() {
-  const { google, invite } = useAccount();
+  const { google, mail, invite } = useAccount();
   const dialog = useRef<HTMLDialogElement>(null);
   const [kind, setKind] = useState<"login" | "register">("login");
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
+  /** The address that has a code on its way. */
+  const [sentTo, setSentTo] = useState("");
   useEffect(() => {
     const show = (e: Event) => {
       setKind((e as CustomEvent<"login" | "register">).detail);
@@ -52,6 +54,7 @@ export function LoginDialog() {
     return () => window.removeEventListener(OPEN, show);
   }, []);
   const creating = kind === "register";
+  const confirming = creating && !!sentTo;
   return (
     <dialog
       ref={dialog}
@@ -63,69 +66,109 @@ export function LoginDialog() {
         onSubmit={async (e) => {
           e.preventDefault();
           const data = new FormData(e.currentTarget);
+          const text = (name: string) => String(data.get(name) ?? "").trim();
+          const username = text("username"),
+            email = text("email");
           setBusy(true);
           setProblem("");
-          const wrong = await enter(
-            kind,
-            String(data.get("username")).trim(),
-            String(data.get("password")),
-            creating && invite ? String(data.get("invite")).trim() : undefined,
-          );
-          if (!wrong) return;
+          let wrong: string;
+          if (creating && mail && !confirming) {
+            wrong = await askCode(username, email);
+            if (!wrong) setSentTo(email);
+          } else {
+            const password = String(data.get("password"));
+            const more = creating ? { email, code: text("code"), invite: text("invite") } : {};
+            wrong = await enter(kind, { username, password, ...more });
+            // The app starts again with the person already inside.
+            if (!wrong) return;
+          }
           setProblem(wrong);
           setBusy(false);
         }}
       >
-        <h2 id="login-title">{creating ? "Crea tu cuenta" : "Entra en tu cuenta"}</h2>
+        <h2 id="login-title">
+          {confirming ? "Revisa tu correo" : creating ? "Crea tu cuenta" : "Entra en tu cuenta"}
+        </h2>
         <p className="muted">
-          {creating
-            ? "Con un usuario y una contraseña, tu avance queda guardado aparte del de los demás."
-            : "Sigue donde lo dejaste, en este dispositivo o en otro."}
+          {confirming
+            ? `Te envié un código a ${sentTo}. Si no lo ves en un minuto, mira en el correo no deseado.`
+            : creating
+              ? "Con tu cuenta, tu avance queda guardado aparte del de los demás."
+              : "Sigue donde lo dejaste, en este dispositivo o en otro."}
         </p>
-        <label>
-          Usuario
-          <input
-            name="username"
-            autoComplete="username"
-            autoCapitalize="none"
-            spellCheck={false}
-            required
-            minLength={creating ? 3 : undefined}
-            maxLength={24}
-          />
-        </label>
-        <label>
-          Contraseña
-          <input
-            name="password"
-            type={visible ? "text" : "password"}
-            autoComplete={creating ? "new-password" : "current-password"}
-            required
-            minLength={creating ? 8 : undefined}
-            maxLength={200}
-          />
-        </label>
-        {creating && invite && (
+        <div className="account-fields" hidden={confirming}>
           <label>
-            Código de invitación
-            <input name="invite" autoComplete="off" autoCapitalize="none" spellCheck={false} required />
+            Usuario
+            <input
+              name="username"
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              required
+              minLength={creating ? 3 : undefined}
+              maxLength={24}
+            />
           </label>
-        )}
-        <label className="show-password">
-          <input type="checkbox" checked={visible} onChange={(e) => setVisible(e.target.checked)} />
-          Ver la contraseña
-        </label>
-        {creating && (
-          <p className="muted">
-            {invite && "Para crear una cuenta hace falta una invitación. Sin cuenta puedes practicar igual. "}
-            Mínimo 8 caracteres. Usa una que no tengas en otros sitios y guárdala: no pido correo, así que no
-            puedo enviarte otra.
-          </p>
+          {creating && mail && (
+            <label>
+              Correo
+              <input name="email" type="email" autoComplete="email" required maxLength={200} />
+            </label>
+          )}
+          <label>
+            Contraseña
+            <input
+              name="password"
+              type={visible ? "text" : "password"}
+              autoComplete={creating ? "new-password" : "current-password"}
+              required
+              minLength={creating ? 8 : undefined}
+              maxLength={200}
+            />
+          </label>
+          {creating && invite && (
+            <label>
+              Código de invitación
+              <input name="invite" autoComplete="off" autoCapitalize="none" spellCheck={false} required />
+            </label>
+          )}
+          <label className="show-password">
+            <input type="checkbox" checked={visible} onChange={(e) => setVisible(e.target.checked)} />
+            Ver la contraseña
+          </label>
+          {creating && (
+            <p className="muted">
+              {invite &&
+                "Para crear una cuenta hace falta una invitación. Sin cuenta puedes practicar igual. "}
+              {mail && "Uso tu correo solo para confirmar que es tuyo. "}
+              Para la contraseña, mínimo 8 caracteres. Usa una que no tengas en otros sitios y guárdala.
+            </p>
+          )}
+        </div>
+        {confirming && (
+          <label>
+            Código de 6 cifras
+            <input
+              name="code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="\s*(\d\s*){6}"
+              title="Las 6 cifras que te envié"
+              required
+              autoFocus
+            />
+          </label>
         )}
         {problem && <p role="alert">{problem}</p>}
         <div className="controls">
           <button className="primary" disabled={busy}>
-            {busy ? "Un momento…" : creating ? "Crear cuenta" : "Entrar"}
+            {busy
+              ? "Un momento…"
+              : !creating
+                ? "Entrar"
+                : mail && !confirming
+                  ? "Enviarme el código"
+                  : "Crear cuenta"}
           </button>
           <button type="button" onClick={() => dialog.current?.close()}>
             Cancelar
@@ -134,14 +177,20 @@ export function LoginDialog() {
         <button
           type="button"
           className="link"
+          disabled={busy}
           onClick={() => {
-            setKind(creating ? "login" : "register");
+            if (confirming) setSentTo("");
+            else setKind(creating ? "login" : "register");
             setProblem("");
           }}
         >
-          {creating ? "Ya tengo cuenta" : "No tengo cuenta: crear una"}
+          {confirming
+            ? "Cambiar mis datos o pedir otro código"
+            : creating
+              ? "Ya tengo cuenta"
+              : "No tengo cuenta: crear una"}
         </button>
-        {google && <GoogleButton />}
+        {google && !confirming && <GoogleButton />}
       </form>
     </dialog>
   );

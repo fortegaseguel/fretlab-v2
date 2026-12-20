@@ -233,6 +233,13 @@
 :root .app-shell .account-dialog :is(h2, p) {
   margin: 0;
 }
+.account-fields {
+  display: grid;
+  gap: 12px;
+}
+.account-fields[hidden] {
+  display: none;
+}
 :root .app-shell .account-dialog label {
   display: grid;
   gap: 4px;

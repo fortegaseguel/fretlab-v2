@@ -14,8 +14,8 @@ cd "$(dirname -- "${BASH_SOURCE[0]}")/.."
 address="$(docker compose port web 8081)"
 port="${address##*:}"
 curl -fsS --max-time 10 -o /dev/null "http://127.0.0.1:$port/version.json" || die 'FretLab no responde en el puerto del túnel'
-curl -fsS --max-time 10 "http://127.0.0.1:$port/api/session" | grep -qF '"invite":true' ||
-  die 'el registro está abierto a cualquiera. Pon FRETLAB_INVITE_CODE en .env y publica de nuevo'
+curl -fsS --max-time 10 "http://127.0.0.1:$port/api/session" | grep -qE '"(mail|invite)":true' ||
+  die 'el registro está abierto a cualquiera. Configura el correo con ./deploy/setup-mail.sh'
 
 id_of() { cloudflared tunnel list --name "$name" --output json | python3 -c 'import json,sys; t=json.load(sys.stdin) or []; print(t[0]["id"] if t else "")'; }
 id="$(id_of)"

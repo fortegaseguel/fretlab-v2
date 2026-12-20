@@ -18,6 +18,8 @@ export type Account = {
   login: boolean;
   /** Google is paused until the app has a public address. */
   google: boolean;
+  /** Creating an account asks for a code sent by mail. */
+  mail: boolean;
   /** Creating an account asks for an invitation code. */
   invite: boolean;
   user: User | null;
@@ -40,7 +42,15 @@ const read = <T>(key: string, fallback: T): T => {
 const write = (key: string, value: unknown) => store.setItem(key, JSON.stringify(value));
 
 // ---- State for the interface ----
-let state: Account = { login: false, google: false, invite: false, user: null, sync: "saved", guest: null };
+let state: Account = {
+  login: false,
+  google: false,
+  mail: false,
+  invite: false,
+  user: null,
+  sync: "saved",
+  guest: null,
+};
 const listeners = new Set<() => void>();
 function set(change: Partial<Account>) {
   state = { ...state, ...change };
@@ -112,7 +122,7 @@ function settle(remote: Remote) {
 /** Runs before the first screen, so that nothing is read from the wrong person. */
 export async function startAccount() {
   const known = read<User | null>(USER, null);
-  let session: { login: boolean; google: boolean; invite?: boolean; user: User | null };
+  let session: { login: boolean; google: boolean; mail?: boolean; invite?: boolean; user: User | null };
   try {
     session = await call("GET", "/session");
   } catch {
@@ -120,8 +130,8 @@ export async function startAccount() {
     if (known) watch(known);
     return set({ user: known, sync: "offline" });
   }
-  const { login, google, invite = false, user } = session;
-  set({ login, google, invite });
+  const { login, google, mail = false, invite = false, user } = session;
+  set({ login, google, mail, invite });
   try {
     if (known?.id !== user?.id) swap(known?.id ?? "guest", user?.id ?? "guest", user);
   } catch {
@@ -216,14 +226,32 @@ function restart() {
   window.history.replaceState(null, "", "/");
   window.location.reload();
 }
-/** Signs in, or creates the account first. Returns what went wrong, in words for the person. */
-export async function enter(kind: "login" | "register", username: string, password: string, invite?: string) {
+export type Credentials = {
+  username: string;
+  password: string;
+  email?: string;
+  code?: string;
+  invite?: string;
+};
+const reason = (e: unknown) =>
+  e instanceof Answer && e.body?.error
+    ? String(e.body.error)
+    : "No llego al servidor. Prueba otra vez en un momento.";
+/** Sends a code to the address of whoever is signing up. Returns what went wrong. */
+export async function askCode(username: string, email: string) {
   try {
-    await call("POST", "/" + kind, { username, password, invite });
+    await call("POST", "/register/code", { username, email });
+    return "";
   } catch (e) {
-    return e instanceof Answer && e.body?.error
-      ? String(e.body.error)
-      : "No llego al servidor. Prueba otra vez en un momento.";
+    return reason(e);
+  }
+}
+/** Signs in, or creates the account first. Returns what went wrong, in words for the person. */
+export async function enter(kind: "login" | "register", person: Credentials) {
+  try {
+    await call("POST", "/" + kind, person);
+  } catch (e) {
+    return reason(e);
   }
   // The start of the app sorts out whose practice is on this device.
   restart();

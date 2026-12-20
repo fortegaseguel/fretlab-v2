@@ -52,10 +52,14 @@ services:
       NODE_NO_WARNINGS: "1"
       PUBLIC_URL: "${FRETLAB_PUBLIC_URL:-}"
       INVITE_CODE: "${FRETLAB_INVITE_CODE:-}"
+      SMTP_USER: "${FRETLAB_SMTP_USER:-}"
+      SMTP_PASSWORD: "${FRETLAB_SMTP_PASSWORD:-}"
       GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
       GOOGLE_CLIENT_SECRET: "${GOOGLE_CLIENT_SECRET:-}"
     networks:
       - back
+      - mail
+    dns: 1.1.1.1
     mem_limit: 512m
     pids_limit: 100
     volumes:
@@ -82,5 +86,9 @@ networks:
     internal: true
     driver_opts:
       com.docker.network.bridge.name: fretlab-back
+  # Only for sending mail: the firewall lets nothing else through.
+  mail:
+    driver_opts:
+      com.docker.network.bridge.name: fretlab-mail
 volumes:
   accounts:

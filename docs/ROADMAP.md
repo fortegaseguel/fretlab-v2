@@ -510,3 +510,12 @@ El piloto «Por capas» gustó y su manera de enseñar pasa a todos los capítul
 ### Pendientes
 
 - Activar el dominio en Cloudflare y abrir el túnel. `setup-tunnel.sh` no se ha ejecutado todavía.
+
+## 0.33 · Registro con correo
+
+- Quien crea una cuenta confirma su correo con un código de 6 cifras. Sustituye a la invitación cuando el correo está configurado. Detalles en [CUENTAS.md](CUENTAS.md).
+
+### Pendientes
+
+- Poner la contraseña de aplicación de Gmail en Jarvis y probar un envío real.
+- Recuperar la contraseña por correo.
