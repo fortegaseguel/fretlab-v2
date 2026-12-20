@@ -55,7 +55,7 @@ export const navigation = [
     "Recorre los cuatro grupos con un acorde y vuelve con otro sin mover el pulgar.",
     [
       "Cruzar el acorde",
-      "De grave a agudo alrededor del traste 5. Cuenta qué dedos no se levantan.",
+      "De grave a agudo, con la mano en su sitio. Cuenta qué dedos no se levantan.",
       "C | C3+E3+G3:q E3+G3+C4 G3+C4+E4 C4+E4+G4; C | C4+E4+G4:q G3+C4+E4 E3+G3+C4 C3+E3+G3; F | C3+F3+A3:q F3+A3+C4 A3+C4+F4 C4+F4+A4; C | C4+E4+G4:h E3+G3+C4",
     ],
     [
@@ -120,7 +120,7 @@ export const navigation = [
     "E fusion 92",
     "Entre una forma de CAGED y la siguiente siempre hay una cuerda con dos notas del acorde. Ese es el puente: deslizas por ella y ya estás en la otra posición. Estudiar los puentes, en vez de las formas sueltas, es lo que convierte cinco cajas en un mástil.",
     "¿En qué cuerdas hay un puente entre {G#} y {B} para {E} mayor?",
-    "En la tercera, del traste 1 al 4, y en la quinta, del 11 al 14. También en la primera, del 4 al 7.",
+    "En la tercera, en la quinta y en la primera. En todas, el puente mide lo mismo: tres trastes.",
     "Elige un puente y crúzalo en cada repetición en un pulso distinto del compás.",
     [
       "Un deslizamiento por cambio",

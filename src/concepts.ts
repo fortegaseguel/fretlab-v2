@@ -135,7 +135,8 @@ export const concepts: Concept[] = [
     match: /caged/i,
     what: "Cinco formas de acorde abierto que, trasladadas, cubren todo el mástil para una misma fundamental.",
     how: "El orden siempre es C–A–G–E–D. Cada forma comparte notas con la siguiente, y por ahí se pasa de una a otra.",
-    example: "{C} mayor: forma C en el traste 0, A en el 3, G en el 5, E en el 8 y D en el 10.",
+    example:
+      "{C} mayor: la forma A empieza tres trastes por encima de la forma C, la G a cinco, la E a ocho y la D a diez.",
     chapter: "navigation",
   },
   {

@@ -1,3 +1,5 @@
+import { useTonic } from "./tonic";
+import { pc } from "./theory";
 import { thirds, triads } from "./pilot-guides";
 import { studyMap, contextualIntervals } from "./contextual-study";
 import { progression, intervalContext } from "./harmonic-map";
@@ -45,7 +47,7 @@ export function Study({ onSave, onJam }: { onSave: (m: Material) => void; onJam:
     [ending, setEnding] = useState(57),
     [rhythm, setRhythm] = useState(0),
     [voice, setVoice] = useState("both"),
-    [root, setRoot] = useState(0),
+    [tonic, setTonic] = useTonic(),
     [min, setMin] = useState(0),
     [max, setMax] = useState(12),
     [span, setSpan] = useState(3),
@@ -59,6 +61,9 @@ export function Study({ onSave, onJam }: { onSave: (m: Material) => void; onJam:
         return [];
       }
     });
+  // The pentatonic exercises are written in A and the others in C.
+  const written = id === "pent" ? 9 : 0,
+    root = pc(tonic - written);
   const pilot = id === "thirds" ? thirds : id === "triads" ? triads : null;
   const currentGuide = pilot?.[perspective];
   const l = lessons.find((x) => x.id === id)!,
@@ -89,7 +94,7 @@ export function Study({ onSave, onJam }: { onSave: (m: Material) => void; onJam:
         l.title + " · " + ex.name,
         notes,
         85,
-        ((id === "pent" ? 9 : 0) + root) % 12,
+        tonic,
         min,
         max,
         "study",
@@ -200,7 +205,6 @@ export function Study({ onSave, onJam }: { onSave: (m: Material) => void; onJam:
                 onClick={() => {
                   setId(x.id);
                   select(0);
-                  setRoot(0);
                 }}
               >
                 {x.title}
@@ -443,13 +447,13 @@ export function Study({ onSave, onJam }: { onSave: (m: Material) => void; onJam:
                 <select
                   value={root}
                   onChange={(e) => {
-                    setRoot(+e.target.value);
+                    setTonic(pc(written + +e.target.value));
                     setGenerated(null);
                   }}
                 >
                   {Array.from({ length: 12 }, (_, i) => (
                     <option key={i} value={i}>
-                      {noteName(((id === "pent" ? 9 : 0) + i) % 12)}
+                      {noteName((written + i) % 12)}
                     </option>
                   ))}
                 </select>

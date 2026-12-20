@@ -3467,6 +3467,15 @@ body:has(.floating-transport) .app-shell > main {
   box-shadow: none;
 }
 @media (max-width: 760px) {
+  /* Three versions of a song fit side by side on a phone. */
+  :root .app-shell .karaoke-head .focus-switch {
+    max-width: 100%;
+  }
+  :root .app-shell .karaoke-head .focus-switch button {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 8px;
+  }
   :root .app-shell .karaoke-views {
     margin-left: 0;
   }

@@ -2,33 +2,37 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { chordName, type HarmonySpan } from "../harmonic-map";
 import { groundOf, layers, neckStrings, shape, zones, ZONE_FRETS, type Size } from "../layers";
 import { tuning } from "../session";
+import { readTonic } from "../tonic";
 import { formation, pc } from "../theory";
 import { Fretboard } from "./Fretboard";
 import { useChordSound } from "./useChordSound";
 
 const ground = groundOf("blues");
-const zone = zones(ground.root)[2];
-const chords = ground.chords.map(([n, quality]) => {
-  const span: HarmonySpan = {
-    root: pc(ground.root + n),
-    quality,
-    start: 0,
-    end: 1,
-    origin: "pedagogical",
-  };
-  return {
-    span,
-    name: chordName(span, ground.root),
-    notes: shape(span, zone.start),
-    tones: formation(span, chordName(span, ground.root).match(/^[A-G][♯♭]*/)![0]).slice(0, 3),
-  };
-});
+function blues(tonic: number) {
+  const zone = zones(tonic)[2];
+  const chords = ground.chords.map(([n, quality]) => {
+    const span: HarmonySpan = {
+      root: pc(tonic + n),
+      quality,
+      start: 0,
+      end: 1,
+      origin: "pedagogical",
+    };
+    return {
+      span,
+      name: chordName(span, tonic),
+      notes: shape(span, zone.start),
+      tones: formation(span, chordName(span, tonic).match(/^[A-G][♯♭]*/)![0]).slice(0, 3),
+    };
+  });
+  return { zone, chords };
+}
 const says: Record<Size, string> = {
   1: "Una nota por acorde: la que le da nombre. Ya se oye cómo se mueve la armonía.",
   2: "La tercera pinta el acorde. Con dos notas ya tienes algo que contar.",
   3: "Con la quinta, la tríada completa. Las dos primeras no se han movido de sitio.",
 };
-const place = (midi: number) => {
+const place = (midi: number, zone: { start: number }) => {
   const string = [...neckStrings]
     .reverse()
     .find((s) => midi - tuning[s] >= zone.start && midi - tuning[s] < zone.start + ZONE_FRETS)!;
@@ -39,6 +43,7 @@ const PAUSE = 1250;
 /** The first lesson in small: one, two or three notes over a four-bar blues, with the real neck. */
 export function HomeDemo() {
   const sound = useChordSound();
+  const { zone, chords } = useMemo(() => blues(readTonic()), []);
   const [size, setSize] = useState<Size>(1);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -50,7 +55,7 @@ export function HomeDemo() {
   };
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   const chord = chords[index];
-  const positions = useMemo(() => chord.notes.slice(0, size).map(place), [chord, size]);
+  const positions = useMemo(() => chord.notes.slice(0, size).map((n) => place(n, zone)), [chord, size, zone]);
   const tones = chord.tones.slice(0, size);
   const marks = useMemo(
     () =>

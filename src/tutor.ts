@@ -84,13 +84,13 @@ export function describeMaterial(
   realized?: { bars?: number; frets?: [number, number]; voices?: number },
 ): string[] {
   const frets = realized?.frets;
-  const key = noteName((example.root + delta) % 12);
+  const key = noteName(pc(example.root + delta));
   const beatsPerBar = example.meter || 4;
   const bars = realized?.bars ?? Math.max(1, Math.ceil(example.beats / beatsPerBar));
   const symbols: string[] = [];
   for (const h of example.chords) {
-    const root = (h.root + delta) % 12,
-      tonic = (example.root + delta) % 12;
+    const root = pc(h.root + delta),
+      tonic = pc(example.root + delta);
     const name = chordName({ ...h, root }, tonic);
     if (symbols[symbols.length - 1] !== name) symbols.push(name);
   }
@@ -263,9 +263,7 @@ export function suggestFor(ctx: {
   const transposeBy = ctx.delta === 0 ? 5 : 0;
   const transpose: Suggestion = {
     id: "transpose:" + transposeBy,
-    label: transposeBy
-      ? "Repite desde " + noteName((ctx.root + transposeBy) % 12)
-      : "Vuelve a la tonalidad original",
+    label: transposeBy ? "Repite desde " + noteName((ctx.root + transposeBy) % 12) : "Vuelve a C",
     why: "Si la idea es la misma en otra tonalidad, entiendes la relación y no solo una posición.",
     action: { type: "transpose", delta: transposeBy },
   };

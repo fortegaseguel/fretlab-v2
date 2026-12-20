@@ -1,3 +1,4 @@
+import { readTonic } from "./tonic";
 import { Atlas } from "./Atlas";
 import { chapterOrder } from "./curriculum";
 import { usePreference } from "./preferences";
@@ -124,7 +125,10 @@ function App() {
               <span aria-hidden="true">▶</span> Seguir practicando
             </button>
           )}
-          <button className="reference-open" onClick={() => openReference({ tab: "scales" })}>
+          <button
+            className="reference-open"
+            onClick={() => openReference({ tab: "scales", root: readTonic() })}
+          >
             Consulta
           </button>
           <TextSize />

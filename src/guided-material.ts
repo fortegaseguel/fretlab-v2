@@ -141,8 +141,18 @@ const letters: Record<string, string> = { Do: "C", Re: "D", Mi: "E", Fa: "F", So
 /** V1 mixed both ways of naming notes. «La» and «Si» are only changed where they are clearly notes. */
 const named = (text: string) =>
   text
+    // Two versions of a phrase were called A and B, like the notes.
+    .replace("A recorre notas sin", "La primera versión recorre notas sin")
+    .replace("B llega a la tercera de", "La segunda llega a la tercera de")
+    .replace("A termina en E; B conserva", "La primera versión termina en E; la segunda conserva")
     .replace(/(?<![\p{L}])(Do|Re|Mi|Fa|Sol)(?![\p{L}])/gu, (n) => letters[n])
     .replace(/(?<=\p{Ll} |[–→(] ?)(La|Si)(?![\p{L}])|(?<![\p{L}])(La|Si)(?= ?[♯♭–→])/gu, (n) => letters[n]);
+/** Notes and chords of the inherited texts, between braces so that they follow the key. */
+export const noteTokens = (text: string) =>
+  text.replace(
+    /(?<![\p{L}{])([A-G])([♯♭]?)(?=(?:maj7|m7|m6|m|dim7|alt|7|6|9)?(?![\p{L}]))/gu,
+    (_, letter: string, sign: string) => "{" + letter + (sign === "♯" ? "#" : sign ? "b" : "") + "}",
+  );
 export function originalExample(
   level: (typeof originalLevels)[number],
   ex: OriginalExample,
@@ -152,8 +162,8 @@ export function originalExample(
   const attacks = v.phrase.map(([n, beat, duration]) => ({ notes: [48 + level.home + n], beat, duration }));
   const beats = Math.max(...attacks.map((a) => a.beat + a.duration));
   return {
-    title: named(ex.title + " · " + v.title),
-    intention: named(v.intention),
+    title: noteTokens(named(ex.title + " · " + v.title)),
+    intention: noteTokens(named(v.intention)),
     attacks,
     chords: spans(ex.variantChords?.[key] ?? ex.chords, level.home, beats, 4, ex.comboDurations),
     meter: 4,

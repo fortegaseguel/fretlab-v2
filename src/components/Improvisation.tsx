@@ -7,14 +7,15 @@ import { chordOrigins, formation, spell } from "../theory";
 import { scaleOptions } from "../scale-foundations";
 import { RegionBar } from "./RegionBar";
 import { Workbench } from "./Workbench";
+import { offsetTo } from "../tonic";
 import { Instrument } from "./Instrument";
 
 export function Improvisation({
   chapter,
   lesson,
   challenge,
-  delta,
-  onDelta,
+  tonic,
+  onTonic,
   min,
   max,
   onRegion,
@@ -27,8 +28,8 @@ export function Improvisation({
   /** The rule of this lesson: it is easier to say something with few options. */
   challenge: string;
   /** The key, the frets and the strings are those of the lesson. */
-  delta: number;
-  onDelta: (delta: number) => void;
+  tonic: number;
+  onTonic: (tonic: number) => void;
   min: number;
   max: number;
   onRegion: (min: number, max: number) => void;
@@ -47,13 +48,14 @@ export function Improvisation({
     if (choice === "lesson" && lesson) return lesson;
     if (gp) return files.find((f) => f.id === choice.slice(5))!;
     const tune = tuneExample(tunes[Number(choice.slice(5))]);
+    const delta = offsetTo(tonic, tune.root);
     const [a, b] = [Math.min(min, max), Math.max(min, max)];
     try {
       return realize(tune, a, b, { strings }, delta);
     } catch {
       return realize(tune, a, b, {}, delta);
     }
-  }, [lesson, choice, files, gp, min, max, strings, delta]);
+  }, [lesson, choice, files, gp, min, max, strings, tonic]);
   // By layers, a song keeps the same restriction: the notes in play and the zone.
   const layer = gp ? undefined : lesson?.layer;
   const harmonyKey = JSON.stringify(base.harmony);
@@ -202,7 +204,7 @@ export function Improvisation({
               strings={strings}
               onStrings={onStrings}
               root={base.root}
-              onRoot={(n) => onDelta((((delta + n - base.root) % 12) + 12) % 12)}
+              onRoot={onTonic}
             />
           )}
           <Instrument

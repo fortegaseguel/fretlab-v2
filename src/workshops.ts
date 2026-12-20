@@ -180,7 +180,7 @@ export const workshops: Record<string, Unit[]> = {
       "Haz una pregunta en una cuerda y responde en tres. Conserva el ritmo aunque cambie el recorrido.",
       [
         "Vertical",
-        "Localiza {A}–{C}–{E} en cuerdas vecinas. Prueba la zona de los trastes 5 a 8 en la tonalidad original.",
+        "Localiza {A}–{C}–{E} en cuerdas vecinas, sin mover la mano de su sitio.",
         "A3 C4 E4 A4|C5 A4 E4 C4|A3 E4 C5 A4|E4 C4 A3 -",
       ],
       [

@@ -1,3 +1,5 @@
+import { offsetTo, useTonic } from "./tonic";
+import { pc } from "./theory";
 import { Arrange } from "./components/Arrange";
 import { ExpressionLab } from "./components/ExpressionLab";
 import { Study } from "./Study";
@@ -49,7 +51,7 @@ export function Playground({
   onJam: (m: Material) => void;
   onCloseExample?: () => void;
 }) {
-  const [root, setRoot] = useState(initialMaterial?.root ?? 0),
+  const [root, setRoot] = useTonic(),
     [a, setA] = useState("Mayor"),
     [b, setB] = useState("Menor"),
     [tool, setTool] = useState(initialMaterial ? "imported" : "scales"),
@@ -209,10 +211,16 @@ export function Playground({
               <div className="controls">
                 <label>
                   Tonalidad{" "}
-                  <select value={lesson.delta} onChange={(e) => rebuild({ delta: +e.target.value })}>
+                  <select
+                    value={pc(lesson.base.root + lesson.delta)}
+                    onChange={(e) => {
+                      setRoot(+e.target.value);
+                      rebuild({ delta: offsetTo(+e.target.value, lesson.base.root) });
+                    }}
+                  >
                     {Array.from({ length: 12 }, (_, i) => (
                       <option key={i} value={i}>
-                        {noteName((lesson.base.root + i) % 12)}
+                        {noteName(i)}
                       </option>
                     ))}
                   </select>
@@ -247,7 +255,7 @@ export function Playground({
                 <ProgressionEditor
                   original={plans[progressionKey].chords}
                   edits={lesson.edits}
-                  keyRoot={(lesson.base.root + lesson.delta) % 12}
+                  keyRoot={pc(lesson.base.root + lesson.delta)}
                   designed={lesson.kind !== "generated"}
                   onChange={(edits) => rebuild({ edits })}
                 />
@@ -288,7 +296,7 @@ export function Playground({
           <Instrument key={imported.id} material={imported} demonstrate panelKey="playground" />
         </section>
       ) : tool === "foundations" ? (
-        <ScaleFoundations scope="playground" initialRoot={root} onSave={onSave} onJam={onJam} />
+        <ScaleFoundations scope="playground" tonic={root} onTonic={setRoot} onSave={onSave} onJam={onJam} />
       ) : tool === "library" ? (
         <section>
           <h2>Biblioteca de acordes</h2>

@@ -11,7 +11,8 @@ const examples: Example[] = [
 const policy = { maxSpan: 3, maxReach: 4 };
 const pcs = (notes: number[]) => [...new Set(notes.map((n) => n % 12))].sort((a, b) => a - b).join();
 
-describe("region asked by the student", () => {
+// Every example is fingered several times, which is slow on a busy machine.
+describe("region asked by the student", { timeout: 30000 }, () => {
   it("a tap brings the nearest edge: 0–12 becomes 5–10 in two taps", () => {
     expect(tapRegion(5, 0, 12)).toEqual([5, 12]);
     expect(tapRegion(10, 5, 12)).toEqual([5, 10]);

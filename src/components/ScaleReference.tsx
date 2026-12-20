@@ -9,12 +9,15 @@ import { useChordSound } from "./useChordSound";
 export function ScaleReference({
   root,
   onRoot,
+  onKey = onRoot,
   scale,
   onScale,
   onChords,
 }: {
   root: number;
   onRoot: (n: number) => void;
+  /** Choosing the key on purpose, not by visiting a sibling mode. */
+  onKey?: (n: number) => void;
   scale: string;
   onScale: (id: string) => void;
   onChords?: () => void;
@@ -26,7 +29,7 @@ export function ScaleReference({
   return (
     <div className="reference-body">
       <div className="controls">
-        <KeySelect root={root} onRoot={onRoot} scale={scale} onScale={onScale} />
+        <KeySelect root={root} onRoot={onKey} scale={scale} onScale={onScale} />
         <button
           onClick={() =>
             sound(

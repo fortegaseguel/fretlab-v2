@@ -222,7 +222,7 @@ export const songs: Song[] = [
     title: "Minueto · Christian Petzold",
     feel: "D ballad 120 3",
     theory:
-      "Durante mucho tiempo se atribuyó a Bach. Cada dos compases, la melodía sube por la escala y contesta con dos tónicas repetidas. Aquí está en {D}, para que la mano no pase del traste 12. Toca todas las corcheas con el mismo volumen: es danza, no escala.",
+      "Durante mucho tiempo se atribuyó a Bach. Cada dos compases, la melodía sube por la escala y contesta con dos tónicas repetidas. Toca todas las corcheas con el mismo volumen: es danza, no escala.",
     question: "¿Qué separa la primera mitad de la segunda?",
     answer: "El final. El compás 8 se queda en {E}, sobre {A}7. El 16 llega a {D}.",
     challenge: "Toca la mano izquierda del original: una nota de bajo en cada pulso 1.",

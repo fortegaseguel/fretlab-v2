@@ -1,3 +1,4 @@
+import { useTonic } from "./tonic";
 import { useState } from "react";
 import { usePreference } from "./preferences";
 import { ChordLibrary } from "./components/ChordLibrary";
@@ -165,8 +166,13 @@ export function Atlas({
   onJam: (m: Material) => void;
 }) {
   const [section, setSection] = usePreference<string>("atlas.section", "skills"),
-    [root, setRoot] = usePreference("atlas.root", 0),
+    [tonic, setTonic] = useTonic(),
+    [root, setRoot] = useState(tonic),
     [scale, setScale] = usePreference("atlas.scale", scaleOptions[0].id);
+  const choose = (n: number) => {
+    setTonic(n);
+    setRoot(n);
+  };
   useHistoryPlace("atlas", section, setSection);
   const [status, setStatus] = usePreference<Record<string, string>>("atlas", {}),
     [filter, setFilter] = useState("");
@@ -189,7 +195,7 @@ export function Atlas({
       {section === "chords" ? (
         <ChordLibrary
           root={root}
-          onRoot={setRoot}
+          onRoot={choose}
           scale={scale}
           onScale={setScale}
           onSave={onSave}
@@ -200,6 +206,7 @@ export function Atlas({
         <ScaleReference
           root={root}
           onRoot={setRoot}
+          onKey={choose}
           scale={scale}
           onScale={setScale}
           onChords={() => setSection("chords")}

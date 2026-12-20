@@ -1,3 +1,5 @@
+import { offsetTo, useTonic } from "./tonic";
+import { pc } from "./theory";
 import { Karaoke } from "./components/Karaoke";
 import { Improvisation } from "./components/Improvisation";
 import {
@@ -91,6 +93,7 @@ import { RegionBar } from "./components/RegionBar";
 import { EarTraining } from "./components/EarTraining";
 import {
   mainVariant,
+  noteTokens,
   originalExample,
   tunes,
   tuneExample,
@@ -357,7 +360,7 @@ export function Guided({
     [tune, setTune] = useState(0),
     [userMin, setMin] = usePreference<number>("guided.min", 0, fretValid),
     [userMax, setMax] = usePreference<number>("guided.max", 12, fretValid),
-    [delta, setDelta] = usePreference("guided.delta", 0),
+    [tonic, setTonic] = useTonic(),
     [userSkip, setSkip] = usePreference("guided.skip", false),
     [reach, setReach] = usePreference<Reach>("guided.reach", 4),
     [userRegister, setRegister] = usePreference<number | "auto">("guided.register", "auto"),
@@ -382,15 +385,15 @@ export function Guided({
       exercise && {
         ground,
         zone,
-        delta,
+        delta: offsetTo(tonic, groundOf(ground).root),
         size: exercise.size,
         ornament: exercise.kind === "thread" ? exercise.ornament : undefined,
         thread: exercise.kind === "thread" ? exercise.thread : undefined,
         ...layerOverride,
       },
-    [exercise, ground, zone, delta, layerOverride],
+    [exercise, ground, zone, tonic, layerOverride],
   );
-  const place = setup && zones((groundOf(ground).root + delta) % 12)[zone];
+  const place = setup && zones(tonic)[zone];
   const min = place?.start ?? userMin,
     max = place?.end ?? userMax,
     strings = setup ? tabStrings : userStrings,
@@ -458,7 +461,6 @@ export function Guided({
   const advancedUnit = unitAt(chapter, unit);
   const workshop = !!advancedUnit?.challenge;
   const songStage = phase === 3 && chapter !== "cadences" && !workshop;
-  const instruction = (s: string) => localStudy(s, delta);
   const guides = chapter === "thirds" ? thirds : chapter === "triads" ? triads : null;
   const levels = levelsFor(chapter);
   const level = levels[Math.min(unit, levels.length - 1)],
@@ -518,6 +520,16 @@ export function Guided({
     exercise,
     setup,
   ]);
+  // Each text is written in the key of its example, and all of them are read in the chosen one.
+  const delta = offsetTo(tonic, source.root);
+  const ofExample = (s: string) => localStudy(s, delta);
+  const home = advancedUnit
+    ? advancedUnit.examples[0].root
+    : guides
+      ? (chapter === "thirds" ? intervalDemos : triadDemos)[unit].root
+      : level.home;
+  const instruction = (s: string) => localStudy(s, offsetTo(tonic, home));
+  const inherited = (s: string) => instruction(noteTokens(s));
   const effectivePlan = setup || (structured && intro === 0) ? "original" : plan;
   const cadenceId =
     chapter === "cadences" && !workshop
@@ -912,12 +924,11 @@ export function Guided({
   const theory =
     (advancedUnit && instruction(advancedUnit.theory)) ??
     guide?.concept ??
-    (study ? level.intro : readable(ex.explanation));
-  const stepTonic = (source.root + delta) % 12;
+    inherited(study ? level.intro : readable(ex.explanation));
   const rawStepGuide = onIntroStep ? stepGuides[chapter]?.[intro] : undefined;
   const stepGuide = rawStepGuide
     ? (Object.fromEntries(
-        Object.entries(rawStepGuide).map(([k, v]) => [k, localizeStep(v, stepTonic)]),
+        Object.entries(rawStepGuide).map(([k, v]) => [k, localizeStep(v, tonic)]),
       ) as typeof rawStepGuide)
     : undefined;
   const { level: courseLevel } = levelOf(chapter);
@@ -931,13 +942,11 @@ export function Guided({
   const opening = (onIntroStep ? stepOpenings[chapter]?.[intro] : undefined) ?? openings[chapter]?.[unit];
   const idea = stepGuide?.explain ?? advancedUnit?.theory ?? guide?.concept ?? originalIdea(chapter, unit);
   const play = advancedUnit?.challenge ?? playFor(chapter, unit);
-  const lede = instruction(
+  const lede =
     stepGuide?.objective ??
-      (study
-        ? (guide?.concept ?? (advancedUnit ? chapterSummaries[chapter] : level.objective))
-        : practiceSource.intention) ??
-      phaseGuides[phase].objective,
-  );
+    (study
+      ? (guide?.concept ?? (advancedUnit ? chapterSummaries[chapter] : inherited(level.objective)))
+      : ofExample(practiceSource.intention ?? phaseGuides[phase].objective));
   useEffect(() => {
     if (view === "lesson") setResume({ chapter, title: chapterLabels[chapter] + " · " + title, intro, unit });
   }, [view, chapter, title, intro, unit, setResume]);
@@ -949,7 +958,7 @@ export function Guided({
   const snapshot: TutorSnapshot = {
     phase,
     mode,
-    delta,
+    delta: tonic,
     plan,
     resource,
     seed,
@@ -997,21 +1006,16 @@ export function Guided({
     }
     const b = before.snap;
     const notes =
-      b.delta === delta && !introActive && result.material && before.pitches.length
-        ? pitchDiff(
-            before.pitches,
-            soundingPitches,
-            (source.root + delta) % 12,
-            new Map([...before.names, ...soundingNames]),
-          )
+      b.delta === tonic && !introActive && result.material && before.pitches.length
+        ? pitchDiff(before.pitches, soundingPitches, tonic, new Map([...before.names, ...soundingNames]))
         : null;
     const explained = explainChange(b, snapshot, {
-      root: source.root,
+      root: 0,
       planLabel: plans[plan]?.label,
       resourceLabel: resourceLabels[resource as Resource],
       exampleTitle:
         study?.title ?? advancedUnit?.examples[exampleIndex]?.title ?? level.examples[exampleIndex]?.title,
-      versionTitle: ex.variants[key]?.title,
+      versionTitle: ex.variants[key] && inherited(ex.variants[key].title),
       separated: !!guides,
     });
     setChange(
@@ -1024,7 +1028,7 @@ export function Guided({
     );
     const ids: string[] = [];
     if (b.mode !== mode) ids.push("variation:" + mode);
-    if (b.delta !== delta) ids.push("transpose:" + delta);
+    if (b.delta !== tonic) ids.push("transpose:" + tonic);
     if (b.plan !== plan && plan !== "original") ids.push("plan:" + plan);
     if (b.resource !== resource && plan !== "original") ids.push("resource:" + resource);
     if (b.seed !== seed) ids.push("seed");
@@ -1055,7 +1059,7 @@ export function Guided({
       setAuto(false);
     } else if (a.type === "mute") {
       setMuted([a.voice as VoiceRole]);
-    } else if (a.type === "transpose") setDelta(a.delta);
+    } else if (a.type === "transpose") setTonic(a.delta);
     else if (a.type === "plan") {
       setPlan(a.plan);
       setResource(a.resource as Resource);
@@ -1222,7 +1226,7 @@ export function Guided({
   function changeSetup({ ground: g, zone: z, delta: d, ...rest }: Partial<Setup>) {
     if (g !== undefined) setGround(g);
     if (z !== undefined) setZone(z);
-    if (d !== undefined) setDelta(d);
+    if (d !== undefined) setTonic(pc(groundOf(ground).root + d));
     if (Object.keys(rest).length) setLayerOverride((old) => ({ ...old, ...rest }));
   }
   const regionBar = setup ? (
@@ -1246,8 +1250,8 @@ export function Guided({
       }}
       strings={strings}
       onStrings={setStrings}
-      root={(source.root + delta) % 12}
-      onRoot={(n) => setDelta((n - source.root + 12) % 12)}
+      root={tonic}
+      onRoot={setTonic}
       tool={
         !introActive &&
         !foundationOpen && (
@@ -1284,9 +1288,7 @@ export function Guided({
             : "En este ejemplo no hay sitio para este recurso: las notas son muy cortas o los acordes no cambian. Prueba otro."}{" "}
           <button
             className="link"
-            onClick={() =>
-              openReference({ tab: "concepts", concept: colorInfo.concept, root: (source.root + delta) % 12 })
-            }
+            onClick={() => openReference({ tab: "concepts", concept: colorInfo.concept, root: tonic })}
           >
             Cómo funciona
           </button>
@@ -1344,11 +1346,11 @@ export function Guided({
         advancedUnit?.answer,
         guide?.concept,
       ].join(". ")}
-      root={(source.root + delta) % 12}
+      root={tonic}
       harmony={introActive ? [] : (result.material?.harmony ?? [])}
     />
   );
-  const keyName = noteName((source.root + delta) % 12);
+  const keyName = noteName(tonic);
   const foundationLabel: Record<string, string> = {
     scale: "sus grados",
     intervals: "su armonización por intervalos",
@@ -1438,14 +1440,14 @@ export function Guided({
       active={opened?.index ?? -1}
       take={opened?.take ?? "study"}
       fold={practising && narrow}
-      write={instruction}
+      write={ofExample}
       onPassage={(index) => open(index, "study")}
       onTake={(take) => open(opened?.index ?? 0, take)}
     />
   );
   const tutorTask = study ? (
     passage ? null : (
-      <p>{instruction(study.intention)}</p>
+      <p>{ofExample(study.intention)}</p>
     )
   ) : (
     <>
@@ -1474,7 +1476,7 @@ export function Guided({
       ) : (
         opening?.first && <p>{instruction(opening.first)}</p>
       )}
-      {phase === 1 && !advancedUnit && !guide && !study && ex.caution && <p>{ex.caution}</p>}
+      {phase === 1 && !advancedUnit && !guide && !study && ex.caution && <p>{inherited(ex.caution)}</p>}
     </>
   );
   const tutorDoNow =
@@ -1532,7 +1534,7 @@ export function Guided({
     muted.length > 0 && "Voces en silencio: " + muted.map((v) => voiceLabels[v].toLowerCase()).join(", "),
   ].filter((x): x is string => !!x);
   const tutorQuestion = introActive
-    ? stepQuestions[chapter]?.[intro] && localizeStep(stepQuestions[chapter][intro], stepTonic)
+    ? stepQuestions[chapter]?.[intro] && localizeStep(stepQuestions[chapter][intro], tonic)
     : advancedUnit?.question && !study
       ? instruction(advancedUnit.question)
       : (guide?.check ?? "¿Dónde descansa la frase? ¿Qué acorde suena en ese momento?");
@@ -1545,8 +1547,8 @@ export function Guided({
           </p>
         )}
         <p>{theory}</p>
-        {!workshop && !study && practiceSource.intention && <p>{instruction(practiceSource.intention)}</p>}
-        {resource === "designed" && effectivePlan !== "original" && (source.root + delta) % 12 !== 0 && (
+        {!workshop && !study && practiceSource.intention && <p>{ofExample(practiceSource.intention)}</p>}
+        {resource === "designed" && effectivePlan !== "original" && tonic !== 0 && (
           <p className="hint">
             Las notas nombradas en la explicación corresponden al modelo en Do; el diagrama y la
             interpretación muestran la tonalidad transportada.
@@ -1565,8 +1567,8 @@ export function Guided({
           mode,
           plan,
           resource,
-          delta,
-          root: source.root,
+          delta: tonic,
+          root: 0,
           skip,
           examples: hasPhases && !songStage ? exampleCount : 1,
           example: exampleIndex,
@@ -1576,7 +1578,7 @@ export function Guided({
           separable: !!guides && hasPhases,
           versions:
             !study && !advancedUnit && !guides && hasPhases && phase !== 3
-              ? keys.map((k) => ({ key: k, title: ex.variants[k].title }))
+              ? keys.map((k) => ({ key: k, title: inherited(ex.variants[k].title) }))
               : undefined,
           version: key,
           firstCadence: { id: cadenceStudies[0].id, label: cadenceStudies[0].label },
@@ -1607,7 +1609,7 @@ export function Guided({
                   setReplay((n) => n + 1);
                 }}
               >
-                {instruction(e.title)}
+                {localStudy(e.title, offsetTo(tonic, e.root))}
               </button>
             ))}
           </div>
@@ -1618,7 +1620,7 @@ export function Guided({
               [
                 // The workshops already list their short examples above.
                 ...(advancedUnit ? [] : [[0, "Ejemplo breve"] as const]),
-                [STUDY, "Pieza final · " + offered.title],
+                [STUDY, "Pieza final · " + localStudy(offered.title, offsetTo(tonic, offered.root))],
               ] as const
             ).map(([index, label]) => {
               const selected = (index === STUDY) === (exampleIndex === STUDY);
@@ -1679,7 +1681,7 @@ export function Guided({
               >
                 {keys.map((k) => (
                   <option key={k} value={k}>
-                    {ex.variants[k].title}
+                    {inherited(ex.variants[k].title)}
                   </option>
                 ))}
               </select>
@@ -1722,11 +1724,11 @@ export function Guided({
         <Karaoke
           key={routeSignature}
           pieces={closing}
-          say={instruction}
           min={userMin}
           max={userMax}
           strings={userStrings}
-          delta={delta}
+          tonic={tonic}
+          onTonic={setTonic}
           onNext={nextLesson}
           nextLabel={nextLessonLabel ? "Siguiente: " + nextLessonLabel : "Terminar recorrido"}
         />
@@ -1749,8 +1751,8 @@ export function Guided({
           lesson={shown ?? undefined}
           bar={setup && <LayerBar setup={setup} onChange={changeSetup} />}
           challenge={instruction(play)}
-          delta={delta}
-          onDelta={setDelta}
+          tonic={tonic}
+          onTonic={setTonic}
           min={min}
           max={max}
           onRegion={(a, b) => {
@@ -1869,10 +1871,7 @@ export function Guided({
                 </p>
                 {intro === 0 ? (
                   <>
-                    <ConceptDiagram
-                      kind={chapter as "thirds" | "triads" | "sevenths"}
-                      root={(source.root + delta) % 12}
-                    />
+                    <ConceptDiagram kind={chapter as "thirds" | "triads" | "sevenths"} root={tonic} />
                     <details
                       className="region-settings listen-toggle"
                       open={listenOpen}
@@ -1892,8 +1891,8 @@ export function Guided({
                     {regionBar}
                     <ScaleFoundations
                       key={chapter + ":" + intro}
-                      tonic={(source.root + delta) % 12}
-                      onTonic={(n) => setDelta((n - source.root + 12) % 12)}
+                      tonic={tonic}
+                      onTonic={setTonic}
                       initialKind={foundationKind}
                       fixedKind={foundationKind}
                       initialVoices={chapter === "triads" ? 3 : 4}
@@ -1920,8 +1919,8 @@ export function Guided({
                 {regionBar}
                 <ScaleFoundations
                   key={chapter}
-                  tonic={(source.root + delta) % 12}
-                  onTonic={(n) => setDelta((n - source.root + 12) % 12)}
+                  tonic={tonic}
+                  onTonic={setTonic}
                   initialKind={
                     chapter === "thirds"
                       ? "intervals"
@@ -1980,7 +1979,7 @@ export function Guided({
                     {!practising && (
                       <p className="eyebrow">{phase === 3 && hasPhases ? "Aplicación" : "Escucha y toca"}</p>
                     )}
-                    <h2>{instruction(practiceSource.title)}</h2>
+                    <h2>{ofExample(practiceSource.title)}</h2>
                     {result.material && (
                       <p className="meta">
                         <span className="pill">
@@ -1995,9 +1994,7 @@ export function Guided({
                             ? " · " + leaving.length + (leaving.length === 1 ? " nota fuera" : " notas fuera")
                             : ""}
                         </span>
-                        <span className="pill">
-                          Tonalidad {spellIn((source.root + delta) % 12, (source.root + delta) % 12)}
-                        </span>
+                        <span className="pill">Tonalidad {spellIn(tonic, tonic)}</span>
                         {result.material.fingering && result.material.fingering.span > 3 ? (
                           <span
                             className="pill pill-warn"
@@ -2117,7 +2114,7 @@ export function Guided({
                       chapter === "development" ||
                       chapter === "solos" ||
                       chapter === "pent") && <RhythmDiagram example={practiceSource} />}
-                    {chapter === "modes" && <ScaleComparison root={(source.root + delta) % 12} />}
+                    {chapter === "modes" && <ScaleComparison root={tonic} />}
                     {(chapter === "voice" ||
                       chapter === "harmony" ||
                       chapter === "timing" ||
@@ -2128,8 +2125,8 @@ export function Guided({
                       effectivePlan !== "original") && (
                       <ResolutionDiagram
                         key={practiceSource.title + ":" + JSON.stringify(progEdits)}
-                        tonic={(source.root + delta) % 12}
-                        harmony={practiceSource.chords.map((h) => ({ ...h, root: (h.root + delta) % 12 }))}
+                        tonic={tonic}
+                        harmony={practiceSource.chords.map((h) => ({ ...h, root: pc(h.root + delta) }))}
                       />
                     )}
                     {!setup && (
@@ -2217,7 +2214,7 @@ export function Guided({
                             key={progKey}
                             original={plans[progKey].chords}
                             edits={progEdits}
-                            keyRoot={(source.root + delta) % 12}
+                            keyRoot={tonic}
                             designed={effectivePlan === "original" || resource === "designed"}
                             onChange={(e) => setEdits((old) => ({ ...old, [progKey]: e }))}
                           />
@@ -2267,12 +2264,7 @@ export function Guided({
                 {chapter === "interchange" && (
                   <details className="more-about" key={"borrow:" + focus} open={!practising}>
                     <summary>Mapa de acordes prestados y sus escalas</summary>
-                    <BorrowMap
-                      key={unit}
-                      root={(source.root + delta) % 12}
-                      unit={unit}
-                      onStudy={(u) => goRoute(introCount + u)}
-                    />
+                    <BorrowMap key={unit} root={tonic} unit={unit} onStudy={(u) => goRoute(introCount + u)} />
                   </details>
                 )}
                 {moreAbout}
@@ -2320,12 +2312,12 @@ export function Guided({
                   tried
                     .map((id) =>
                       id.startsWith("version:")
-                        ? "Versión " + (ex.variants[id.slice(8)]?.title ?? "")
+                        ? "Versión " + inherited(ex.variants[id.slice(8)]?.title ?? "")
                         : id === "example:" + STUDY
                           ? "Pieza final"
                           : id.startsWith("example:") && advancedUnit
-                            ? "Ejemplo " + (advancedUnit.examples[+id.slice(8)]?.title ?? "")
-                            : triedLabel(id, source.root),
+                            ? "Ejemplo " + instruction(advancedUnit.examples[+id.slice(8)]?.title ?? "")
+                            : triedLabel(id, 0),
                     )
                     .filter((x): x is string => !!x),
                 ),

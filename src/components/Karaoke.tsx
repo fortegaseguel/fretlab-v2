@@ -1,8 +1,10 @@
+import { localStudy } from "../workshops";
+import { offsetTo } from "../tonic";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { accompany } from "../accompaniment";
 import { defaultMix } from "../clean-audio";
 import { realize, type Example } from "../guided-material";
-import { chordName } from "../harmonic-map";
+import { chordName, spellIn } from "../harmonic-map";
 import { canSwing, interpret, swing, swingStyles, swungBeats, unswung } from "../interpretation";
 import { upcomingAttacks } from "../next-attack";
 import { usePreference } from "../preferences";
@@ -26,26 +28,28 @@ const speeds = [60, 75, 90, 100];
 /** The piece that closes a lesson, to play along: the neck on top and one line of music under it. */
 export function Karaoke({
   pieces,
-  say,
   min,
   max,
   strings,
-  delta,
+  tonic,
+  onTonic,
   onNext,
   nextLabel,
 }: {
   pieces: { label: string; example: Example }[];
   /** Writes the names of the notes in the key of the lesson. */
-  say: (text: string) => string;
   min: number;
   max: number;
   strings: number[];
-  delta: number;
+  tonic: number;
+  onTonic: (tonic: number) => void;
   onNext: () => void;
   nextLabel: string;
 }) {
   const [choice, choose] = useState(0);
   const { example } = pieces[Math.min(choice, pieces.length - 1)];
+  const delta = offsetTo(tonic, example.root);
+  const say = (text: string) => localStudy(text, delta);
   const material = useMemo(() => {
     try {
       return realize(example, Math.min(min, max), Math.max(min, max), { strings }, delta);
@@ -227,6 +231,16 @@ export function Karaoke({
             </button>
           ))}
         </div>
+        <label>
+          Tonalidad{" "}
+          <select value={tonic} onChange={(e) => change(() => onTonic(+e.target.value))}>
+            {Array.from({ length: 12 }, (_, n) => (
+              <option key={n} value={n}>
+                {spellIn(n, n)}
+              </option>
+            ))}
+          </select>
+        </label>
         <label>
           Velocidad{" "}
           <select value={speed} onChange={(e) => change(() => setSpeed(+e.target.value))}>
