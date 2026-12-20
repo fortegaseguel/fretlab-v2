@@ -2,6 +2,8 @@
 
 Las 201 lecciones, puntuadas otra vez con los mismos cinco criterios. La primera vuelta tenía 209; ocho eran copias y ya no están. Aquí solo se juzga: esta revisión no cambia ningún contenido.
 
+> **Después de puntuar.** Los 18 errores de la tabla están corregidos. También ha cambiado el ritmo de 82 piezas: los dos dibujos que llenaban el 36 % de los compases ocupan ahora el 7 %, y solo 5 piezas empiezan con uno de ellos (antes, 70). Las notas de este informe son anteriores a esos cambios y no se han vuelto a calcular.
+
 ## El resultado
 
 **Media del curso: 8,2 sobre 10.** Antes era 7,9. Contando solo las lecciones que siguen en el curso, pasa de 8,0 a 8,2.
