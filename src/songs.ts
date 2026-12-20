@@ -362,10 +362,11 @@ export const songs: Song[] = [
     title: "Romance · anónimo",
     feel: "E ballad 100 3",
     theory:
-      "Es la pieza más tocada de la guitarra clásica, de autor desconocido. La melodía va en la primera cuerda del original y debajo corre un arpegio constante. Esta es la primera parte, en {E} menor. La segunda pasa a {E} mayor: misma tónica, otro modo.",
+      "Es la pieza más tocada de la guitarra clásica, de autor desconocido. La melodía va en la primera cuerda del original y debajo corre un arpegio constante: cada nota cantada abre un tresillo y las otras dos bajan por el acorde. Esta es la primera parte, en {E} menor. La segunda pasa a {E} mayor: misma tónica, otro modo.",
     question: "¿Qué nota de {B}7 no pertenece a {E} menor natural?",
     answer: "{D#}, la sensible. Está en el compás 10 y en la armonía de los compases 13 y 14.",
-    challenge: "Toca cada negra como la primera nota de un tresillo y arpegia el acorde debajo.",
+    challenge:
+      "Toca el arpegio completo y después solo la melodía, con el mismo peso en la nota aguda. Las otras dos acompañan en voz baja.",
     melody: "Todas las notas son negras. La línea la construyes tú con el volumen.",
     notes:
       "B4:q B4 B4; B4:q A4 G4; G4:q F#4 E4; E4:q G4 B4; E5:q E5 E5; E5:q D5 C5; C5:q B4 A4; A4:q B4 C5; B4:q C5 B4; D#5:q C5 B4; B4:q A4 G4; G4:q F#4 E4; F#4:q F#4 F#4; F#4:q G4 F#4; E4:h.; E4:h.",

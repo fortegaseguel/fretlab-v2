@@ -1,3 +1,4 @@
+import { Karaoke } from "./components/Karaoke";
 import { Improvisation } from "./components/Improvisation";
 import {
   ConceptDiagram,
@@ -16,6 +17,8 @@ import {
   unitAt,
   unitTitlesFor,
   stepKey,
+  finalePieces,
+  practised,
   unitKey,
   chapterProgress,
   levelOf,
@@ -87,6 +90,7 @@ import { MoreAbout } from "./components/MoreAbout";
 import { RegionBar } from "./components/RegionBar";
 import { EarTraining } from "./components/EarTraining";
 import {
+  mainVariant,
   originalExample,
   tunes,
   tuneExample,
@@ -307,9 +311,11 @@ export function Guided({
   onLab: (m?: Material) => void;
 }) {
   const [improv, setImprov] = useState(false);
+  // The piece that closes the lesson, to play along with the band.
+  const [finale, setFinale] = useState(false);
   useEffect(() => {
-    if (improv) window.scrollTo({ top: 0 });
-  }, [improv]);
+    if (improv || finale) window.scrollTo({ top: 0 });
+  }, [improv, finale]);
   const [replay, setReplay] = useState(0);
   const [saved] = useState<ResumePoint | null>(() => {
     try {
@@ -336,7 +342,9 @@ export function Guided({
       const saved = resume?.chapter;
       return saved && chapters.some(([id]) => id === saved) ? saved : "thirds";
     }),
-    [unit, setUnit] = useState(saved?.unit ?? 0),
+    [savedUnit, setUnit] = useState(saved?.unit ?? 0),
+    // A saved place may point to a lesson that has moved to another chapter.
+    unit = Math.min(savedUnit, unitTitlesFor(chapter).length - 1),
     [phase, setPhase] = useState(0),
     [variation, setVariation] = useState("original"),
     [color, setColor] = useState<ColorResource>("none"),
@@ -344,7 +352,7 @@ export function Guided({
     [customTexture, setCustomTexture] = useState<TextureOptions>(texturePresets.three),
     [muted, setMuted] = useState<VoiceRole[]>([]),
     [seed, setSeed] = useState(0),
-    [variantKey, setVariantKey] = useState("A"),
+    [variantKey, setVariantKey] = useState(""),
     [exampleIndex, setExampleIndex] = useState(0),
     [tune, setTune] = useState(0),
     [userMin, setMin] = usePreference<number>("guided.min", 0, fretValid),
@@ -367,7 +375,7 @@ export function Guided({
     ),
     [zone, setZone] = usePreference<number>("layers.zone", 2, (n) => Number.isInteger(n) && n >= 0 && n < 5),
     [layerOverride, setLayerOverride] = useState<Partial<Pick<Setup, "size" | "thread" | "ornament">>>({});
-  const layerLesson = chapter === "layers" ? layerLessons[unit] : undefined;
+  const layerLesson = chapter === "layers" && exampleIndex !== STUDY ? layerLessons[unit] : undefined;
   const exercise = layerLesson?.exercises[Math.max(0, Math.min(exampleIndex, 3))];
   const setup = useMemo<Setup | undefined>(
     () =>
@@ -397,16 +405,30 @@ export function Guided({
     "guided",
     view === "home"
       ? { view }
-      : { view, chapter, intro, unit, phase, example: exampleIndex, improv, foundations: foundationOpen },
+      : {
+          view,
+          chapter,
+          intro,
+          unit,
+          phase,
+          example: exampleIndex,
+          improv,
+          finale,
+          foundations: foundationOpen,
+        },
     (place, detail) => {
       setView(place.view);
-      if (place.chapter === undefined) return setImprov(false);
+      if (place.chapter === undefined) {
+        setFinale(false);
+        return setImprov(false);
+      }
       setChapter(place.chapter);
       setIntro(place.intro!);
       setUnit(place.unit!);
       setPhase(place.phase!);
       setExampleIndex(place.example!);
       setImprov(place.improv!);
+      setFinale(!!place.finale);
       setFoundationOpen(place.foundations!);
       if (!detail) return;
       setVariantKey(detail.variantKey);
@@ -443,7 +465,7 @@ export function Guided({
     ex = level.examples[Math.max(0, Math.min(exampleIndex, level.examples.length - 1))],
     guide = guides?.[unit];
   const keys = Object.keys(ex.variants),
-    key = keys.includes(variantKey) ? variantKey : keys[0];
+    key = keys.includes(variantKey) ? variantKey : mainVariant(level, ex);
   const offered = songStage ? undefined : studyFor(chapter, unit);
   // Some chapters list their complete study among the examples.
   const listed = songStage ? undefined : advancedUnit?.examples[exampleIndex];
@@ -764,7 +786,7 @@ export function Guided({
     );
     setPhase(0);
     setExampleIndex(0);
-    setVariantKey("A");
+    setVariantKey("");
     setVariation("original");
     setTexture("original");
     setMuted([]);
@@ -775,7 +797,7 @@ export function Guided({
     setIntro(i);
     setUnit(0);
     setExampleIndex(0);
-    setVariantKey("A");
+    setVariantKey("");
     setFoundationOpen(false);
     setAuto(false);
     setPhase(0);
@@ -825,6 +847,7 @@ export function Guided({
     else if (exampleIndex === STUDY) setExampleIndex(0);
     setVariation("original");
   }
+  const closing = hasPhases ? finalePieces(chapter, unit) : [];
   const chapterIndex = chapters.findIndex(([id]) => id === chapter);
   const followingChapter = chapters[chapterIndex + 1],
     precedingChapter = chapters[chapterIndex - 1];
@@ -835,15 +858,18 @@ export function Guided({
       window.scrollTo({ top: 0 });
       return;
     }
+    if (closing.length) return setFinale(true);
     nextLesson();
   }
   function nextLesson() {
     setImprov(false);
+    setFinale(false);
     complete(onIntroStep ? stepKey(chapter, intro) : unitKey(chapter, unit));
     goRoute(routeIndex + 1);
   }
   function previousLesson() {
     setImprov(false);
+    setFinale(false);
     if (routeIndex > 0) return goRoute(routeIndex - 1);
     if (!precedingChapter) return;
     // Continue from the last study of the chapter before.
@@ -873,9 +899,11 @@ export function Guided({
   const nextLabel =
     hasPhases && phase < 3
       ? "Siguiente: " + phases[phase + 1]
-      : nextLessonLabel
-        ? "Siguiente: " + nextLessonLabel
-        : "Terminar recorrido";
+      : closing.length
+        ? "Siguiente: Pieza final"
+        : nextLessonLabel
+          ? "Siguiente: " + nextLessonLabel
+          : "Terminar recorrido";
   const prevLabel = hasPhases && phase > 0 ? phases[phase - 1] : prevLessonLabel;
   const title =
     structured && intro < introSteps.length
@@ -1039,7 +1067,7 @@ export function Guided({
     else if (a.type === "example") {
       if (workshop) selectPhase(a.index);
       else setExampleIndex(a.index);
-      setVariantKey("A");
+      setVariantKey("");
       setReplay((n) => n + 1);
     } else if (a.type === "version") {
       setVariantKey(a.key);
@@ -1590,7 +1618,7 @@ export function Guided({
               [
                 // The workshops already list their short examples above.
                 ...(advancedUnit ? [] : [[0, "Ejemplo breve"] as const]),
-                [STUDY, "Estudio completo · " + offered.title],
+                [STUDY, "Pieza final · " + offered.title],
               ] as const
             ).map(([index, label]) => {
               const selected = (index === STUDY) === (exampleIndex === STUDY);
@@ -1625,7 +1653,7 @@ export function Guided({
                 value={exampleIndex}
                 onChange={(e) => {
                   setExampleIndex(+e.target.value);
-                  setVariantKey("A");
+                  setVariantKey("");
                   setPlan("original");
                   setAuto(true);
                   setReplay((n) => n + 1);
@@ -1679,6 +1707,31 @@ export function Guided({
         )}
       </section>
     ) : null;
+  if (finale && closing.length)
+    return (
+      <div className="lesson-view">
+        <header className="improv-head">
+          <button className="ghost" onClick={() => setFinale(false)}>
+            <span aria-hidden="true">←</span> Volver a la lección
+          </button>
+          <h1>
+            <small>Pieza final</small> {title}
+          </h1>
+          {lessonSteps}
+        </header>
+        <Karaoke
+          key={routeSignature}
+          pieces={closing}
+          say={instruction}
+          min={userMin}
+          max={userMax}
+          strings={userStrings}
+          delta={delta}
+          onNext={nextLesson}
+          nextLabel={nextLessonLabel ? "Siguiente: " + nextLessonLabel : "Terminar recorrido"}
+        />
+      </div>
+    );
   if (improv)
     return (
       <div className="lesson-view">
@@ -1794,7 +1847,7 @@ export function Guided({
                 {units.map(
                   (name, i) =>
                     name.toLowerCase().includes(query.toLowerCase()) &&
-                    routeItem(name, i, !onIntroStep && unit === i, done.includes(unitKey(chapter, i)), () =>
+                    routeItem(name, i, !onIntroStep && unit === i, practised(chapter, i, done), () =>
                       goRoute(introCount + i),
                     ),
                 )}
@@ -1909,6 +1962,16 @@ export function Guided({
                           </button>
                         </li>
                       ))}
+                      {closing.length > 0 && (
+                        <li>
+                          <button onClick={() => setFinale(true)}>
+                            <span className="phase-num" aria-hidden="true">
+                              ♪
+                            </span>
+                            <span>Pieza final</span>
+                          </button>
+                        </li>
+                      )}
                     </ol>
                   )}
                 </div>
@@ -2259,7 +2322,7 @@ export function Guided({
                       id.startsWith("version:")
                         ? "Versión " + (ex.variants[id.slice(8)]?.title ?? "")
                         : id === "example:" + STUDY
-                          ? "Estudio completo"
+                          ? "Pieza final"
                           : id.startsWith("example:") && advancedUnit
                             ? "Ejemplo " + (advancedUnit.examples[+id.slice(8)]?.title ?? "")
                             : triedLabel(id, source.root),

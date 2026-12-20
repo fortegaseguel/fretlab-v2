@@ -1,0 +1,255 @@
+import type { Pieces } from "./build";
+
+// Modes, dominant colours, cadences, voice leading and the moment of the resolution.
+export const harmonyPieces: Pieces = {
+  modes: {
+    0: [
+      "La luz de la sexta",
+      "D fusion 92",
+      "Cuatro compases con {B} y cuatro con {Bb}. La melodía es casi la misma y la habitación es otra. Detente en esa nota las dos veces.",
+      "Dm7 | D4:e F4:q A4:e C5:q B4:q; G7 | r:e B4:e A4:q G4:h; Dm7 | r:e A4:q B4:e A4:q F4:q; G7 | D4:q. F4:e B4:q r; Dm7 | D4:e F4:q A4:e C5:q Bb4:q; Gm7 | r:e Bb4:e A4:q G4:h; Dm7 | r:e A4:q Bb4:e A4:q F4:q; Dm7 | D4:h r",
+    ],
+    1: [
+      "La última nota antes de casa",
+      "A latin 96",
+      "Todo es menor natural hasta que la frase decide volver. Entonces suena {G#}, y ya no hay vuelta atrás.",
+      "Am | A4:q. B4:e C5:q A4; Dm | F4:e A4:q D5:e C5:q A4:q; G | B4:q. A4:q. G4:q; C | E4:e G4 C5:q r:h; F | A4:q. C5:e A4:q F4; Dm | D4:e F4:e A4:e F4:q. D4:q; E7 | E4:e F4:e G#4:e B4:q. G#4:q; Am | A4:h. r:q",
+    ],
+    2: [
+      "Flotar",
+      "F fusion 84",
+      "{B} sobre {F} no pesa. Déjala larga y no la resuelvas: en lidio la tensión es un sitio donde quedarse a vivir.",
+      "Fmaj7 | C5:q. A4:q. B4:q; G | D5:q. B4:q. G4:q; Fmaj7 | r:e E4:e A4:q C5:e B4:q.; G | B4:q. A4:e G4:q D4; Fmaj7 | r:e E5:e C5:q B4:h; G | D5:e B4:e G4:q B4:e D5:q.; Em7 | r:e B4:e G4:q E4:h; Fmaj7 | E4:e A4 B4:q B4:h",
+    ],
+    3: [
+      "Carretera y ventanilla bajada",
+      "G rock 104",
+      "El mixolidio es mayor sin corbata. {F} aparece con su propio acorde y la frase sigue andando sin mirar atrás.",
+      "G | B4:s D5:s B4:e A4:q G4:h; F | A4:s C5:s A4:e G4:q F4:h; C | E4:e G4 C5:q G4:h; G | B4:q A4:e G4 D4:q r; G | r:e D5 B4 D5 E5:q D5; F | C5:e A4:q F4:e A4:q C5:q; C | E5:q. D5:e C5:q G4; G | G4:h/v r",
+    ],
+    4: [
+      "Medio tono de calor",
+      "E latin 100",
+      "{F} cae sobre {E} una y otra vez. Ese medio tono es todo el paisaje. Acentúalo al principio y acarícialo al final.",
+      "Em | E4:e G4:e B4:q G4:e E4:q.; F | r:e F4:e A4:q C5:h; Em | B4:e A4:e G4:q F4:e E4:q.; F | A4:e C5 A4 F4 A4:q r; Em | r:e B4:e D5:e B4:q. G4:q; F | r:e C5:e B4:q A4:h; Dm | A4:e G4 F4:q D4:h; Em | F4:q E4 E4:h",
+    ],
+    5: [
+      "Suelo que se mueve",
+      "A latin 92",
+      "El locrio casi nunca es casa, es camino. Suena dos compases sobre {B}m7♭5 y la frase busca enseguida un sitio firme.",
+      "Bm7b5 | B3:e D4:e F4:e A4:q. F4:q; E7b9 | G#4:q. F4:q. E4:q; Am7 | C5:e A4:e E4:e G4:q. A4:q; Am7 | r:e E4 A4 C5 B4:q A4; Bm7b5 | D5:e B4:q A4:e F4:q D4:q; E7b9 | F4:e G#4:q B4:e D5:q B4:q; Am7 | C5:q. B4:q. A4:q; Am7 | E4:h r",
+    ],
+    6: [
+      "Dos acordes toda la noche",
+      "E fusion 96",
+      "{E}m7 y {A}7, sin más plan. {C#} es la nota que enciende la luz: en el primer acorde es color y en el segundo, tercera.",
+      "Em7 | E4:s G4:s B4:e D5:q C#5:h; A7 | C#5:e A4:q. G4:h; Em7 | r:e B4 D5 B4 G4:q E4; A7 | r:s E4:s A4:e C#5:q A4:h; Em7 | B4:t D5:t E5:t D5:q B4:h; A7 | C#5:s D5 C#5 A4 G4:q E4:h; Em7 | r:e G4 B4 C#5 D5:q B4; A7 | A4:h r",
+    ],
+    7: [
+      "El salto que reconoces",
+      "E latin 104",
+      "Entre {F} y {G#} hay un salto que huele a guitarra y a plaza. Pásalo despacio la primera vez y con alegría la segunda.",
+      "E | E4:e F4:e G#4:q A4:e B4:q.; F | C5:q. A4:q. F4:q; E | G#4:e F4:e E4:q F4:e G#4:q.; Dm | F4:q A4:e D5 A4:h; E | B4:e C5 B4 A4 G#4:q E4; F | A4:e C5 F4:q C5:h; Dm | D5:e C5 A4 F4 D4:q F4; E | E4:h r",
+    ],
+    8: [
+      "Sombra abajo, sol arriba",
+      "A ballad 76",
+      "La menor melódica empieza triste y termina despejada. Escucha cómo {F#} y {G#} abren la ventana y cómo {F} trae una sombra justo antes de volver.",
+      "AmMaj7 | A3:q. C4:e E4:e G#4:e B4:q; Am6 | A4:h F#4:q E4:q; D7 | F#4:q. A4:e C5:e B4:e A4:q; E7 | G#4:q. B4:e E4:q r; AmMaj7 | E4:q F#4:e G#4:e B4:q C5:q; D7 | B4:h A4:q F#4:q; Bm7b5 E7b9 | F4:q D4:e F4 G#4:q B4; Am6 | A4:h. r:q",
+    ],
+    9: [
+      "De mediodía a medianoche",
+      "C fusion 88",
+      "Siempre la misma tónica y cada compás con una nota más baja. {F#}, {F}, {Bb}, {Eb}, {Ab}, {Db}: baja la persiana poco a poco.",
+      "Cmaj7 | E4:t G4:t B4:t G4:q F#4:h; Cmaj7 | E4:e G4 B4 G4 F4:q E4; C7 | E4:t G4:t Bb4:t G4:q A4:h; Cm7 | Eb4:t G4:t Bb4:t G4:q A4:h; Cm7 | Eb4:t G4:t Bb4:t G4:q Ab4:h; C#maj7 | F4:t Ab4:t C5:t Ab4:q C#4:h; Cm7 | r:e Eb4:e C#4:q C4:h; Cm7 | C4:h r",
+    ],
+  },
+  colors: {
+    3: [
+      "La escalera de caracol",
+      "G swing 108",
+      "Un motivo que sube cada tres trastes sobre {G}7♭9 y al llegar arriba se deja caer. La forma es la misma: lo que cambia es la altura.",
+      "Dm7 | D4:q F4:e A4:e C5:q A4:q; G7b9 | B3:q D4:e C#4:e B3:q D4:q; G7b9 | D4:e F4 E4 D4 F4 Ab4 G4:q; Cmaj7 | E4:e G4:e B4:h r:q; Am7 | C5:e A4 E4 G4 A4:q r; D7b9 | F#4:e A4 G#4 F#4 A4 C5 B4:q; G7b9 | B4:e Ab4 F4 D4 F4:q B3; Cmaj7 | C4:h r",
+    ],
+    4: [
+      "Pisar las nubes",
+      "F ballad 80",
+      "Los tonos enteros aparecen justo antes de resolver y solo un compás. Son el paso en falso del sueño: después viene el suelo.",
+      "Fmaj7 | A4:e C5:q. E4:h; Dm7 | F4:e A4:q. C5:h; Gm7 | Bb4:q. A4:e G4:e F4:e D4:q; Caug | C4:q. D4:e E4:e F#4:e G#4:q; Fmaj7 | A4:h G4:q F4:q; D7 | F#4:q A4:e C5:e A4:q F#4:q; Gm7 Caug | Bb4:q G4 G#4:e F#4 E4 D4; Fmaj7 | C4:h r",
+    ],
+    5: [
+      "Dos tríadas, un cuadro",
+      "C fusion 92",
+      "{F} y {G} se turnan sobre todo lo que suena. Formas que sabes desde hace meses haciendo algo que no esperabas de ellas.",
+      "Dm7 | F4:t A4 C5 B4:q G4:h; Dm7 | r:e D4 G4 B4 A4:q F4; G7 | B4:t G4 D4 F4:q A4:h; G7 | r:e C5 A4 F4 G4:q r; Cmaj7 | G4:t B4 D5 C5:q A4:h; Am7 | C5:t A4 F4 G4:q B4:h; Dm7 G7 | F4:e A4 C5:q D5:e B4 G4:q; Cmaj7 | B4:h r",
+    ],
+    6: [
+      "Vistas prestadas",
+      "C fusion 88",
+      "Pentatónicas que empiezan en otro grado. Sobre {C}maj7 la de {G} y la de {D}; sobre {A}m7, la de {E}m. La mano conoce el camino y el oído se sorprende.",
+      "Cmaj7 | B4:s D5:s B4:e A4:q G4:h; Cmaj7 | F#4:s A4:s B4:e A4:q E4:h; Am7 | E4:s G4:s B4:e D5:q B4:h; Am7 | A4:q. G4:e E4:q r; Fmaj7 | E4:e G4 A4 C5 D5:q C5; D7 | B4:e A4:e F#4:e E4:q. F#4:q; G7 | D4:e F4 G4 A4 C5:q B4; Cmaj7 | G4:h r",
+    ],
+    7: [
+      "El cuarto brilla",
+      "G blues 92",
+      "En {C}7 aparece {F#}, que no pide resolver: está ahí para lucir. Guárdala para ese acorde y quítatela al volver a {G}7.",
+      "G7 | r:e r:e D4:e F4:e G4:q B4:q; G7 | r:e B4:e A4:e G4:e F4:q D4:q; C7 | r:e E4:e G4:e Bb4:e G4:q F#4:q; C7 | G4:e Bb4 C5 Bb4 F#4:q E4; G7 | D4:e F4:e B4:h r:q; G7 | r:e D5 B4 G4 F4:q r; C7 | C5:e Bb4:q G4:e F#4:q E4:q; G7 | G4:h r",
+    ],
+    8: [
+      "Todo a medio tono",
+      "C swing 104",
+      "Tres tensiones, una en cada vuelta: {Eb}, {Ab} y {Bb}. Cada una cae medio tono cuando llega {C}. Disfruta más la caída que la altura.",
+      "Dm7 | F4:e A4:e C5:q A4:e D5:q.; G7alt | B4:q Ab4:e Eb5:q. r:q; Cmaj7 | D5:q B4:e G4:q. r:q; Dm7 | r:e D4 F4 A4 C5:q A4; G7alt | B4:e Eb5:e C#5:q Bb4:e Ab4:q.; Cmaj7 | G4:e E4:e D4:h r:q; Dm7 G7alt | F4:e A4 C5:q B4:e C#5 Bb4:q; Cmaj7 | A4:e G4 E4:q r:h",
+    ],
+    9: [
+      "Tres finales para la misma historia",
+      "C ballad 80",
+      "La frase pasa tres veces por {G}7: clara, tensa y con todo el color. Decide cuál te representa hoy.",
+      "Dm7 | A4:h F4:e D4:q.; G7 | E4:q. F4:e A4:e B4:e D5:q; Cmaj7 | C5:h B4:e G4:q.; Dm7 | A4:h F4:e D4:q.; G7b9 | E4:q. F4:e Ab4:e B4:e D5:q; Cmaj7 | C5:h B4:e G4:q.; Dm7 G7alt | A4:q F4 Eb4:e F4 Ab4 B4; Cmaj7 | B4:h. r:q",
+    ],
+  },
+  cadences: {
+    0: [
+      "Volver a casa andando",
+      "C pop 92",
+      "Tres acordes y una melodía que podrías silbar. {B} es la única nota impaciente: déjala justo antes de {C}.",
+      "C | G4:q. E4:e C4:q E4; F | A4:q G4:q F4:h; G7 | B4:q. A4:e G4:q F4; C | E4:h. r:q; C | r:e G4 C5 B4 C5:q G4; F | A4:e C5:e A4:q F4:q A4:q; G7 | D4:e F4 G4 B4 D5:q B4; C | C5:h r",
+    ],
+    1: [
+      "Con el abrigo puesto",
+      "A latin 92",
+      "En menor también se vuelve a casa, pero con otra luz. {G#} sube a {A} y {F} baja a {E}: dos manos que empujan la misma puerta.",
+      "Am | E4:q. A4:e C5:q B4; E7 | B4:q. G#4:q. E4:q; E7b9 | F4:e G#4:e B4:e D5:q. B4:q; Am | C5:q A4 E4 r; Am | r:e A4 C5 E5 D5:q C5; E7 | B4:e D5:e B4:e G#4:q. E4:q; E7b9 | D5:e B4 G#4 F4 E4:q G#4; Am | A4:h. r:q",
+    ],
+    2: [
+      "El saludo del jazz",
+      "C swing 112",
+      "{C} baja a {B} y {F} baja a {E}. Con esos dos pasos la progresión entera ya está dicha. Lo demás es elegancia.",
+      "Dm7 | F4:e A4:q C5:e E5:q C5:q; G7 | B4:e A4:e F4:h r:q; Cmaj7 | E4:e G4:q B4:e D5:q B4:q; Cmaj7 | r:e G4 E4 D4 E4:q r; Dm7 | A4:q F4:e D4 C5:h; G7 | B4:e D5 F4 A4 G4:q F4; Cmaj7 | E4:e B4:e G4:h r:q; Cmaj7 | C4:h r",
+    ],
+    3: [
+      "Lluvia en {C} menor",
+      "C swing 100",
+      "{Ab} une los dos primeros acordes y cae en {G} al llegar. Mantén esa nota en la cabeza y no te perderás en el camino.",
+      "Dm7b5 | D4:t F4:t Ab4:t C5:q Ab4:h; G7b9 | B4:e Ab4:e F4:h r:q; Cm | Eb4:t G4:t C5:t B4:q G4:h; Cm | r:e D4 Eb4 G4 C4:q r; Dm7b5 | C5:q Ab4:e F4 D5:h; G7b9 | B4:e D5 Ab4 F4 D4:q B3; Cm | C4:e Eb4:e G4:h r:q; Cm | C5:h r",
+    ],
+    4: [
+      "La canción que se apaga",
+      "C ballad 72",
+      "{A}, {Ab}, {G}. Tres notas bastan para emocionar a alguien. Llega a {Ab} un poco tarde y quédate un poco más.",
+      "C | G4:h E4:q C5:q; F | A4:h C5:q A4:q; Fm | Ab4:h C5:q Ab4:q; C | G4:h. r:q; Am | E4:q. A4:e C5:q B4; F | A4:q. G4:e F4:q A4; Fm6 | Ab4:e F4:q. D4:h; C | E4:h r",
+    ],
+    5: [
+      "Fichas de dominó",
+      "C swing 108",
+      "Cada acorde empuja al siguiente. Sigue la tercera de uno hasta la séptima del otro y verás caer la fila entera.",
+      "Cmaj7 | E4:q G4:e B4:e G4:q E4:q; E7 | G#4:e B4:e D5:h r:q; A7 | C#5:e B4:e G4:h r:q; D7 | F#4:q A4:e C5:e A4:q F#4:q; G7 | F4:e A4:e B4:q D5:e B4:q.; C7 | r:e Bb4:e G4:q E4:h; F G7 | A4:q C5:e A4 B4:e G4 F4:q; Cmaj7 | E4:h r",
+    ],
+    6: [
+      "La vuelta a la manzana",
+      "C swing 116",
+      "La misma vuelta dos veces. En la segunda entra el disminuido y el bajo anda solo. Podrías quedarte aquí toda la noche.",
+      "Cmaj7 A7 | E4:e G4 B4:q C#5:e A4 G4:q; Dm7 G7 | F4:e A4 C5:q B4:e G4 F4:q; Cmaj7 A7 | r:e E4 G4 B4 C#5:q A4; Dm7 G7 | D5:e C5 A4 F4 G4:q r; Cmaj7 C#dim7 | G4:q. E4:e Bb4:q G4; Dm7 D#dim7 | A4:q. F4:e C5:q A4; Em7 A7 | B4:e G4 E4:q C#4:e E4 G4:q; Dm7 G7 | F4:e A4 D5:q B4:e G4 F4 D4; Cmaj7 | E4:h. r:q",
+    ],
+    7: [
+      "Por la cocina",
+      "C ballad 80",
+      "{F}m7 y {Bb}7 entran por detrás y te dejan en {C} sin pasar por la puerta principal. {Ab} cae en {G} y la casa huele a café.",
+      "Cmaj7 | E4:e G4:q. B4:h; Em7 | G4:e B4 D5:q B4:h; Fmaj7 | A4:e C5:q. E5:h; Fm7 | Ab4:q. C5:e Eb5:q C5; Bb7 | r:q. D5:e C5:e Ab4:e F4:q; Cmaj7 | G4:q E4 D4:h; Fm7 Bb7 | C5:e Ab4 F4:q D4:e F4 Ab4:q; Cmaj7 | G4:h. r:q",
+    ],
+    8: [
+      "Cuatro escalones",
+      "A latin 108",
+      "{A}m, {G}, {F}, {E}. Baja los cuatro peldaños y quédate en el último: aquí la casa es el dominante y {F}–{E} es el suspiro.",
+      "Am | A4:e C5:e E5:e C5:q. A4:q; G | B4:e D5:e B4:e G4:q. B4:q; F | A4:e C5:e A4:e F4:q. A4:q; E | r:e G#4:e F4:q E4:h; Am | E5:q. D5:e C5:q A4; G | D5:q. C5:e B4:q G4; F | C5:e B4:q A4:e G4:q F4:q; E | F4:q E4 E4 r",
+    ],
+    9: [
+      "El atajo de medianoche",
+      "C swing 100",
+      "{Db}7 sustituye a {G}7 y el bajo baja de semitono en semitono. {F} y {B} siguen donde estaban: por eso el truco funciona.",
+      "Dm7 | F4:e A4:e C5:q A4:e D4:q.; Db7 | F4:e Ab4:e B4:h r:q; Cmaj7 | C5:e B4:e G4:h r:q; A7 | G4:e E4:e C#4:q E4:e G4:q.; Dm7 | A4:q C5:e E5:e C5:q A4:q; Db7 | Ab4:q F4:e Db4:e F4:q B4:q; Cmaj7 | E4:q G4:e B4:q. r:q; Cmaj7 | E4:h r",
+    ],
+  },
+  voice: {
+    4: [
+      "Dos hilos",
+      "C swing 100",
+      "Tercera y séptima, nada más. Con dos notas la banda sabe dónde estás y te sobran dos dedos para tomar café.",
+      "Dm7 | r:e F3+C4:e F3+C4:q r:h; G7 | F3+B3:q. F3+B3:e r:q F3+B3; Cmaj7 | E3+B3:q r:e E3+B3 E3+B3:h; A7 | r:e G3+C#4:e G3+C#4:q r:h; Dm7 | F3+C4:e F3+C4 r:q F3+C4:h; G7 | F3+B3:e F3+B3 r:q F3+B3:q. F3+B3:e; Cmaj7 | E3+B3:q. E3+B3:e D4:e C4 B3:q; Cmaj7 | E3+B3:h r",
+    ],
+    5: [
+      "Como un fuelle",
+      "C ballad 76",
+      "Una voz sube mientras la otra baja; después se juntan. Sigue las dos a la vez, como cuando miras a dos personas bailar.",
+      "C | E4+G4:q D4+A4 C4+C5:h; G | D4+B4:q. F4+A4:e G4:h; Am | E4+A4:q D4+B4:e D4+B4 C4+C5:h; F | A3+C5:q C4+A4 F4:q r; C | C4+E4:e C4+E4 B3+F4:q G3+G4:h; F | A3+F4:q C4+E4 A3+F4:h; G7 | B3+D4:q. G3+F4:e B3+D4:q F4; C | C4+E4:h. r:q",
+    ],
+    6: [
+      "Todo gira, {G} no",
+      "C ballad 72",
+      "{G} suena en cada compás y cada vez significa algo distinto: quinta, tercera, séptima, novena. Tócala igual y deja que el suelo se mueva.",
+      "C | C4+E4+G4:q E4:e G4:q. r:q; Eb | Bb3+Eb4+G4:q F4:e G4:q. r:q; Abmaj7 | C4+Eb4+G4:q Ab4:e G4:q. r:q; Am7 | C4+E4+G4:q A4:e G4:q. r:q; Fmaj7 | A3+E4+G4:q. A4:e C5:q G4; Em7 | B3+D4+G4:h B4:q G4:q; Dm7 G7 | A3+F4:q A4 B3+F4+G4:h; C | C4+E4+G4:h. r:q",
+    ],
+    7: [
+      "Llegar tarde a propósito",
+      "G ballad 69",
+      "Una nota del acorde anterior se queda colgada y cae cuando quiere. Preparar, sostener, soltar: respira con ella.",
+      "G | B3+D4+G4:h G4:q A4; D | A3+D4+G4:h A3+D4+F#4; Em | B3+E4+G4:h G4:q F#4; C | C4+E4+F#4:h C4+E4+G4:q r; G | B3+D4+G4:q. A4:e B4:h; Am | C4+E4+B4:h C4+E4+A4; D | C4+D4+G4:h C4+D4+F#4; G | B3+D4+G4:h. r:q",
+    ],
+    8: [
+      "Una rueda entre las manos",
+      "F swing 104",
+      "Siete acordes en dos posiciones. La mano apenas viaja y la rueda sigue girando. Contesta con la melodía cuando el acorde respire.",
+      "Gm7 | F3+Bb3+D4:q. F3+Bb3+D4:e r D4 F4:q; C7 | E3+Bb3+D4:q r:e E4 G4:q E4; Fmaj7 | E3+A3+C4:q. E3+A3+C4:e r C4 E4:q; Bbmaj7 | D3+A3+D4:h r; Em7b5 | D3+G3+Bb3:q. D3+G3+Bb3:e r Bb3 D4:q; A7 | C#3+G3+B3:e C#3+G3+B3 r C#4 E4:q C#4; Dm7 | C3+F3+A3:q. C3+F3+A3:e A3 C4 F4:q; Dm7 | D4:h r",
+    ],
+    9: [
+      "Viajar ligero",
+      "D ballad 76",
+      "Acordes de séptima con tres notas. La que falta es la quinta y nadie la echará de menos. Sube el volumen de la voz de arriba.",
+      "Dmaj7 | D3+C#4+F#4:q E4:e F#4:q. r:q; Bm7 | B2+A3+D4:q E4:e F#4:q. r:q; Em7 | E3+D4+G4:q. F#4:e G4:q B4; A7 | A3+G4+C#5:h. r:q; F#m7 | F#3+E4+A4:q B4:q A4:h; B7 | B3+A4+D#5:q C#5:q B4:h; Em7 A7 | E3+D4+G4:h A3+G4+C#5; Dmaj7 | D4+F#4+C#5:h. r:q",
+    ],
+  },
+  timing: {
+    3: [
+      "Un pie por delante",
+      "G latin 104",
+      "El acorde nuevo se adelanta una corchea. Esa prisa pequeña es la que hace mover los hombros en media música popular.",
+      "Gmaj7 | r:e B4 D5:q B4 r:e E4; Em7 | G4:q. E4:e B4:q r:e C5; Am7 | C5:q. A4:e E4:q r:e F#4; D7 | F#4:q. A4:e C5:q r:e B4; Gmaj7 | B4:q. D5:e B4:q r:e D5; Bm7 | D5:q. B4:e F#4:q r:e E4; Am7 D7 | E4:q A4:e C5 A4:q F#4:e G4; Gmaj7 | G4:h r",
+    ],
+    4: [
+      "Todavía no",
+      "C ballad 72",
+      "La banda llega a casa y tú te quedas un compás más en la puerta. Aguanta {F} con calma: cuando caiga, todos respirarán contigo.",
+      "Dm7 | A4:q. C5:e F4:h; G7 | G4:q. A4:e F4:h; Cmaj7 | F4:h. r:q; Cmaj7 | E4:h r; Am7 | C5:q. B4:e G4:h; Dm7 | F4:e A4 D5 C5 A4:h; G7 | B4:q. A4:e F4:h; Cmaj7 | F4:h E4; Cmaj7 | C4:h r",
+    ],
+    5: [
+      "Cinco despedidas",
+      "F ballad 76",
+      "La misma frase vuelve cinco veces y cada vez aterriza en otra nota: {A}, {C}, {E}, {G} y por fin {F}. Cada final dice algo distinto de ti.",
+      "Gm7 C7 | Bb4:q. G4:e E4 G4 Bb4:q; Fmaj7 | A4:h. r:q; Gm7 C7 | Bb4:q. G4:e E4 G4 Bb4:q; Fmaj7 | C5:h r; Gm7 C7 | Bb4:q. G4:e E4 G4 Bb4:q; Fmaj7 | E5:h. r:q; Gm7 C7 | Bb4:q. G4:e E4 G4 Bb4:q; Fmaj7 | G4:q. G4:e G4:h; Gm7 C7 | Bb4:q. G4:e E4 G4 Bb4:q; Fmaj7 | F4:h. r:q",
+    ],
+    6: [
+      "Tres caminos a la misma plaza",
+      "A fusion 92",
+      "{C} te espera tres veces. La primera bajas, la segunda subes por medio tono y la tercera saltas. El destino es igual; tú no.",
+      "Bm7b5 E7 | F4:e A4 D5:q E5:e D5 B4:q; Am7 | C5:h. r:q; Bm7b5 E7 | D5:e B4 F4:q G#4:q A#4:e B4; Am7 | C5:h. r:q; Bm7b5 E7 | A4:e F4 D4:q E4:e G#4 E4:q; Am7 | C5:h. r:q; Fmaj7 E7b9 | A4:q. C5:e B4 G#4 F4:q; Am7 | E4:h r",
+    ],
+    7: [
+      "Ya estoy en el siguiente",
+      "C swing 108",
+      "En la segunda mitad de algunos compases tocas el acorde que todavía no ha llegado. Di su nombre en voz alta y la banda acabará dándote la razón.",
+      "Cmaj7 | E4:e G4 B4:q C#5:e E5 C#5:q; A7 | A4:q. G4:e F4 A4 F4:q; Dm7 | D4:e F4 A4:q B4:e D5 B4:q; G7 | G4:q. F4:e E4 G4 E4:q; Cmaj7 | G4:q. E4:e D4:q r; Fmaj7 | A4:e C5 E5:q Ab4:e C5 Ab4:q; Fm6 | F4:q. Ab4:e G4:h; Cmaj7 | E4:h r",
+    ],
+    8: [
+      "Vals con zancada",
+      "D ballad 108 3",
+      "El compás es de tres y la melodía camina de dos en dos. El pie y la mano discuten dos compases y se reconcilian en el tercero.",
+      "D | F#4:q. A4:e A4:q; D | D5:q A4 F#4; G | B4:h D5:q; A7 | C#5:q. B4:e A4:q; D | A4:h F#4:q; Bm | r:q D4:h; Em7 | G4:h E4:q; A7 | r:q C#4:h; D | F#4:q. G4:e A4:q; G | B4:q A4 G4; A7 | E4:q. F#4:e G4:q; D | F#4:h r:q",
+    ],
+    9: [
+      "La casa tiene otra puerta",
+      "C ballad 80",
+      "Empiezas en {C} mayor, {E} baja a {Eb} y de pronto estás en {Bb}. Nadie ha anunciado la mudanza: solo se ha movido una nota.",
+      "Cmaj7 | E4:h G4:e B4:q.; Dm7 G7 | A4:q F4 F4:e G4 B4:q; Cmaj7 | E4:h. r:q; Cm7 | Eb4:h G4:e Bb4:q.; F7 | A4:h G4:e Eb4:q.; Bbmaj7 | D4:h F4:q A4:q; Gm7 | Bb4:q. A4:e F4:q D4; Cm7 F7 | Eb4:q G4 A4:e G4 Eb4:q; Bbmaj7 | D4:h. r:q",
+    ],
+  },
+};

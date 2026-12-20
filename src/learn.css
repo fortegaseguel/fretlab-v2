@@ -3256,3 +3256,206 @@ body:has(.floating-transport) .app-shell > main {
   font-size: 17px;
   line-height: 1.25;
 }
+
+/* ---------- Final piece, to play along ---------- */
+:root .app-shell .karaoke {
+  display: grid;
+  gap: 16px;
+}
+:root .app-shell .karaoke-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 10px 20px;
+}
+:root .app-shell .karaoke-head > div:first-child {
+  flex: 1 1 320px;
+}
+:root .app-shell .karaoke-head h2 {
+  margin: 0 0 4px;
+  font-size: 22px;
+}
+:root .app-shell .karaoke-head p {
+  max-width: 68ch;
+  margin: 0;
+  color: var(--muted);
+}
+:root .app-shell .karaoke-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+:root .app-shell .karaoke-now {
+  display: grid;
+  grid-template-columns: auto 1fr auto 1fr;
+  align-items: center;
+  gap: 8px 24px;
+  scroll-margin-top: 76px;
+}
+:root .app-shell .karaoke-play {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+:root .app-shell .karaoke-now p {
+  margin: 0;
+}
+:root .app-shell .karaoke-now small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+:root .app-shell .karaoke-now strong {
+  font-family: inherit;
+  font-size: 30px;
+  line-height: 1.15;
+}
+:root .app-shell .karaoke-now .karaoke-next {
+  text-align: right;
+}
+:root .app-shell .karaoke-next strong {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--muted);
+}
+:root .app-shell .karaoke-beats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 80px;
+  height: 40px;
+}
+:root .app-shell .karaoke-beats i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--line);
+}
+:root .app-shell .karaoke-beats i.on {
+  background: var(--accent);
+}
+:root .app-shell .karaoke-beats b {
+  font-size: 34px;
+  line-height: 1;
+  color: var(--accent);
+}
+:root .app-shell .karaoke-lines {
+  display: grid;
+  gap: 14px;
+}
+:root .app-shell .karaoke-line {
+  opacity: 0.5;
+}
+:root .app-shell .karaoke-line.now {
+  opacity: 1;
+}
+:root .app-shell .karaoke-chords {
+  display: flex;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+:root .app-shell .karaoke-chords span {
+  padding-left: 8px;
+}
+:root .app-shell .karaoke-chords small {
+  margin-right: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+:root .app-shell .karaoke-chords .current {
+  color: var(--accent);
+}
+/* One line reads from left to right, and every bar takes the same room. */
+:root .app-shell .karaoke .engraved-tablature {
+  display: flex;
+  gap: 0;
+  max-height: none;
+  overflow: visible;
+}
+:root .app-shell .karaoke .tab-measure {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 4px 0 8px;
+  border-right: 1px solid var(--tab-line);
+  border-radius: 0;
+  overflow: hidden;
+}
+:root .app-shell .karaoke .tab-staff-labels {
+  display: none;
+}
+:root .app-shell .karaoke .tab-measure .staff-event {
+  flex: calc(var(--tab-duration) * 100) 1 0;
+  width: 0;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+}
+/* The number sits where its note begins. */
+:root .app-shell .karaoke .tab-staff-string {
+  place-items: center start;
+}
+:root .app-shell .karaoke .tab-measure .staff-event .tab-staff-string,
+:root .app-shell .karaoke .tab-measure .staff-event .tab-staff-string:has(b) {
+  background: linear-gradient(to bottom, transparent 10px, var(--tab-line) 10px 11px, transparent 11px);
+}
+:root .app-shell .karaoke .tab-staff-string b {
+  padding-inline: 2px;
+}
+:root .app-shell .karaoke .staff-event:not(.sounding) .tab-staff-string b {
+  background: var(--surface);
+}
+:root .app-shell .karaoke .staff-event[data-passed] .tab-staff-string b {
+  color: var(--accent);
+}
+:root .app-shell .karaoke .tab-playhead {
+  position: absolute;
+  inset: 22px auto 8px calc(var(--bar-position) * 100%);
+  z-index: 3;
+  width: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+:root .app-shell .karaoke-end {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+:root .app-shell .karaoke-end p {
+  margin: 0;
+}
+/* Nothing may cover the tablature while the piece sounds. */
+:root .app-shell .lesson-view:has(.karaoke) {
+  row-gap: 18px;
+}
+:root .app-shell .lesson-view .karaoke .lesson-nav {
+  position: static;
+  margin: 0;
+  padding: 12px 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+@media (max-width: 760px) {
+  :root .app-shell .karaoke-now {
+    grid-template-columns: auto 1fr auto;
+  }
+  :root .app-shell .karaoke-play > small {
+    display: none;
+  }
+  :root .app-shell .karaoke-beats {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    height: 34px;
+  }
+}
+:root .app-shell .lesson-view > .karaoke {
+  margin-top: 14px;
+}

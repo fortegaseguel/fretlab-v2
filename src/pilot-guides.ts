@@ -26,7 +26,7 @@ export const thirds: PilotStage[] = [
     id: "22",
     title: "Reconocer la forma",
     concept:
-      "Las sextas son terceras dadas la vuelta, y en el mástil tienen solo dos formas. Si la sexta es mayor, los dedos se abren de una manera; si es menor, de otra, con un traste de diferencia. Entre las dos notas suele quedar una cuerda que no suena. Apágala y oirás la pareja limpia.",
+      "Las sextas son terceras dadas la vuelta. En cada pareja de cuerdas solo hay dos formas que aprender: una para la sexta mayor y otra, un traste más cerrada, para la menor. Si cambias de cuerdas el dibujo también cambia, pero el sonido te avisa de cuál toca. Entre las dos notas suele quedar una cuerda que no suena. Apágala y oirás la pareja limpia.",
     tasks: [
       "Toca la primera pareja y roza la cuerda de en medio para que no suene.",
       "Sube por las cuatro y fíjate en cuándo cambia la forma.",
@@ -190,7 +190,7 @@ export const triads: PilotStage[] = [
     id: "triadas-16",
     title: "Frases",
     concept:
-      "Un acorde no está obligado a acompañar. Si mueves la voz de arriba y le das ritmo, el bloque entero se convierte en frase. La mano toca tres notas y el oído sigue una.",
+      "Un acorde no está obligado a acompañar. Puedes convertirlo en frase de dos maneras. En bloque: mueve la voz de arriba, dale ritmo y el oído seguirá esa nota. O de una en una: toca la tríada suelta, en el orden que quieras, y enlázala con una nota vecina. El ejemplo hace lo primero y el estudio, lo segundo.",
     tasks: [
       "Canta la voz aguda de principio a fin.",
       "Toca los bloques y haz que esa voz sobresalga.",
@@ -217,7 +217,7 @@ export const triads: PilotStage[] = [
     id: "triadas-8",
     title: "Progresiones",
     concept:
-      "Aquí juntas varios enlaces seguidos. Al elegir bien las inversiones, el bajo no salta: hace un camino hacia la tónica. La progresión empieza a sonar pensada, aunque uses los acordes de siempre.",
+      "Aquí juntas varios enlaces seguidos. Al elegir bien las inversiones, el bajo no salta: hace un camino hacia la tónica. La progresión empieza a sonar pensada, aunque uses los acordes de siempre. En el estudio esa economía trabaja para el ritmo: como la mano izquierda casi no viaja, la derecha puede tocar funk sin parar.",
     tasks: [
       "Canta el bajo de toda la progresión.",
       "Toca los acordes sin perder ese camino.",

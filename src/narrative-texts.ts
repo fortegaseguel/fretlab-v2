@@ -155,19 +155,11 @@ Un compás de tres. | Grupos de dos por encima. | El vals tropieza con elegancia
 Cadencias que vuelven a la misma casa. | Una llegada que es también una salida. | La canción cambia de casa sin avisar. | Canta {E} y bájala a {Eb}. Esa nota abre la puerta.`,
 
   original: `
-La pentatónica menor. | Un camino corto para entrar y salir del dominante. | La cadencia cabe entera bajo la mano. | Toca la cadencia sin salir de la zona y escucha dónde descansa.
-La pentatónica menor. | Una nota cada vez sobre el dominante. | Oyes crecer la tensión y sabes qué dedo la causa. | Empieza por la versión más simple y no pases a otra hasta cantarla.
-La pentatónica en una posición. | Una nota nueva en cada paso. | Cuatro escalas se vuelven una sola con detalles. | Compara dos versiones y di qué dedo ha cambiado.
-Varias escalas menores. | El acorde como consejero. | Las notas cambian cuando cambia la armonía, y se agradece. | Escucha la base sola y marca dónde aparece la tensión.
-Una frase con su digitación. | Otra ruta para la misma música. | El mismo sonido con menos viaje. | Toca A y B con los ojos cerrados. ¿Cuál cuesta menos?
 La menor armónica. | Su versión vista desde el dominante. | Las mismas notas miran hacia la llegada. | Deja sonar {E}7 y busca {G#}. Desde ahí, vuelve a casa.
 La menor natural y la armónica. | Una tercera menor que da muchos hijos. | Aparecen colores modernos con dedos conocidos. | Sube por {A}, {B}, {C} y termina en {F#} y {G#}. Compara con la natural.
-Pentatónicas en su tónica. | La misma forma sobre otra fundamental. | El acorde estrena notas sin que tú estrenes digitación. | Deja sonar el acorde y prueba una forma conocida en otro traste.
-Arpegios y acordes de paso. | Voces que se dan la mano al cambiar. | La línea suena cosida. | Sigue {C} hasta {B} y {F} hasta {E}. Ahí está toda la costura.
 Los acordes de la tonalidad. | Uno que se disfraza de dominante. | Aparece un empujón donde no lo esperabas. | Canta {C}, súbela a {C#} y escucha cómo pide {D}.
 Los acordes de la tonalidad. | Uno prestado del modo menor. | La luz baja un instante y después vuelve. | Canta {A}, {Ab}, {G}. No hace falta más.
-Todos los recursos anteriores. | Un orden: una capa cada vez. | El mismo motivo crece hasta ser un solo. | Improvisa solo con la primera versión hasta que la armonía se oiga.
-La resolución a la tónica. | La ida hacia el dominante, con muchos colores. | Vas y vuelves, y cada viaje suena distinto. | Canta {D}, {C#}, {D}. Todo lo demás adorna esas tres notas.`,
+Todos los recursos anteriores. | Un orden: una capa cada vez. | El mismo motivo crece hasta ser un solo. | Improvisa solo con la primera versión hasta que la armonía se oiga.`,
 
   interchange: `
 Una tonalidad mayor. | Su gemela menor, con la misma tónica. | La casa es la misma y alguien ha bajado la luz. | Sube en mayor y baja en menor sin cambiar de tónica.
@@ -313,9 +305,23 @@ export const playTexts: Record<string, string[]> = {
     "Elige la tercera del acorde que viene y llega a ella un poco antes que la base.",
     "Sostén {Ab} mientras puedas y deja que caiga cuando llegue la tónica.",
   ],
-  original: ["Toma dos notas del ejemplo, dales la vuelta y conserva el ritmo. A partir de ahí, sigue tú."],
-  pent: ["Haz una pregunta con tres notas de la pentatónica. Contéstala con las mismas notas y otro ritmo."],
+  original: [
+    "Improvisa dos compases descansando en {A} y dos descansando en {E}, con las mismas notas.",
+    "Elige cuatro notas de {A} menor melódica y tócalas sobre tres acordes distintos.",
+    "Improvisa sobre {A}m7 y, en la vuelta siguiente, cambia {C} por {C#}. Sal siempre hacia {D}.",
+    "Toca una frase que termine en {A} sobre {F}. Repítela igual sobre {F}m, terminando en {Ab}.",
+    "Toca la progresión tres veces con el mismo motivo y añade una sola cosa en cada vuelta.",
+  ],
+  pent: [
+    "Improvisa con la pentatónica y guarda {G#} para el dominante. Que suene una sola vez y que suba a {A}.",
+    "Toca la misma frase sobre {A}m, {D}7 y {E}7. Cambia solo la nota que te pida cada acorde.",
+    "Elige una frase en menor natural. Cuando llegue {E}7, tócala otra vez con {G#} en lugar de {G}.",
+    "Improvisa con una pentatónica y muévela de sitio sin que cambie el acorde. Termina siempre en {E}.",
+  ],
   voice: [
-    "Deja una nota quieta y mueve la otra por el camino más corto. Cuando llegue el acorde, sonríe: ya estabas ahí.",
+    "Improvisa con dos notas por acorde. Una tiene que quedarse cerca: {G} y {G#} alrededor de {A}.",
+    "Toca la misma frase en dos zonas del mástil y quédate con la más cómoda.",
+    "Toca solo séptimas que caen en terceras: {C} hasta {B} y {F} hasta {E}. Después rellena el camino.",
+    "Sal hacia {A}7 por {C#} y vuelve por {C#}. Lo que pase en medio lo decides tú.",
   ],
 };

@@ -1,15 +1,15 @@
 import { PassageLab } from "./PassageLab";
 import { neutral } from "../expression";
 import { canSwing, interpret, swing, swingStyles, swungBeats, unswung } from "../interpretation";
-import { compVoicings } from "../voicing";
+import { accompany } from "../accompaniment";
 import { TheoryDesk } from "./TheoryDesk";
 import { usePreference } from "../preferences";
 import { upcomingAttacks } from "../next-attack";
 import { defaultMix, toneLabels, type Tone } from "../clean-audio";
-import { backingEvents as styledBacking, STYLES, type StyleId } from "../style-backing";
+import { STYLES, type StyleId } from "../style-backing";
 import { ChordStrip } from "./ChordStrip";
 import { scoreMeasures, measureIndex } from "./score-measures";
-import { inferHarmony, backingEvents, formulas, chordName } from "../harmonic-map";
+import { inferHarmony, formulas, chordName } from "../harmonic-map";
 import { FloatingTransport } from "./FloatingTransport";
 import { useEffect, useRef } from "react";
 import { Panels } from "./Panels";
@@ -125,10 +125,6 @@ export function Instrument({
   }, [written]);
   const [respond, setRespond] = useState(false);
   const [request, setRequest] = useState(0);
-  const voicings = useMemo(
-    () => compVoicings(harmony.map((h) => ({ root: h.root, intervals: formulas[h.quality] }))),
-    [harmony],
-  );
   const audible = useMemo(
     () => ({
       ...score,
@@ -136,27 +132,7 @@ export function Instrument({
         ...[(muted ? melody : written).filter((e) => !respond || e.startTick < measures[2].start)]
           .map((events) => (swinging ? swing(events) : events))[0]
           .map((e) => (expressive ? e : neutral(e))),
-        ...(backing
-          ? style === "plain"
-            ? backingEvents(harmony)
-            : harmony.flatMap((h, i) =>
-                styledBacking(
-                  [
-                    {
-                      root: h.root,
-                      intervals: formulas[h.quality],
-                      duration: (h.end - h.start) / 480,
-                      voicing: voicings[i],
-                      next: harmony[(i + 1) % harmony.length].root,
-                    },
-                  ],
-                  style,
-                  undefined,
-                  undefined,
-                  score.beatsPerBar,
-                ).map((e) => ({ ...e, id: h.start + ":" + e.id, startTick: e.startTick + h.start })),
-              )
-          : []),
+        ...(backing ? accompany(harmony, style, score.beatsPerBar) : []),
         ...(click
           ? measures.flatMap((m) => {
               const d = m.denominator ?? 4;
@@ -174,21 +150,7 @@ export function Instrument({
           : []),
       ],
     }),
-    [
-      respond,
-      expressive,
-      melody,
-      written,
-      swinging,
-      score,
-      muted,
-      backing,
-      harmony,
-      voicings,
-      click,
-      measures,
-      style,
-    ],
+    [respond, expressive, melody, written, swinging, score, muted, backing, harmony, click, measures, style],
   );
   const t = useTransport(audible, bpm, loop, range, mix, tone, countIn);
   // Views follow the written rhythm even when the sound is swung.
