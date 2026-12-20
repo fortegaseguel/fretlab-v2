@@ -58,7 +58,7 @@ La app sigue en Jarvis. Un túnel de Cloudflare (`cloudflared`) sale desde allí
 Pasos, una sola vez, con las protecciones de [SEGURIDAD.md](SEGURIDAD.md) ya instaladas:
 
 1. En Cloudflare, añadir `fretlab.online` con el plan gratuito. En Namecheap, en «Nameservers», elegir «Custom DNS» y poner los dos que indique Cloudflare. Esperar a que el dominio aparezca como activo.
-2. En `/data/Projects/fretlab-v2/.env` de Jarvis, añadir `FRETLAB_INVITE_CODE=...` y publicar con `npm run deploy:jarvis`.
+2. Publicar con `npm run deploy:jarvis` y configurar el correo del registro ([CUENTAS.md](CUENTAS.md#el-correo-que-envía-los-códigos)).
 3. En Jarvis, `cloudflared tunnel login`. Muestra una dirección: se abre, se entra en Cloudflare y se elige el dominio.
 4. En Jarvis, `./deploy/setup-tunnel.sh fretlab.online`. Se detiene si el registro está abierto a cualquiera.
 

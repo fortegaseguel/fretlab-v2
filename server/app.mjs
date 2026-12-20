@@ -1,7 +1,8 @@
 // Accounts and progress. No dependencies: Node's own http, crypto and sqlite.
-import { createHash, randomBytes, randomUUID, scrypt, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, randomInt, randomUUID, scrypt, timingSafeEqual } from "node:crypto";
 import { createServer } from "node:http";
 import { promisify } from "node:util";
+import { sendMail } from "./mail.mjs";
 
 const DAY = 86400;
 const SESSION_DAYS = 180;
@@ -52,6 +53,10 @@ export function networkOf(address) {
   );
 }
 
+const emailKey = (email) => (typeof email === "string" ? email.trim().toLowerCase() : "");
+const validEmail = (email) =>
+  email.length <= 200 && /^[^\s@<>,;:"()[\]\\]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(email);
+
 class Refusal extends Error {
   constructor(status, message) {
     super(message);
@@ -71,13 +76,15 @@ export function createSchema(db) {
     CREATE TABLE IF NOT EXISTS progress (
       user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
       rev INTEGER NOT NULL, data TEXT NOT NULL, updated_at INTEGER NOT NULL);
+    CREATE UNIQUE INDEX IF NOT EXISTS users_email ON users(email) WHERE username IS NOT NULL AND email <> '';
   `);
 }
 
 /**
  * People sign in with a user name and a password. Google is paused: it only appears when `config`
  * has publicUrl, clientId and clientSecret.
- * With `inviteCode`, only those who know it can create an account.
+ * With `mail`, a new account needs a code sent to the person's address. Without it, `inviteCode`
+ * limits who can create one.
  * `provider` and `now` are replaced by the tests.
  */
 export function createApp({ db, config, provider = google, now = () => Math.floor(Date.now() / 1000) }) {
@@ -110,8 +117,9 @@ export function createApp({ db, config, provider = google, now = () => Math.floo
     ),
     byUsername: db.prepare("SELECT id, name, password_hash FROM users WHERE username = ?"),
     register: db.prepare(
-      "INSERT INTO users (id, name, username, password_hash, created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
+      "INSERT INTO users (id, name, username, password_hash, email, created_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
     ),
+    byEmail: db.prepare("SELECT name FROM users WHERE email = ? AND username IS NOT NULL"),
     forget: db.prepare("DELETE FROM users WHERE id = ?"),
   };
 
@@ -272,26 +280,87 @@ export function createApp({ db, config, provider = google, now = () => Math.floo
   // Compared when the name does not exist, so that the answer takes the same time.
   const nobody = hashPassword(secret());
 
-  async function register(req, res) {
-    requireOrigin(req);
-    const { username, password, invite } = (await body(req)) ?? {};
+  /** Codes waiting to be used, by address. They are lost if the service restarts: another is asked for. */
+  const codes = new Map();
+  const CODE_LIFE = 15 * 60,
+    DAILY_MAIL = 200;
+  let sent = [];
+  function requireUsername(username) {
     if (!validUsername(username))
       throw new Refusal(
         400,
         "El usuario lleva entre 3 y 24 letras, números, puntos o guiones, sin espacios.",
       );
+    if (sql.byUsername.get(usernameKey(username)))
+      throw new Refusal(409, "Ese usuario ya existe. Elige otro.");
+  }
+  /** Sends the code that proves the address belongs to whoever is signing up. */
+  async function sendCode(req, res) {
+    requireOrigin(req);
+    if (!config.mail) throw new Refusal(404, "El registro por correo no está configurado");
+    const { username, email } = (await body(req)) ?? {};
+    const to = emailKey(email);
+    const from = "mail " + addressOf(req),
+      box = "box " + to;
+    requirePatience([[from, 10]]);
+    requireUsername(username);
+    if (!validEmail(to)) throw new Refusal(400, "Revisa el correo: no parece una dirección.");
+    requirePatience([[box, 3]]);
+    // The mailbox that sends has a daily limit, and nobody should be able to use it all up for long.
+    sent = sent.filter((t) => t > now() - DAY);
+    if (sent.length >= DAILY_MAIL)
+      throw new Refusal(503, "Hoy ya no puedo enviar más correos. Prueba mañana.");
+    count(from);
+    count(box);
+    sent.push(now());
+    const known = sql.byEmail.get(to);
+    const code = String(randomInt(1e6)).padStart(6, "0");
+    // The page says the same in both cases: only the owner of the address learns that it has an account.
+    const message = known
+      ? {
+          subject: "Ya tienes cuenta en FretLab",
+          text: `Hola.\n\nAlguien, quizá tú, ha querido crear una cuenta de FretLab con este correo. Ya tienes una: tu usuario es ${known.name}. Entra con él y con tu contraseña.\n\nSi no has sido tú, no tienes que hacer nada.\n`,
+        }
+      : {
+          subject: "Tu código de FretLab",
+          text: `Hola, ${username.normalize("NFC")}.\n\nTu código para crear la cuenta de FretLab es:\n\n${code}\n\nEscríbelo en la página. Vale durante 15 minutos.\n\nSi no lo has pedido tú, no tienes que hacer nada.\n`,
+        };
+    try {
+      await sendMail(config.mail, { to, ...message });
+    } catch (e) {
+      console.error("No se envió el correo:", e.message);
+      throw new Refusal(503, "No he podido enviar el correo. Revisa la dirección o prueba más tarde.");
+    }
+    for (const [key, { until }] of codes) if (until <= now()) codes.delete(key);
+    if (!known) codes.set(to, { code: hash(code), until: now() + CODE_LIFE, tries: 0 });
+    json(res, 202, {});
+  }
+  function checkCode(email, code) {
+    const waiting = codes.get(email);
+    const usable = waiting && waiting.until > now() && waiting.tries < 5;
+    if (waiting) waiting.tries++;
+    if (!usable || !same(hash(String(code ?? "").replace(/\s/g, "")), waiting.code))
+      throw new Refusal(403, "Ese código no vale o ha caducado. Revísalo o pide otro.");
+  }
+
+  async function register(req, res) {
+    requireOrigin(req);
+    const { username, password, invite, email, code } = (await body(req)) ?? {};
+    requireUsername(username);
     if (!validPassword(password)) throw new Refusal(400, "La contraseña necesita al menos 8 caracteres.");
     const from = "new " + addressOf(req);
     requirePatience([[from, 10]]);
     count(from);
-    if (config.inviteCode && !same(hash(String(invite ?? "").trim()), hash(config.inviteCode)))
+    const address = config.mail ? emailKey(email) : "";
+    if (config.mail) checkCode(address, code);
+    else if (config.inviteCode && !same(hash(String(invite ?? "").trim()), hash(config.inviteCode)))
       throw new Refusal(403, "Ese código de invitación no es válido.");
     const name = username.normalize("NFC"),
       id = randomUUID();
-    if (sql.byUsername.get(usernameKey(name))) throw new Refusal(409, "Ese usuario ya existe. Elige otro.");
     const stored = await guarded(() => hashPassword(password));
-    if (!sql.register.run(id, name, usernameKey(name), stored, now()).changes)
+    if (!sql.register.run(id, name, usernameKey(name), stored, address, now()).changes)
       throw new Refusal(409, "Ese usuario ya existe. Elige otro.");
+    codes.delete(address);
     json(res, 201, {}, { "Set-Cookie": openSession(req, id) });
   }
   async function login(req, res) {
@@ -357,9 +426,16 @@ export function createApp({ db, config, provider = google, now = () => Math.floo
 
   const routes = {
     "GET /api/session": (req, res) =>
-      json(res, 200, { login: true, google: googleOn, invite: !!config.inviteCode, user: userOf(req) }),
+      json(res, 200, {
+        login: true,
+        google: googleOn,
+        mail: !!config.mail,
+        invite: !config.mail && !!config.inviteCode,
+        user: userOf(req),
+      }),
     "GET /api/auth/google": startLogin,
     "GET /api/auth/callback": finishLogin,
+    "POST /api/register/code": sendCode,
     "POST /api/register": register,
     "POST /api/login": login,
     "POST /api/logout": (req, res) => {
@@ -375,7 +451,7 @@ export function createApp({ db, config, provider = google, now = () => Math.floo
       json(res, 200, {}, { "Set-Cookie": cookie(req, nameOf(req), "", "/", 0) });
     },
   };
-  return createServer(async (req, res) => {
+  const server = createServer(async (req, res) => {
     try {
       const url = new URL(req.url, "http://fretlab");
       const route = routes[req.method + " " + url.pathname];
@@ -388,4 +464,7 @@ export function createApp({ db, config, provider = google, now = () => Math.floo
       json(res, e.status ?? 500, { error: e.status ? e.message : "Error interno" }, { Connection: "close" });
     }
   });
+  // Node closes a database that nobody holds, even with its statements in use.
+  server.database = db;
+  return server;
 }

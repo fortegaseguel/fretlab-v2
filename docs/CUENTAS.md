@@ -4,9 +4,27 @@ Sin cuenta, el avance vive en el navegador. Con cuenta, vive además en el servi
 
 ## Usuario y contraseña
 
-Se crea la cuenta desde «Entrar». Si `.env` tiene `FRETLAB_INVITE_CODE`, hace falta además ese código de invitación; sin esa línea, puede registrarse cualquiera. Cambiar el código no afecta a las cuentas ya creadas. Pide un usuario (3 a 24 letras, números, puntos o guiones) y una contraseña de 8 caracteres o más. Mayúsculas y minúsculas valen lo mismo en el usuario.
+Se crea la cuenta desde «Entrar», con un usuario (3 a 24 letras, números, puntos o guiones), un correo y una contraseña de 8 caracteres o más. Llega un código de 6 cifras al correo y se escribe en la página. Mayúsculas y minúsculas valen lo mismo en el usuario y en el correo.
 
-- No pide correo, así que no hay recuperación automática. Para poner una contraseña nueva, en Jarvis:
+- El código vale 15 minutos, cinco intentos y una sola cuenta. Se piden como mucho 3 para un mismo correo y 10 desde una misma dirección cada cuarto de hora, y 200 al día entre todos.
+- Si el correo ya tiene cuenta, la página responde lo mismo y el mensaje le recuerda su usuario a quien lo recibe.
+- Practicar sin cuenta sigue siendo posible.
+
+### El correo que envía los códigos
+
+Los envía una cuenta de Gmail con una contraseña de aplicación:
+
+1. La cuenta de Google necesita la verificación en dos pasos.
+2. En [Contraseñas de aplicaciones](https://myaccount.google.com/apppasswords), crear una llamada «FretLab». Son 16 letras.
+3. Desde el notebook, `ssh -t jarvis /data/Projects/fretlab-v2/deploy/setup-mail.sh`. Pide las dos cosas, envía un correo de prueba y solo entonces las guarda en `.env` de Jarvis.
+
+Quien se registre verá esa dirección como remitente. Para dejar de usarla, se borra la contraseña en la misma página de Google.
+
+Sin correo configurado, el registro pide el código de `FRETLAB_INVITE_CODE`, y sin ninguno de los dos queda abierto a cualquiera.
+
+### Otros detalles
+
+- Todavía no hay recuperación automática de la contraseña. Para poner una contraseña nueva, en Jarvis:
 
   ```
   cd /data/Projects/fretlab-v2
@@ -35,7 +53,7 @@ Sin estos pasos no aparece el botón de Google. Una cuenta de Google y una de us
    GOOGLE_CLIENT_SECRET=...
    ```
 
-4. El servicio de cuentas no tiene salida a internet y Google la necesita: hay que añadirle en `compose.yaml` una red con salida y permitirla en `deploy/fretlab.nft`.
+4. El servicio de cuentas solo puede enviar correo. Google necesita además el puerto 443: hay que permitirlo en `deploy/fretlab.nft` para `fretlab-mail` y repetir `./deploy/harden.sh`.
 5. Publicar de nuevo con `npm run deploy:jarvis`.
 
 Cada dirección tiene su propio almacenamiento en el navegador. Lo practicado sin cuenta en `fretlab.local` no aparece al abrir la dirección pública.
@@ -43,7 +61,7 @@ Cada dirección tiene su propio almacenamiento en el navegador. Lo practicado si
 ## Cómo funciona
 
 - `server/` es un servicio de Node sin dependencias, con SQLite en el volumen `accounts`. Usa la misma imagen que la web y solo se llega a él por `/api/`.
-- Guarda el usuario, el avance y la contraseña derivada con scrypt, nunca la original. Con Google guardaría nombre, correo e identificador. De la sesión guarda solo un resumen criptográfico; la cookie no se puede leer desde la página.
+- Guarda el usuario, el correo, el avance y la contraseña derivada con scrypt, nunca la original. Con Google guardaría nombre, correo e identificador. De la sesión guarda solo un resumen criptográfico; la cookie no se puede leer desde la página.
 - `src/account.ts` cambia lo que hay en el navegador cuando cambia la persona. Al cerrar sesión no queda nada suyo en ese dispositivo.
 - `src/sync.ts` une los cambios de dos dispositivos: los pasos practicados solo se suman, las piezas se unen una a una y en los ajustes gana el último cambio.
 - Si no hay conexión, se sigue practicando y el avance se envía después.

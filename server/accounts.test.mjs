@@ -4,6 +4,8 @@ import { after, before, test } from "node:test";
 import { DatabaseSync } from "node:sqlite";
 import { createApp, networkOf } from "./app.mjs";
 import { fakeGoogle } from "./fake-google.mjs";
+import { fakeMail } from "./fake-mail.mjs";
+import { mailConfig } from "./mail.mjs";
 
 const google = fakeGoogle();
 let server, base, db;
@@ -61,6 +63,7 @@ test("a guest has no account and no progress", async () => {
   assert.deepEqual(await (await b.go("/api/session")).json(), {
     login: true,
     google: true,
+    mail: false,
     invite: false,
     user: null,
   });
@@ -202,6 +205,7 @@ test("works without Google and protects the cookie over https", async () => {
   assert.deepEqual(await (await fetch(off.at + "/api/session")).json(), {
     login: true,
     google: false,
+    mail: false,
     invite: false,
     user: null,
   });
@@ -265,4 +269,80 @@ test("with an invitation code, only who knows it signs up, at home and on the pu
   assert.match(home.headers.get("set-cookie"), /^fretlab_session=.*SameSite=Lax$/);
   s.close();
   s.closeAllConnections();
+});
+test("signs up with a code sent by mail", async () => {
+  const post = fakeMail();
+  const mail = await post.listen();
+  let time = clock;
+  const store = new DatabaseSync(":memory:");
+  const s = createApp({ db: store, config: { mail, inviteCode: "ya-no-cuenta" }, now: () => time });
+  await new Promise((r) => s.listen(0, "127.0.0.1", r));
+  const at = "http://127.0.0.1:" + s.address().port;
+  const send = (path, body, ip = "203.0.113.1") =>
+    fetch(at + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", origin: at, "x-real-ip": ip },
+      body: JSON.stringify(body),
+    });
+  const ask = (username, email, ip) => send("/api/register/code", { username, email }, ip);
+  const session = await (await fetch(at + "/api/session")).json();
+  assert.deepEqual([session.mail, session.invite], [true, false]);
+
+  assert.equal((await ask("Nico", " Nico@Example.com ")).status, 202);
+  const [first] = post.inbox;
+  assert.equal(first.to, "nico@example.com");
+  assert.match(first.text, /Hola, Nico/);
+  assert.ok(!first.head.includes(first.code), "the subject does not show the code");
+  const nico = { username: "Nico", password: "cuerda-de-mi", email: "nico@example.com" };
+  assert.equal((await send("/api/register", nico)).status, 403);
+  assert.equal(
+    (await send("/api/register", { ...nico, email: "otra@example.com", code: first.code })).status,
+    403,
+  );
+  const code = first.code.slice(0, 3) + " " + first.code.slice(3);
+  assert.equal((await send("/api/register", { ...nico, code })).status, 201);
+  assert.equal((await send("/api/register", { ...nico, username: "Nico2", code })).status, 403, "used once");
+  assert.equal((await send("/api/login", nico)).status, 200);
+
+  // The page does not say that an address has an account; its owner does learn it.
+  assert.equal((await ask("Otro", "nico@example.com")).status, 202);
+  assert.equal(post.inbox[1].code, undefined);
+  assert.match(post.inbox[1].text, /tu usuario es Nico/);
+
+  // Five tries, and fifteen minutes.
+  const ana = { username: "Ana", password: "cuerda-de-la", email: "ana@example.com" };
+  await ask("Ana", ana.email, "203.0.113.2");
+  const wrong = String((Number(post.inbox.at(-1).code) + 1) % 1e6).padStart(6, "0");
+  for (let i = 0; i < 5; i++)
+    assert.equal((await send("/api/register", { ...ana, code: wrong }, "203.0.113.2")).status, 403);
+  const spent = { ...ana, code: post.inbox.at(-1).code };
+  assert.equal((await send("/api/register", spent, "203.0.113.2")).status, 403);
+  await ask("Ana", ana.email, "203.0.113.3");
+  time += 15 * 60;
+  const late = { ...ana, code: post.inbox.at(-1).code };
+  assert.equal((await send("/api/register", late, "203.0.113.3")).status, 403);
+
+  for (const bad of ["", "sin-arroba", "a@b", "a@b.com>\r\nRCPT TO:<c@d.com", "a b@c.com", "a@b.com,c@d.com"])
+    assert.equal((await ask("Leo", bad, "203.0.113.4")).status, 400, bad);
+  assert.equal((await ask("nico", "leo@example.com", "203.0.113.4")).status, 409);
+  const before = post.inbox.length;
+  const same = [];
+  for (let i = 0; i < 5; i++) same.push((await ask("Leo", "leo@example.com", "198.51.100." + i)).status);
+  assert.deepEqual(same, [202, 202, 202, 429, 429], "one mailbox is not flooded");
+  const many = [];
+  for (let i = 0; i < 12; i++) many.push((await ask("Leo", `p${i}@example.com`, "203.0.113.9")).status);
+  assert.deepEqual(many.slice(9), [202, 429, 429], "one visitor does not write to everybody");
+  assert.equal(post.inbox.length, before + 13);
+  post.refuse = true;
+  const failed = await ask("Leo", "fallo@example.com", "203.0.113.10");
+  assert.equal(failed.status, 503);
+  assert.ok(!(await failed.text()).includes("535"));
+  post.server.close();
+  s.close();
+  s.closeAllConnections();
+});
+test("mail is off until there is an account to send from", () => {
+  assert.equal(mailConfig({ SMTP_USER: "a@gmail.com" }), null);
+  const { password, host, port } = mailConfig({ SMTP_USER: "a@gmail.com", SMTP_PASSWORD: "abcd efgh" });
+  assert.deepEqual([password, host, port], ["abcdefgh", "smtp.gmail.com", 465]);
 });
