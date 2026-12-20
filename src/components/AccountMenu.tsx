@@ -36,7 +36,7 @@ export const openLogin = (kind: "login" | "register" = "login") =>
   window.dispatchEvent(new CustomEvent(OPEN, { detail: kind }));
 /** User name and password, to enter or to create the account. */
 export function LoginDialog() {
-  const { google } = useAccount();
+  const { google, invite } = useAccount();
   const dialog = useRef<HTMLDialogElement>(null);
   const [kind, setKind] = useState<"login" | "register">("login");
   const [visible, setVisible] = useState(false);
@@ -65,7 +65,12 @@ export function LoginDialog() {
           const data = new FormData(e.currentTarget);
           setBusy(true);
           setProblem("");
-          const wrong = await enter(kind, String(data.get("username")).trim(), String(data.get("password")));
+          const wrong = await enter(
+            kind,
+            String(data.get("username")).trim(),
+            String(data.get("password")),
+            creating && invite ? String(data.get("invite")).trim() : undefined,
+          );
           if (!wrong) return;
           setProblem(wrong);
           setBusy(false);
@@ -100,12 +105,19 @@ export function LoginDialog() {
             maxLength={200}
           />
         </label>
+        {creating && invite && (
+          <label>
+            Código de invitación
+            <input name="invite" autoComplete="off" autoCapitalize="none" spellCheck={false} required />
+          </label>
+        )}
         <label className="show-password">
           <input type="checkbox" checked={visible} onChange={(e) => setVisible(e.target.checked)} />
           Ver la contraseña
         </label>
         {creating && (
           <p className="muted">
+            {invite && "Para crear una cuenta hace falta una invitación. Sin cuenta puedes practicar igual. "}
             Mínimo 8 caracteres. Usa una que no tengas en otros sitios y guárdala: no pido correo, así que no
             puedo enviarte otra.
           </p>

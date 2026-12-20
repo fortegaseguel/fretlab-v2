@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { get } from "node:http";
 import { after, before, test } from "node:test";
 import { DatabaseSync } from "node:sqlite";
-import { createApp } from "./app.mjs";
+import { createApp, networkOf } from "./app.mjs";
 import { fakeGoogle } from "./fake-google.mjs";
 
 const google = fakeGoogle();
@@ -58,7 +58,12 @@ const ana = { sub: "a", name: "Ana", email: "ana@example.com" },
 
 test("a guest has no account and no progress", async () => {
   const b = browser();
-  assert.deepEqual(await (await b.go("/api/session")).json(), { login: true, google: true, user: null });
+  assert.deepEqual(await (await b.go("/api/session")).json(), {
+    login: true,
+    google: true,
+    invite: false,
+    user: null,
+  });
   assert.equal((await b.go("/api/progress")).status, 401);
   assert.equal((await b.send("PUT", "/api/progress", { rev: 0, data: {} })).status, 401);
 });
@@ -197,6 +202,7 @@ test("works without Google and protects the cookie over https", async () => {
   assert.deepEqual(await (await fetch(off.at + "/api/session")).json(), {
     login: true,
     google: false,
+    invite: false,
     user: null,
   });
   assert.equal((await fetch(off.at + "/api/auth/google", { redirect: "manual" })).status, 404);
@@ -216,4 +222,47 @@ test("works without Google and protects the cookie over https", async () => {
     s.close();
     s.closeAllConnections();
   }
+});
+test("counts attempts by visitor and by name", async () => {
+  const b = browser();
+  const enter = (ip, password) =>
+    b.go("/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", origin: base, "x-real-ip": ip },
+      body: JSON.stringify({ username: "Nico_7", password }),
+    });
+  clock += 60 * 60;
+  for (let i = 0; i < 8; i++) assert.equal((await enter("203.0.113.5", "mala-mala")).status, 401);
+  assert.equal((await enter("203.0.113.5", "cuerda-de-mi")).status, 429);
+  assert.equal((await enter("203.0.113.6", "cuerda-de-mi")).status, 200, "another visitor still enters");
+  for (let i = 0; i < 40; i++) await enter("198.51.100." + i, "mala-mala");
+  assert.equal((await enter("203.0.113.7", "cuerda-de-mi")).status, 429, "many addresses against one name");
+  clock -= 60 * 60;
+  assert.equal(networkOf("2001:db8:1:2:aaaa::1"), networkOf("2001:0db8:1:2:bbbb:0:0:9"));
+  assert.notEqual(networkOf("2001:db8:1:2::1"), networkOf("2001:db8:1:3::1"));
+  assert.equal(networkOf("2001:db8::1"), "2001:db8:0:0::/64");
+  assert.equal(networkOf("203.0.113.5"), "203.0.113.5");
+});
+test("with an invitation code, only who knows it signs up, at home and on the public address", async () => {
+  const s = createApp({ db: new DatabaseSync(":memory:"), config: { inviteCode: "seis-cuerdas" } });
+  await new Promise((r) => s.listen(0, "127.0.0.1", r));
+  const at = "http://127.0.0.1:" + s.address().port;
+  const send = (path, body, proto) =>
+    fetch(at + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", origin: at, "x-forwarded-proto": proto },
+      body: JSON.stringify(body),
+    });
+  const person = { username: "Nico", password: "cuerda-de-mi" };
+  assert.equal((await (await fetch(at + "/api/session")).json()).invite, true);
+  assert.equal((await send("/api/register", person, "https")).status, 403);
+  assert.equal((await send("/api/register", { ...person, invite: "otro" }, "https")).status, 403);
+  const made = await send("/api/register", { ...person, invite: " seis-cuerdas " }, "https");
+  assert.equal(made.status, 201);
+  assert.match(made.headers.get("set-cookie"), /^__Host-fretlab=.*; Secure$/);
+  const home = await send("/api/login", person, "http");
+  assert.equal(home.status, 200);
+  assert.match(home.headers.get("set-cookie"), /^fretlab_session=.*SameSite=Lax$/);
+  s.close();
+  s.closeAllConnections();
 });

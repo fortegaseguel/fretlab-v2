@@ -1,0 +1,10 @@
+[Unit]
+Description=FretLab: reconstruir la versión publicada con los últimos parches
+Requires=docker.service
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+User=hermes
+Nice=10
+ExecStart=/data/Projects/fretlab-v2/deploy/update-from-github.sh --same

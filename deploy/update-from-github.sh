@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Publishes FretLab V2 on Jarvis: fetch from GitHub, build, test, switch and verify.
+# With --same it rebuilds what is already published, with the latest patches of its base images.
 # From the notebook use deploy/deploy-to-jarvis.sh. On Jarvis run this file directly.
 set -Eeuo pipefail
 
 main() {
-  local branch="${1:-main}"
+  local branch="${1:-main}" target build=(--pull)
   local host="${FRETLAB_DEPLOY_HOSTNAME:-hermes-HP-ProDesk-400-G5-SFF}"
   local repository="${FRETLAB_DEPLOY_REPOSITORY:-https://github.com/fortegaseguel/fretlab-v2.git}"
   local dir="${FRETLAB_DEPLOY_DIR:-/data/Projects/fretlab-v2}"
@@ -22,14 +23,19 @@ main() {
   local before
   before="$(git rev-parse HEAD)"
   git fetch --prune origin
-  git checkout --quiet --force --detach "origin/$branch"
+  target="origin/$branch"
+  if [[ "$branch" == --same ]]; then
+    target="$before"
+    build+=(--no-cache)
+  fi
+  git checkout --quiet --force --detach "$target"
   FRETLAB_REVISION="$(git rev-parse HEAD)"
   export FRETLAB_REVISION
   [[ -f .env ]] || printf 'FRETLAB_BIND_IP=0.0.0.0\nFRETLAB_PORT=80\n' > .env
   echo "==> $(hostname) · rama $branch · revisión $FRETLAB_REVISION"
 
   # The published version keeps running while the new one is built and tested.
-  FRETLAB_IMAGE=fretlab-v2:candidate BUILDX_NO_DEFAULT_ATTESTATIONS=1 docker compose build
+  FRETLAB_IMAGE=fretlab-v2:candidate BUILDX_NO_DEFAULT_ATTESTATIONS=1 docker compose build "${build[@]}"
   bash deploy/smoke.sh fretlab-v2:candidate "$FRETLAB_REVISION"
 
   local previous='' discarded='' v1=()

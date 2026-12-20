@@ -18,6 +18,8 @@ export type Account = {
   login: boolean;
   /** Google is paused until the app has a public address. */
   google: boolean;
+  /** Creating an account asks for an invitation code. */
+  invite: boolean;
   user: User | null;
   sync: SyncState;
   /** Practice without an account found on this device when signing in. */
@@ -38,7 +40,7 @@ const read = <T>(key: string, fallback: T): T => {
 const write = (key: string, value: unknown) => store.setItem(key, JSON.stringify(value));
 
 // ---- State for the interface ----
-let state: Account = { login: false, google: false, user: null, sync: "saved", guest: null };
+let state: Account = { login: false, google: false, invite: false, user: null, sync: "saved", guest: null };
 const listeners = new Set<() => void>();
 function set(change: Partial<Account>) {
   state = { ...state, ...change };
@@ -110,7 +112,7 @@ function settle(remote: Remote) {
 /** Runs before the first screen, so that nothing is read from the wrong person. */
 export async function startAccount() {
   const known = read<User | null>(USER, null);
-  let session: { login: boolean; google: boolean; user: User | null };
+  let session: { login: boolean; google: boolean; invite?: boolean; user: User | null };
   try {
     session = await call("GET", "/session");
   } catch {
@@ -118,8 +120,8 @@ export async function startAccount() {
     if (known) watch(known);
     return set({ user: known, sync: "offline" });
   }
-  const { login, google, user } = session;
-  set({ login, google });
+  const { login, google, invite = false, user } = session;
+  set({ login, google, invite });
   try {
     if (known?.id !== user?.id) swap(known?.id ?? "guest", user?.id ?? "guest", user);
   } catch {
@@ -215,9 +217,9 @@ function restart() {
   window.location.reload();
 }
 /** Signs in, or creates the account first. Returns what went wrong, in words for the person. */
-export async function enter(kind: "login" | "register", username: string, password: string) {
+export async function enter(kind: "login" | "register", username: string, password: string, invite?: string) {
   try {
-    await call("POST", "/" + kind, { username, password });
+    await call("POST", "/" + kind, { username, password, invite });
   } catch (e) {
     return e instanceof Answer && e.body?.error
       ? String(e.body.error)

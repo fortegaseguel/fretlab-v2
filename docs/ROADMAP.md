@@ -499,3 +499,14 @@ El piloto «Por capas» gustó y su manera de enseñar pasa a todos los capítul
 
 - La acústica de acero, la saturada, el bajo y el piano siguen siendo los de FluidR3.
 - Escuchar los cambios de sonido con oído de guitarrista.
+
+## 0.32 · Preparada para internet
+
+- **`fretlab.online` desde Jarvis**, con un túnel de Cloudflare y HTTPS. Pasos en [DEPLOY.md](DEPLOY.md#en-internet).
+- **Registro con invitación**, opcional. Los límites de intentos distinguen a cada visitante.
+- **Copias de seguridad** de cuentas y avances, con restauración probada.
+- **Protecciones** de los contenedores, la web y el túnel. Detalles en [SEGURIDAD.md](SEGURIDAD.md).
+
+### Pendientes
+
+- Activar el dominio en Cloudflare y abrir el túnel. `setup-tunnel.sh` no se ha ejecutado todavía.

@@ -1,0 +1,8 @@
+[Unit]
+Description=FretLab: actualizar cloudflared
+After=network-online.target
+
+[Service]
+Type=oneshot
+# cloudflared answers 11 when it has installed a new version.
+ExecStart=/bin/bash -c '/usr/local/bin/cloudflared update; code=$?; [ $code -ne 11 ] || { systemctl restart fretlab-tunnel; code=0; }; exit $code'
