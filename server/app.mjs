@@ -85,6 +85,7 @@ export function createSchema(db) {
  * has publicUrl, clientId and clientSecret.
  * With `mail`, a new account needs a code sent to the person's address. Without it, `inviteCode`
  * limits who can create one.
+ * Whoever confirmed `adminEmail` as their address sees the other accounts and can delete them.
  * `provider` and `now` are replaced by the tests.
  */
 export function createApp({ db, config, provider = google, now = () => Math.floor(Date.now() / 1000) }) {
@@ -100,7 +101,7 @@ export function createApp({ db, config, provider = google, now = () => Math.floo
     `${name}=${value}; Path=${path}; Max-Age=${age}; HttpOnly; SameSite=Lax${secureOf(req) ? "; Secure" : ""}`;
   const sql = {
     user: db.prepare(
-      `SELECT u.id, u.name, u.email FROM sessions s JOIN users u ON u.id = s.user_id
+      `SELECT u.id, u.name, u.email, u.username FROM sessions s JOIN users u ON u.id = s.user_id
        WHERE s.token_hash = ? AND s.expires_at > ?`,
     ),
     saveUser: db.prepare(
@@ -120,6 +121,10 @@ export function createApp({ db, config, provider = google, now = () => Math.floo
       "INSERT INTO users (id, name, username, password_hash, email, created_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
     ),
     byEmail: db.prepare("SELECT name FROM users WHERE email = ? AND username IS NOT NULL"),
+    everybody: db.prepare(
+      `SELECT u.id, u.name, u.email, u.created_at AS created, p.updated_at AS practised
+       FROM users u LEFT JOIN progress p ON p.user_id = u.id ORDER BY u.created_at DESC`,
+    ),
     forget: db.prepare("DELETE FROM users WHERE id = ?"),
   };
 
@@ -131,10 +136,22 @@ export function createApp({ db, config, provider = google, now = () => Math.floo
         .filter((c) => c.length === 2),
     );
   const token = (req) => cookies(req)[nameOf(req)] ?? "";
-  const userOf = (req) => (token(req) && sql.user.get(hash(token(req)), now())) || null;
+  const adminEmail = emailKey(config.adminEmail);
+  const userOf = (req) => {
+    const row = token(req) && sql.user.get(hash(token(req)), now());
+    if (!row) return null;
+    const { username, ...user } = row;
+    // Addresses of accounts with a user name are only kept once confirmed with a code.
+    return username && adminEmail && user.email === adminEmail ? { ...user, admin: true } : user;
+  };
   const requireUser = (req) => {
     const user = userOf(req);
     if (!user) throw new Refusal(401, "La sesión no está abierta");
+    return user;
+  };
+  const requireAdmin = (req) => {
+    const user = requireUser(req);
+    if (!user.admin) throw new Refusal(403, "Solo quien administra FretLab puede hacer esto");
     return user;
   };
   /** Only FretLab's own pages may change something. */
@@ -445,6 +462,18 @@ export function createApp({ db, config, provider = google, now = () => Math.floo
     },
     "GET /api/progress": (req, res) => json(res, 200, progressOf(requireUser(req).id)),
     "PUT /api/progress": saveProgress,
+    "GET /api/admin/users": (req, res) => {
+      requireAdmin(req);
+      json(res, 200, { users: sql.everybody.all() });
+    },
+    "DELETE /api/admin/users": async (req, res) => {
+      requireOrigin(req);
+      const { id } = (requireAdmin(req), (await body(req)) ?? {});
+      if (id === requireAdmin(req).id) throw new Refusal(400, "Tu cuenta se borra desde tu propio menú.");
+      if (typeof id !== "string" || !sql.forget.run(id).changes)
+        throw new Refusal(404, "Esa cuenta ya no existe.");
+      json(res, 200, {});
+    },
     "DELETE /api/account": (req, res) => {
       requireOrigin(req);
       sql.forget.run(requireUser(req).id);

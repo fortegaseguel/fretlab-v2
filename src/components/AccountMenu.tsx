@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { answerGuest, askCode, deleteAccount, enter, signOut, useAccount, type SyncState } from "../account";
 
+import { People } from "./People";
+
 const loginUrl = "/api/auth/google";
 const syncText: Record<SyncState, string> = {
   saved: "Tu avance está guardado en tu cuenta.",
@@ -202,6 +204,7 @@ export function AccountMenu() {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [sure, setSure] = useState(false);
+  const [managing, setManaging] = useState(false);
   const box = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const close = (e: Event) => {
@@ -231,45 +234,58 @@ export function AccountMenu() {
     }
   };
   return (
-    <details className="account-menu" ref={box} onToggle={() => setSure(false)}>
-      <summary aria-label={"Cuenta de " + user.name} data-sync={sync}>
-        <span aria-hidden="true">{[...user.name][0]?.toUpperCase()}</span>
-      </summary>
-      <div className="account-panel">
-        <strong>{user.name}</strong>
-        {user.email && <span className="muted">{user.email}</span>}
-        <p role="status">{syncText[sync]}</p>
-        {sync === "expired" && login && <button onClick={() => openLogin()}>Volver a entrar</button>}
-        <button
-          disabled={busy}
-          onClick={() =>
-            run(signOut, "Queda avance sin guardar y no llego al servidor. Prueba otra vez en un momento.")
-          }
-        >
-          Cerrar sesión
-        </button>
-        {sure ? (
-          <>
-            <p>Se borran tu cuenta, tu avance y tu biblioteca. No se puede deshacer.</p>
+    <>
+      {managing && <People me={user.id} onClose={() => setManaging(false)} />}
+      <details className="account-menu" ref={box} onToggle={() => setSure(false)}>
+        <summary aria-label={"Cuenta de " + user.name} data-sync={sync}>
+          <span aria-hidden="true">{[...user.name][0]?.toUpperCase()}</span>
+        </summary>
+        <div className="account-panel">
+          <strong>{user.name}</strong>
+          {user.email && <span className="muted">{user.email}</span>}
+          <p role="status">{syncText[sync]}</p>
+          {sync === "expired" && login && <button onClick={() => openLogin()}>Volver a entrar</button>}
+          {user.admin && (
             <button
-              className="danger"
-              disabled={busy}
-              onClick={() =>
-                run(deleteAccount, "No se pudo borrar la cuenta. Prueba otra vez en un momento.")
-              }
+              onClick={() => {
+                box.current!.open = false;
+                setManaging(true);
+              }}
             >
-              Sí, borrar todo
+              Gestionar usuarios
             </button>
-            <button onClick={() => setSure(false)}>No, seguir aquí</button>
-          </>
-        ) : (
-          <button className="link" onClick={() => setSure(true)}>
-            Borrar mi cuenta
+          )}
+          <button
+            disabled={busy}
+            onClick={() =>
+              run(signOut, "Queda avance sin guardar y no llego al servidor. Prueba otra vez en un momento.")
+            }
+          >
+            Cerrar sesión
           </button>
-        )}
-        {notice && <p role="alert">{notice}</p>}
-      </div>
-    </details>
+          {sure ? (
+            <>
+              <p>Se borran tu cuenta, tu avance y tu biblioteca. No se puede deshacer.</p>
+              <button
+                className="danger"
+                disabled={busy}
+                onClick={() =>
+                  run(deleteAccount, "No se pudo borrar la cuenta. Prueba otra vez en un momento.")
+                }
+              >
+                Sí, borrar todo
+              </button>
+              <button onClick={() => setSure(false)}>No, seguir aquí</button>
+            </>
+          ) : (
+            <button className="link" onClick={() => setSure(true)}>
+              Borrar mi cuenta
+            </button>
+          )}
+          {notice && <p role="alert">{notice}</p>}
+        </div>
+      </details>
+    </>
   );
 }
 

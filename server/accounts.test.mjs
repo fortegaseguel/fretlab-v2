@@ -346,3 +346,49 @@ test("mail is off until there is an account to send from", () => {
   const { password, host, port } = mailConfig({ SMTP_USER: "a@gmail.com", SMTP_PASSWORD: "abcd efgh" });
   assert.deepEqual([password, host, port], ["abcdefgh", "smtp.gmail.com", 465]);
 });
+test("only the confirmed address of the administrator sees and deletes other accounts", async () => {
+  const post = fakeMail();
+  const mail = await post.listen();
+  const store = new DatabaseSync(":memory:");
+  const s = createApp({ db: store, config: { mail, adminEmail: "Casa@example.com" } });
+  await new Promise((r) => s.listen(0, "127.0.0.1", r));
+  const at = "http://127.0.0.1:" + s.address().port;
+  const go = (method, path, body, cookie = "", origin = at) =>
+    fetch(at + path, {
+      method,
+      headers: { "Content-Type": "application/json", origin, cookie },
+      body: body && JSON.stringify(body),
+    });
+  const join = async (username, email) => {
+    await go("POST", "/api/register/code", { username, email });
+    const person = { username, email, password: "cuerda-de-mi", code: post.inbox.at(-1).code };
+    const made = await go("POST", "/api/register", person);
+    assert.equal(made.status, 201);
+    return made.headers.get("set-cookie").split(";")[0];
+  };
+  const who = async (cookie) => (await (await go("GET", "/api/session", undefined, cookie)).json()).user;
+  const casa = await join("Casa", "casa@example.com"),
+    leo = await join("Leo", "leo@example.com");
+  const [admin, other] = [await who(casa), await who(leo)];
+  assert.deepEqual([admin.admin, other.admin], [true, undefined]);
+  assert.equal(other.username, undefined);
+  const list = "/api/admin/users";
+  assert.equal((await go("GET", list)).status, 401);
+  assert.equal((await go("GET", list, undefined, leo)).status, 403);
+  assert.equal((await go("DELETE", list, { id: admin.id }, leo)).status, 403);
+  assert.equal((await go("DELETE", list, { id: other.id }, casa, "https://otra.example")).status, 403);
+  const { users } = await (await go("GET", list, undefined, casa)).json();
+  assert.deepEqual(users.map((u) => u.name).sort(), ["Casa", "Leo"]);
+  assert.deepEqual(Object.keys(users[0]).sort(), ["created", "email", "id", "name", "practised"]);
+  assert.equal((await go("DELETE", list, { id: admin.id }, casa)).status, 400);
+  assert.equal((await go("DELETE", list, { id: other.id }, casa)).status, 200);
+  assert.equal((await go("DELETE", list, { id: other.id }, casa)).status, 404);
+  assert.equal(await who(leo), null);
+  await join("Leo", "leo@example.com");
+  // An account made without confirming an address never becomes the administrator's.
+  store.prepare("UPDATE users SET email = '' WHERE username = 'casa'").run();
+  assert.equal((await who(casa)).admin, undefined);
+  post.server.close();
+  s.close();
+  s.closeAllConnections();
+});

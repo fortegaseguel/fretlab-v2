@@ -325,6 +325,47 @@
   background: var(--surface);
   color: var(--ink);
 }
+:root .app-shell .account-dialog.people {
+  width: min(560px, calc(100vw / var(--zoom, 1) - 32px));
+  max-width: none;
+}
+.people ul {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.people li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.people li > div:first-child {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.people li .muted {
+  font-size: 14px;
+}
+.people-sure {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+.people-sure p {
+  width: 100%;
+}
+:root .app-shell .people .danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
 .account-dialog::backdrop {
   background: rgb(0 0 0 / 0.55);
 }

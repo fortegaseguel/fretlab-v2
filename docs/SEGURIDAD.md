@@ -31,6 +31,10 @@ docker compose exec web wget -T 4 -O /dev/null http://192.168.2.103:8123
 
 La última tiene que fallar: es FretLab intentando llegar a Home Assistant.
 
+## Cloudflare
+
+Web Analytics intenta añadir a la página un código de medición. La política de contenido lo bloquea y solo deja un aviso en la consola. Para quitar el aviso, se desactiva en Cloudflare, en «Web Analytics».
+
 ## Lo que no cubre
 
 - Es una protección de FretLab, no de todo Jarvis. Los demás servicios siguen visibles en la red de casa.

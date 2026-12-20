@@ -11,7 +11,7 @@ import {
   type Snapshot,
 } from "./sync";
 
-export type User = { id: string; name: string; email: string };
+export type User = { id: string; name: string; email: string; admin?: boolean };
 export type SyncState = "saved" | "saving" | "offline" | "expired";
 export type Account = {
   /** Whether this server offers signing in. */
@@ -256,6 +256,19 @@ export async function enter(kind: "login" | "register", person: Credentials) {
   // The start of the app sorts out whose practice is on this device.
   restart();
   return "";
+}
+// ---- Whoever manages FretLab ----
+/** Times in seconds. `practised` is the last time something was saved. */
+export type Person = { id: string; name: string; email: string; created: number; practised: number | null };
+export const people = async (): Promise<Person[]> => (await call("GET", "/admin/users")).users;
+/** Returns what went wrong. */
+export async function deletePerson(id: string) {
+  try {
+    await call("DELETE", "/admin/users", { id });
+    return "";
+  } catch (e) {
+    return reason(e);
+  }
 }
 /** Closes the session once everything is saved. False if something could not be sent. */
 export async function signOut() {
