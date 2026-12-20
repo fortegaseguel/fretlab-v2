@@ -258,14 +258,14 @@ export const harmony = [
   unit(
     "Ciclo de terceras mayores",
     "C fusion 88",
-    "Tres tonalidades separadas por una tercera mayor dividen la octava en partes iguales: {C}, {Ab} y {E}. Cada una se prepara con su dominante. El resultado cambia de centro en cada compás y aun así regresa al principio. Trabaja despacio: el problema no es la velocidad, es oír el siguiente acorde.",
+    "Tres tonalidades separadas por una tercera mayor dividen la octava en partes iguales: {C}, {Ab} y {E}. Cada una se prepara con su dominante. El centro cambia una y otra vez y aun así regresas al principio. Empieza con un acorde por compás y una melodía que puedas cantar. El problema no es la velocidad, es oír el siguiente acorde antes de que llegue.",
     "¿Qué dominante prepara {Ab}maj7 y qué nota comparte con {C}maj7?",
     "{Eb}7. Comparte {G}, la quinta de {C} y la tercera de {Eb}7.",
     "Toca solo la voz aguda del ciclo hasta que puedas cantarla sin guitarra.",
     [
-      "Dos notas por acorde",
-      "Negras. Cada acorde recibe dos de sus notas y la segunda conduce a la siguiente.",
-      "Cmaj7 Eb7 | E4:q G4 G4 Bb4; Abmaj7 B7 | C5:q G#4 A4 B4; Emaj7 G7 | G#4:q B4 B4 D5; Cmaj7 | E5:h G4",
+      "Un acorde por compás",
+      "El ciclo al doble de tiempo y con el mismo gesto en cada casa. Escucha cómo {G} une {Eb}7 con {Ab}maj7 y {B} une {B}7 con {E}maj7.",
+      "Cmaj7 | B4:q. G4:e E4:h; Eb7 | Db4:q. Eb4:e G4:h; Abmaj7 | G4:q. Ab4:e C5:h; B7 | A4:q. B4:e D#5:h; Emaj7 | B4:q. G#4:e E4:h; G7 | F4:q. G4:e B4:h; Cmaj7 | C5:q. B4:e G4:h; Cmaj7 | E4:h r",
     ],
     [
       "El patrón 1–2–3–5",

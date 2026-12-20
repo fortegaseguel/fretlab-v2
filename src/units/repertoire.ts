@@ -57,6 +57,22 @@ export function harmonized(e: Example): Example {
   return { ...e, attacks };
 }
 
+/** Every quarter note becomes a triplet: the melody and two chord tones that fall from it. */
+function arpeggiated(e: Example): Example {
+  const attacks = e.attacks.flatMap((a): Attack[] => {
+    const h = e.chords.find((c) => c.start <= a.beat * 480 + 1e-6 && a.beat * 480 < c.end - 1e-6)!;
+    // The inner notes stay near the open strings, as in the original.
+    const tones = formulas[h.quality].map((i) => pc(i + h.root)).filter((n) => n !== pc(a.notes[0]));
+    const inner = Array.from({ length: 10 }, (_, i) => 61 - i)
+      .filter((n) => tones.includes(pc(n)) && n < a.notes[0])
+      .slice(0, 2);
+    return Array.from({ length: Math.round(a.duration) }, (_, i) =>
+      [a.notes[0], ...inner].map((n, j) => ({ notes: [n], beat: a.beat + i + j / 3, duration: 1 / 3 })),
+    ).flat();
+  });
+  return { ...e, attacks };
+}
+
 /** Each piece in four stages: melody, its arrivals, melody with chords and other harmony. */
 export const repertoire: Unit[] = songs.map((s, i) => {
   // The tempo is remembered by title, so every stage carries the name of its piece.
@@ -74,6 +90,13 @@ export const repertoire: Unit[] = songs.map((s, i) => {
     intention:
       "La voz aguda canta y debajo suena la tercera con otra nota del acorde. Toca más fuerte la nota de arriba y apaga la base cuando ya lo sientas firme.",
   };
+  // Its accompaniment is what makes this piece what it is, so here it is written out.
+  if (s.title.startsWith("Romance"))
+    Object.assign(chordal, arpeggiated(tune), {
+      title: short + " · con arpegio",
+      intention:
+        "Cada negra se convierte en un tresillo: primero la melodía y después dos notas del acorde hacia abajo. Deja que la nota aguda suene por encima y que las otras dos casi no se oigan.",
+    });
   const other = harmonized(
     songExample(s, s.reharm.title, s.reharm.intention, s.reharm.chords, s.reharm.notes),
   );

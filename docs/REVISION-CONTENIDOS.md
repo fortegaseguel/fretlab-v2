@@ -1,5 +1,11 @@
 # Revisión de contenidos · diciembre de 2026
 
+> **Actualización.** Las notas de este informe son las de la versión revisada. Después se corrigieron
+> los errores señalados, se quitaron las lecciones repetidas (cada estudio original vive en un solo
+> capítulo, sin perder el avance), se rehicieron las lecciones más flojas (`src/units/rewritten.ts`) y
+> cada lección termina con una pieza para tocar encima de la banda (`src/pieces/`). No se han vuelto a
+> puntuar.
+
 Las 209 lecciones, leídas enteras y con cinco notas cada una. Aquí solo se juzga: ningún contenido ha cambiado.
 
 ## El resultado

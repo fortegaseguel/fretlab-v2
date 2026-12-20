@@ -99,7 +99,8 @@ function spans(chords: Chord[], root: number, beats: number, meter = 4, duration
 }
 /** V1 stored some explanations as counters. Say the same as a sentence for the player. */
 export function readable(text: string) {
-  return text
+  return named(text)
+    .replace(/Corrección: (\p{L})/gu, (_, first: string) => "Ojo: " + first)
     .replace(
       /(\d+) notas del símbolo; (\d+) guías omitidas; (\d+) comunes con partida; (\d+) con acorde anterior y (\d+) con siguiente en el recorrido\./,
       (_, tones, missing, common, before, after) => {
@@ -126,6 +127,22 @@ export function readable(text: string) {
     )
     .replace(/\s{2,}/g, " ");
 }
+/**
+ * Version an example opens with. When its first version repeats the starting phrase of an earlier
+ * example, the resource that gives it its name is in the last one.
+ */
+export function mainVariant(level: (typeof originalLevels)[number], ex: OriginalExample): string {
+  const keys = Object.keys(ex.variants);
+  const first = (e: OriginalExample) => JSON.stringify(Object.values(e.variants)[0].phrase);
+  const before = level.examples.slice(0, level.examples.indexOf(ex));
+  return before.some((e) => first(e) === first(ex)) ? keys[keys.length - 1] : keys[0];
+}
+const letters: Record<string, string> = { Do: "C", Re: "D", Mi: "E", Fa: "F", Sol: "G", La: "A", Si: "B" };
+/** V1 mixed both ways of naming notes. «La» and «Si» are only changed where they are clearly notes. */
+const named = (text: string) =>
+  text
+    .replace(/(?<![\p{L}])(Do|Re|Mi|Fa|Sol)(?![\p{L}])/gu, (n) => letters[n])
+    .replace(/(?<=\p{Ll} |[–→(] ?)(La|Si)(?![\p{L}])|(?<![\p{L}])(La|Si)(?= ?[♯♭–→])/gu, (n) => letters[n]);
 export function originalExample(
   level: (typeof originalLevels)[number],
   ex: OriginalExample,
@@ -135,8 +152,8 @@ export function originalExample(
   const attacks = v.phrase.map(([n, beat, duration]) => ({ notes: [48 + level.home + n], beat, duration }));
   const beats = Math.max(...attacks.map((a) => a.beat + a.duration));
   return {
-    title: ex.title + " · " + v.title,
-    intention: v.intention,
+    title: named(ex.title + " · " + v.title),
+    intention: named(v.intention),
     attacks,
     chords: spans(ex.variantChords?.[key] ?? ex.chords, level.home, beats, 4, ex.comboDurations),
     meter: 4,

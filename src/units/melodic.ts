@@ -223,7 +223,7 @@ export const phrasing = [
     ],
     [
       "Un valle",
-      "Empieza arriba, baja hasta {C} y regresa. La nota grave es ahora el punto de interés.",
+      "Empieza arriba, baja hasta {Bb} y regresa. La nota grave es ahora el punto de interés.",
       "Fmaj7 | C5:q A4 E4:h; Gm7 | D4:q F4 Bb3:h; C7 | C4:e E4 G4 Bb4 C5:q E5; Fmaj7 | C5:h A4",
     ],
     [
@@ -352,24 +352,24 @@ export const development = [
   unit(
     "Invertir y retrogradar",
     "D fusion 96",
-    "Un motivo tiene cuatro caras: original, invertido, al revés y al revés invertido. Invertir cambia subidas por bajadas. Retrogradar empieza por el final. No hace falta que sean exactos: ajusta las notas a la escala y conserva el gesto.",
+    "Ya tienes un motivo y no sabes cómo seguir. Dale la vuelta. Si subía, que baje: eso es invertir. O empieza por el final: eso es retrogradar. No busques un espejo exacto. Ajusta las notas al acorde, cambia el ritmo si hace falta y conserva el gesto. Así tu segunda frase contesta a la primera en vez de empezar otra conversación.",
     "Si el motivo sube una tercera y baja un paso, ¿qué hace su inversión?",
     "Baja una tercera y sube un paso.",
-    "Toma las cuatro primeras notas de una canción y toca sus cuatro caras.",
+    "Toma las cuatro primeras notas de una canción. Contéstalas dándoles la vuelta y quédate con la respuesta que podrías cantar.",
     [
-      "Motivo e inversión",
-      "El compás 1 pregunta hacia arriba; el 2 contesta hacia abajo.",
-      "Dm7 | D4:e F4 E4 A4 A4:h; Dm7 | A4:e F4 G4 D4 D4:h; G7 | G4:e B4 A4 D5 D5:h; G7 | D5:e B4 C5 G4 G4:h",
+      "Motivo y respuesta",
+      "El compás 1 pregunta hacia arriba. El 2 devuelve el gesto hacia abajo y entra tarde: por eso suena a respuesta y no a espejo.",
+      "Dm7 | D4:q. F4:e E4:q A4; Dm7 | r:e A4 F4 G4 D4:h; G7 | G4:q. B4:e A4:q D5; G7 | r:e D5 B4 C5 G4:h",
     ],
     [
       "Del final al principio",
-      "El compás 2 toca las notas del 1 en orden inverso.",
-      "Dm7 | D4:e E4 F4 A4 C5:h; Dm7 | C5:e A4 F4 E4 D4:h; G7 | B3:e D4 F4 A4 B4:h; G7 | B4:e A4 F4 D4 B3:h",
+      "Subes hasta la nota larga y vuelves por el mismo camino, con otro ritmo. El oído lo siente como un viaje completo.",
+      "Dm7 | D4:e E4 F4 A4 C5:h; Dm7 | C5:q. A4:e F4 E4 D4:q; G7 | r:e D4 F4 A4 B4:h; G7 | B4:q. A4:e F4 D4 B3:q",
     ],
     [
-      "Las cuatro caras seguidas",
-      "Cada mitad de compás es una transformación distinta del mismo gesto.",
-      "Dm7 | D4:e F4 E4 A4 A4 F4 G4 D4; Dm7 | A4:e E4 F4 D4 D4 G4 F4 A4; G7 | G4:e B4 A4 D5 D5 B4 C5 G4; G7 | F4:q D4 B3:h",
+      "Una idea, tres caras",
+      "Original, invertida y al revés. El último compás se calla a la mitad, porque la idea ya está contada.",
+      "Dm7 | D4:q. F4:e E4 A4:q.; Dm7 | A4:q. F4:e G4 D4:q.; G7 | D5:q. A4:e B4 G4:q.; Dm7 | A4:h/v r",
     ],
   ),
   unit(
@@ -427,13 +427,13 @@ export const development = [
     "Escribe una bajada de ocho notas y pon un pedal entre cada par.",
     [
       "Pedal abajo",
-      "{A} vuelve siempre. Canta solo las notas de los pulsos: {E}, {D}, {C}, {B}.",
+      "{A} vuelve tres compases seguidos. Con {E}7 el pedal baja a {G#}, la tercera: la nota fija también puede moverse cuando el acorde lo pide.",
       "Am | E4:e A3 D4 A3 C4 A3 B3 A3; Am | C4:e A3 E4 A3 A4 A3 E4 A3; F | F4:e A3 E4 A3 F4 A3 C4 A3; E7 | B3:e G#3 D4 G#3 E4:h",
     ],
     [
       "Pedal arriba",
-      "La nota fija es ahora {E} aguda. La línea se mueve por debajo.",
-      "Am | A4:e E5 C5 E5 B4 E5 A4 E5; F | A4:e E5 G4 E5 F4 E5 A4 E5; Dm | A4:e D5 F4 D5 G4 D5 A4 D5; E7 | G#4:e E5 B4 E5 G#4:h",
+      "La nota fija es ahora {E} aguda y no cambia en los cuatro compases. Sobre {D}m suena a novena: escucha qué aire le da.",
+      "Am | A4:e E5 C5 E5 B4 E5 A4 E5; F | A4:e E5 G4 E5 F4 E5 A4 E5; Dm | A4:e E5 F4 E5 G4 E5 A4 E5; E7 | G#4:e E5 B4 E5 G#4:h",
     ],
     [
       "Pedal y bajada cromática",

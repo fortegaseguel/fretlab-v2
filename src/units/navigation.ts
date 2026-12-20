@@ -212,19 +212,19 @@ export const sevenths = [
   unit(
     "Las tétradas de la escala mayor en drop 2",
     "G ballad 76",
-    "En drop 2 las siete tétradas de una tonalidad caben en las mismas cuatro cuerdas, y las puedes subir como una escala. El orden de calidades es siempre maj7, m7, m7, maj7, 7, m7, m7♭5. Aprende dónde cambia la forma y tendrás todas las tonalidades.",
-    "¿En qué grados aparece la forma maj7?",
-    "En el I y en el IV: {G}maj7 y {C}maj7.",
+    "Drop 2 es una manera de abrir un acorde para que quepa en la mano. Toma la tétrada cerrada {G}–{B}–{D}–{F#} y baja una octava la segunda nota contando desde arriba, {D}. Queda {D}–{G}–{B}–{F#}: cuatro notas cómodas en cuatro cuerdas seguidas. Hazlo con cada grado y los acordes suben como una escala, siempre en el mismo orden: maj7, m7, m7, maj7, 7, m7, m7♭5.",
+    "¿Qué nota baja una octava cuando abres {C}–{E}–{G}–{B} en drop 2?",
+    "{G}, la segunda desde arriba. Queda {G}–{C}–{E}–{B}, y la melodía sigue siendo {B}.",
     "Recorre la escala en acordes y detente en uno cualquiera para decir su grado y su calidad.",
     [
       "Subir por grados",
-      "La voz aguda canta la escala. El resto la sigue en paralelo.",
-      "Gmaj7 Am7 | D4+G4+B4+F#5:h E4+A4+C5+G5; Bm7 Am7 | F#4+B4+D5+A5:h E4+A4+C5+G5; Gmaj7 D7 | D4+G4+B4+F#5:h C4+F#4+A4+D5; Gmaj7 | B3+F#4+G4+D5:w",
+      "Los siete acordes de {G} mayor, sin saltarte ninguno. La voz aguda canta la escala y el último, {F#}m7♭5, se queda esperando a {G}.",
+      "Gmaj7 Am7 | D3+G3+B3+F#4:h E3+A3+C4+G4; Bm7 Cmaj7 | F#3+B3+D4+A4:h G3+C4+E4+B4; D7 Em7 | A3+D4+F#4+C5:h B3+E4+G4+D5; F#m7b5 | C4+F#4+A4+E5:h. r:q",
     ],
     [
       "Acorde y nota de escala",
       "Entre dos acordes, la voz aguda hace una nota de paso.",
-      "Gmaj7 | D4+G4+B4+F#5:q. E5:e D5:h; Cmaj7 | C4+G4+B4+E5:q. D5:e C5:h; Am7 | C4+G4+A4+E5:q. D5:e C5:h; D7 | C4+F#4+A4+D5:q. C5:e A4:h",
+      "Gmaj7 | D3+G3+B3+F#4:q. E4:e D4:h; Cmaj7 | G3+C4+E4+B4:q. A4:e G4:h; Am7 | E3+A3+C4+G4:q. F#4:e E4:h; D7 | A3+D4+F#4+C5:q. B4:e A4:h",
     ],
     [
       "Progresión por cuartas",

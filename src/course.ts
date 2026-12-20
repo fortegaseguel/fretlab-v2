@@ -3,8 +3,10 @@
 import { shortTitle } from "./short-titles";
 import { advancedCatalog } from "./advanced-catalog";
 import { moreUnits } from "./units";
+import { rewritten } from "./units/rewritten";
 import { curriculum, chapterLabels, chapterOrder } from "./curriculum";
-import { originalLevels } from "./guided-material";
+import { originalLevels, type Example } from "./guided-material";
+import { pieces } from "./pieces";
 import { thirds, triads } from "./pilot-guides";
 import { legacyStudies } from "./legacy-studies";
 import { advancedStudies } from "./advanced-studies";
@@ -41,18 +43,25 @@ export function introStepsFor(chapter: string): string[] {
   return [];
 }
 
+/** Chapter that teaches each original study. Every study lives in one place only. */
+function homeOf(id: string) {
+  return /voice-leading|economy|bidirectional/.test(id)
+    ? "voice"
+    : /pent|transform|application|minor-context/.test(id)
+      ? "pent"
+      : "original";
+}
 export function levelsFor(chapter: string) {
-  return chapter === "voice"
-    ? originalLevels.filter((l) => /voice-leading|economy|bidirectional/.test(l.id))
-    : chapter === "pent"
-      ? originalLevels.filter((l) => /pent|transform|application|minor-context/.test(l.id))
-      : originalLevels;
+  const own = originalLevels.filter((l) => homeOf(l.id) === chapter);
+  return own.length ? own : originalLevels;
 }
 
 /** Example index that selects the complete study of a unit. */
 export const STUDY = -1;
 /** Complete study of a unit inherited from V1, if it has one. */
 export function studyFor(chapter: string, unit: number) {
+  const own = pieces[chapter]?.[unit];
+  if (own) return own;
   if (advancedStudies[chapter]) return advancedStudies[chapter][unit];
   const units =
     chapter === "thirds"
@@ -66,11 +75,30 @@ export function studyFor(chapter: string, unit: number) {
   return id === undefined ? undefined : legacyStudies[id];
 }
 
+/**
+ * What closes a lesson: its complete study or, when the lesson already works on a whole piece, that
+ * piece in each of its versions.
+ */
+export function finalePieces(chapter: string, unit: number): { label: string; example: Example }[] {
+  const study = studyFor(chapter, unit);
+  if (study) return [{ label: "Pieza", example: study }];
+  const whole = (unitAt(chapter, unit)?.examples ?? []).filter(
+    (e) => e.beats / e.meter >= 8 && !/solo las llegadas/.test(e.title),
+  );
+  if (chapter === "repertoire")
+    return whole.map((example, i) => ({
+      label: ["Melodía", /arpegio/.test(example.title) ? "Con arpegio" : "Con acordes"][i] ?? "Otra armonía",
+      example,
+    }));
+  return whole.slice(-1).map((example) => ({ label: "Pieza", example }));
+}
+
 /** Written unit at a position, or nothing when the position belongs to an original study. */
 export function unitAt(chapter: string, unit: number) {
   if (advancedCatalog[chapter]) return advancedCatalog[chapter][unit];
-  if (chapter !== "pent" && chapter !== "voice") return undefined;
-  return moreUnits[chapter][unit - levelsFor(chapter).length];
+  const inherited = chapter === "thirds" ? thirds : chapter === "triads" ? triads : levelsFor(chapter);
+  if (unit < inherited.length) return rewritten[inherited[unit]?.id];
+  return moreUnits[chapter]?.[unit - inherited.length];
 }
 
 function writtenTitles(chapter: string): string[] {
@@ -86,14 +114,25 @@ export const unitTitlesFor = (chapter: string) => writtenTitles(chapter).map(sho
 
 /** Keys stored in the practice log: intro steps and application units. */
 export const stepKey = (chapter: string, i: number) => chapter + ":step:" + i;
-export const unitKey = (chapter: string, i: number) => chapter + ":" + i;
+const originalPosition = (chapter: string, i: number) =>
+  originalLevels.findIndex((l) => l.id === levelsFor(chapter)[i]?.id);
+// The language studies keep the numbers they had when the chapter repeated lessons of other chapters,
+// so what was already practised stays practised.
+export const unitKey = (chapter: string, i: number) =>
+  chapter + ":" + (chapter === "original" ? originalPosition(chapter, i) : i);
+/** A lesson practised in the old repeated chapter also counts in the chapter that keeps it. */
+export function practised(chapter: string, i: number, done: string[]) {
+  if (done.includes(unitKey(chapter, i))) return true;
+  if ((chapter !== "pent" && chapter !== "voice") || i >= levelsFor(chapter).length) return false;
+  return done.includes("original:" + originalPosition(chapter, i));
+}
 
 export function chapterProgress(chapter: string, done: string[]) {
   const steps = introStepsFor(chapter).length;
   const units = unitTitlesFor(chapter).length;
   let completed = 0;
   for (let i = 0; i < steps; i++) if (done.includes(stepKey(chapter, i))) completed++;
-  for (let i = 0; i < units; i++) if (done.includes(unitKey(chapter, i))) completed++;
+  for (let i = 0; i < units; i++) if (practised(chapter, i, done)) completed++;
   return { completed, total: steps + units };
 }
 

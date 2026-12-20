@@ -60,7 +60,7 @@ export const chromatic = [
     ],
     [
       "Dos pasos desde arriba",
-      "Desde arriba se puede usar la escala y un semitono: {B} y {Bb} hacia {A}.",
+      "Ahora desde arriba: {B} y {Bb} caen hacia {A}. Sobre {C}7 basta con un cromatismo, porque {A} ya es de la escala y solo {Ab} viene de fuera.",
       "F | C5:q B4:e Bb4 A4:h; Bb | F5:q E5:e Eb5 D5:h; C7 | Bb4:q A4:e Ab4 G4:h; F | C5:q B4:e Bb4 A4:h",
     ],
     [
@@ -88,8 +88,8 @@ export const chromatic = [
     ],
     [
       "Enclosure de cuatro notas",
-      "Una vecina arriba y tres pasos desde abajo. La llegada queda en el primer pulso del acorde siguiente.",
-      "Cm7 | Eb4:e G4 Bb4 D5 Bb4 G4 G#4 Bb4; F7 | A4:q F4:e Eb4 Eb4 C4 C#4 Eb4; Bb | D4:q F4:e Bb4 C5 Bb4 A4 C5; Bb | Bb4:h D4",
+      "Una vecina por arriba y dos semitonos desde abajo: {Bb}, {G}, {G#} y por fin {A}. La llegada queda en el primer pulso del acorde siguiente.",
+      "Cm7 | Eb4:e G4 Bb4 D5 C5 Bb4 G4 G#4; F7 | A4:q F4:e G4 F4 Eb4 C4 C#4; Bb | D4:q F4:e Bb4 D5 C5 Ab4 A4; Bb | Bb4:h D4",
     ],
   ),
   unit(
@@ -167,7 +167,7 @@ export const chromatic = [
     "El acorde °7 se repite cada tres trastes, porque divide la octava en partes iguales. {B}°7, {D}°7, {F}°7 y {Ab}°7 son el mismo. Puesto sobre un bajo de {G} es {G}7♭9. Sobre {Bb}, {Db} o {E}, también es un dominante con ♭9. Una forma de la mano abre cuatro puertas.",
     "¿Desde qué notas de {G}7 puedes tocar el arpegio disminuido?",
     "Desde la tercera, la quinta, la séptima y la ♭9: {B}, {D}, {F} y {Ab}. Nunca desde la fundamental.",
-    "Toca la misma forma de °7 tres trastes más arriba en cada repetición y resuelve siempre en {E}.",
+    "Toca la misma forma de °7 tres trastes más arriba en cada repetición y resuelve siempre en {Eb}, la tercera de {C}m.",
     [
       "La forma que sube",
       "La forma no cambia, solo la posición. Resuelve por semitono en la tercera del acorde menor.",
@@ -192,8 +192,8 @@ export const chromatic = [
     "{A}m, {A}m(maj7), {A}m7 y {A}m6. Son cuatro nombres para un solo acorde con una voz que camina.",
     "Toca la línea en la voz aguda y después en la grave. Mantén las otras tres notas sonando.",
     [
-      "La voz interior baja",
-      "Solo se mueve una cuerda. Sostén {A}, {C} y {E} alrededor.",
+      "La voz grave baja",
+      "Solo se mueve la cuerda más grave. Sostén {C} y {E} por encima.",
       "Am | A3+C4+E4:h A3:q E4; AmMaj7 | G#3+C4+E4:h G#3:q E4; Am7 | G3+C4+E4:h G3:q E4; Am6 | F#3+C4+E4:h F#3:q E4",
     ],
     [

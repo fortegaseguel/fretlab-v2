@@ -11,6 +11,10 @@ interface Props {
   beatsPerBar?: number;
   passingSlots?: readonly { start: number; end: number }[];
   follow?: boolean;
+  /** Number of the first bar, when the events are one line of a longer piece. */
+  firstBar?: number;
+  /** Give each note the width of its duration, so the playhead crosses it on time. */
+  proportional?: boolean;
   measureLabels?: string[];
   measures?: ScoreMeasure[];
   cursorTick?: number;
@@ -127,6 +131,8 @@ export const Tablature = memo(function Tablature({
   beatsPerBar = 4,
   passingSlots = noPassingSlots,
   follow = true,
+  firstBar = 1,
+  proportional = false,
   measureLabels,
   measures,
   cursorTick,
@@ -208,7 +214,7 @@ export const Tablature = memo(function Tablature({
           className="tab-measure"
           key={bar}
           role="group"
-          aria-label={`Compás ${bar}`}
+          aria-label={`Compás ${bar + firstBar - 1}`}
           data-bar={bar}
           data-selected={onMeasure ? selectedBar === bar - 1 : undefined}
           data-loop={loopBars ? bar - 1 >= loopBars[0] && bar - 1 <= loopBars[1] : undefined}
@@ -245,7 +251,7 @@ export const Tablature = memo(function Tablature({
                   : undefined
               }
             >
-              {bar}
+              {bar + firstBar - 1}
             </small>
             {strings.map((string) => (
               <span key={string}>{note(tuning[string])}</span>
@@ -277,10 +283,11 @@ export const Tablature = memo(function Tablature({
                 type="button"
                 key={start}
                 data-passing={passing || undefined}
+                data-passed={(cursorTick !== undefined && start + duration <= cursorTick) || undefined}
                 className={`tab-event staff-event ${sounding ? "sounding" : ""} ${upcoming ? "tab-upcoming" : ""} ${practice ? "tab-expected" : ""} ${events.length ? "" : "tab-rest"}`}
                 aria-label={`Pulso ${pulse}, ${notes.length ? notes.join("; ") : `silencio de ${beats(duration)} pulsos`}${practice ? ", siguiente nota de práctica" : upcoming ? ", siguiente ataque" : ""}`}
                 style={
-                  onMeasure
+                  onMeasure || proportional
                     ? ({
                         "--tab-duration": duration / barTicks,
                       } as CSSProperties)

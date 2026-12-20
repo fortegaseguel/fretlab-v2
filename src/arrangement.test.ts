@@ -59,12 +59,20 @@ describe("repertoire", () => {
     for (const u of repertoire) {
       const [tune, , chordal, other] = u.examples;
       const top = (e: typeof tune) => e.attacks.map((a) => [a.notes[0], a.beat, a.duration]);
-      expect(top(chordal)).toEqual(top(tune));
+      // Romance writes its arpeggio out: every beat still opens with the melody.
+      if (u.title.startsWith("Romance"))
+        expect(
+          tune.attacks.every((a) =>
+            chordal.attacks.some((b) => b.beat === a.beat && b.notes[0] === a.notes[0]),
+          ),
+        ).toBe(true);
+      else expect(top(chordal)).toEqual(top(tune));
       // Only the round changes its notes: it goes to the parallel minor.
       if (!u.title.startsWith("Frère")) expect(top(other), u.title).toEqual(top(tune));
       const chords = (e: typeof tune) => JSON.stringify(e.chords.map((c) => [c.root, c.quality, c.start]));
       expect(chords(other), u.title).not.toBe(chords(tune));
-      expect(chordal.attacks.filter((a) => a.notes.length > 1).length, u.title).toBeGreaterThan(3);
+      if (!u.title.startsWith("Romance"))
+        expect(chordal.attacks.filter((a) => a.notes.length > 1).length, u.title).toBeGreaterThan(3);
     }
   });
   it("puts under each long note a chord that accepts it", () => {

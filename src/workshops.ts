@@ -549,7 +549,7 @@ export const workshops: Record<string, Unit[]> = {
       "{Ab}, la ♭9 del dominante, baja a {G}. Compruébalo repitiendo los compases 2–3 del primer ejemplo.",
       "Cambia el bajo de la dominante sin cambiar sus dos guías. Luego añade una nota que revele qué bajo elegiste.",
       [
-        "Dominante sin raíz",
+        "Dominante sin fundamental",
         "Encuentra la ♭9 al final del arpegio y bájala un semitono.",
         "D4 F4 A4 C5|B3 D4 F4 Ab4|G4 E4 C4 B3|C4 - . .",
         "Dm7 G7b9 CM7 CM7",

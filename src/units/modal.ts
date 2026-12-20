@@ -310,8 +310,8 @@ export const colors = [
     "Escribe una línea que entre en la alterada en el pulso 3 y salga por semitono en el 1.",
     [
       "Resolver cada tensión",
-      "{Eb} baja a {D}; {Ab}, a {G}; {Bb}, a {A}. Todo se mueve medio tono.",
-      "Dm7 | F4:e A4 C5 E5 D5:h; G7alt | B4:e Ab4 Bb4 Db5 Eb5:h; Cmaj7 | D5:e B4 G4 E4 G4:h; Cmaj7 | E4:w",
+      "Una tensión por compás: {Eb} baja a {D}; {Ab}, a {G}; {Bb}, a {A}. Todo se mueve medio tono. El último compás las junta.",
+      "G7alt Cmaj7 | r:e F4 B4 Eb5 D5:h; G7alt Cmaj7 | r:e F4 B4 Ab4 G4:h; G7alt Cmaj7 | r:e B4 C#5 Bb4 A4:h; G7alt Cmaj7 | Eb5:e Bb4 Ab4 F4 E4:h",
     ],
     [
       "Tríada {Ab}m y tríada {Eb}",
