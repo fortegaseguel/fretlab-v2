@@ -3395,13 +3395,13 @@ body:has(.floating-transport) .app-shell > main {
   color: var(--accent);
 }
 /* One line reads from left to right, and every bar takes the same room. */
-:root .app-shell .karaoke .engraved-tablature {
+:root .app-shell :is(.karaoke, .home-demo) .engraved-tablature {
   display: flex;
   gap: 0;
   max-height: none;
   overflow: visible;
 }
-:root .app-shell .karaoke .tab-measure {
+:root .app-shell :is(.karaoke, .home-demo) .tab-measure {
   flex: 0 0 calc(100% / var(--bars));
   min-width: 0;
   padding: 4px 0 8px;
@@ -3409,10 +3409,10 @@ body:has(.floating-transport) .app-shell > main {
   border-radius: 0;
   overflow: hidden;
 }
-:root .app-shell .karaoke .tab-staff-labels {
+:root .app-shell :is(.karaoke, .home-demo) .tab-staff-labels {
   display: none;
 }
-:root .app-shell .karaoke .tab-measure .staff-event {
+:root .app-shell :is(.karaoke, .home-demo) .tab-measure .staff-event {
   flex: calc(var(--tab-duration) * 100) 1 0;
   width: 0;
   min-width: 0;
@@ -3420,23 +3420,23 @@ body:has(.floating-transport) .app-shell > main {
   border-radius: 0;
 }
 /* The number sits where its note begins. */
-:root .app-shell .karaoke .tab-staff-string {
+:root .app-shell :is(.karaoke, .home-demo) .tab-staff-string {
   place-items: center start;
 }
-:root .app-shell .karaoke .tab-measure .staff-event .tab-staff-string,
-:root .app-shell .karaoke .tab-measure .staff-event .tab-staff-string:has(b) {
+:root .app-shell :is(.karaoke, .home-demo) .tab-measure .staff-event .tab-staff-string,
+:root .app-shell :is(.karaoke, .home-demo) .tab-measure .staff-event .tab-staff-string:has(b) {
   background: linear-gradient(to bottom, transparent 10px, var(--tab-line) 10px 11px, transparent 11px);
 }
-:root .app-shell .karaoke .tab-staff-string b {
+:root .app-shell :is(.karaoke, .home-demo) .tab-staff-string b {
   padding-inline: 2px;
 }
-:root .app-shell .karaoke .staff-event:not(.sounding) .tab-staff-string b {
+:root .app-shell :is(.karaoke, .home-demo) .staff-event:not(.sounding) .tab-staff-string b {
   background: var(--surface);
 }
-:root .app-shell .karaoke .staff-event[data-passed] .tab-staff-string b {
+:root .app-shell :is(.karaoke, .home-demo) .staff-event[data-passed] .tab-staff-string b {
   color: var(--accent);
 }
-:root .app-shell .karaoke .tab-playhead {
+:root .app-shell :is(.karaoke, .home-demo) .tab-playhead {
   position: absolute;
   inset: 22px auto 8px calc(var(--bar-position) * 100%);
   z-index: 3;

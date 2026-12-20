@@ -88,7 +88,7 @@ export function Home({
             )}
           </div>
         </header>
-        <HomeDemo />
+        <HomeDemo onChapter={onChapter} />
       </div>
 
       <section className="home-method">

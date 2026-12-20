@@ -93,3 +93,17 @@ export function analyzeRoles(
   }
   return result;
 }
+/** Colours of the neck: what each sounding note does in its chord. */
+export function roleLayers(active: MusicalEvent[], roles: Map<string, NoteRole>) {
+  const layers = new Map<number, { label: string; symbol: string; className: string }>();
+  for (const e of active) {
+    const r = roles.get(e.id);
+    if (r && e.pitch !== undefined)
+      layers.set(((e.pitch % 12) + 12) % 12, {
+        label: r.label + (r.degree ? " (" + r.degree + ")" : ""),
+        symbol: "",
+        className: "role-" + r.role + (r.target ? " role-target" : ""),
+      });
+  }
+  return layers;
+}

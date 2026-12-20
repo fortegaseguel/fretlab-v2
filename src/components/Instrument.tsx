@@ -14,7 +14,7 @@ import { FloatingTransport } from "./FloatingTransport";
 import { useEffect, useRef } from "react";
 import { Panels } from "./Panels";
 import { NoteRoleStrip } from "./NoteRoleStrip";
-import { analyzeRoles } from "../note-roles";
+import { analyzeRoles, roleLayers } from "../note-roles";
 import { spellOver } from "../theory";
 import { useMemo, useState } from "react";
 import { Fretboard } from "./Fretboard";
@@ -22,19 +22,6 @@ import { Notation } from "./Notation";
 import { Tablature } from "./Tablature";
 import { useTransport } from "../transport";
 import type { Material } from "../session";
-function roleLayers(active: Material["score"]["events"], roles: ReturnType<typeof analyzeRoles>) {
-  const layers = new Map<number, { label: string; symbol: string; className: string }>();
-  for (const e of active) {
-    const r = roles.get(e.id);
-    if (r && e.pitch !== undefined)
-      layers.set(((e.pitch % 12) + 12) % 12, {
-        label: r.label + (r.degree ? " (" + r.degree + ")" : ""),
-        symbol: "",
-        className: "role-" + r.role + (r.target ? " role-target" : ""),
-      });
-  }
-  return layers;
-}
 export type LessonFocus = "practice" | "analysis";
 export function Instrument({
   material,

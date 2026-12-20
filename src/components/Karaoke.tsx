@@ -1,11 +1,10 @@
 import { localStudy } from "../workshops";
 import { offsetTo } from "../tonic";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { accompany } from "../accompaniment";
+import { useBand } from "../band";
 import { defaultMix } from "../clean-audio";
 import { realize, type Example } from "../guided-material";
 import { chordName, spellIn } from "../harmonic-map";
-import { canSwing, interpret, swing, swingStyles, swungBeats, unswung } from "../interpretation";
 import { upcomingAttacks } from "../next-attack";
 import { usePreference } from "../preferences";
 import { spellOver } from "../theory";
@@ -13,7 +12,7 @@ import { useTransport } from "../transport";
 import { isNarrow } from "../zoom";
 import { Fretboard } from "./Fretboard";
 import { Notation } from "./Notation";
-import { measureIndex, scoreMeasures } from "./score-measures";
+import { measureIndex } from "./score-measures";
 import { Tablature } from "./Tablature";
 
 /** How much of the written guitar sounds. */
@@ -59,8 +58,7 @@ export function Karaoke({
     }
   }, [example, min, max, strings, delta]);
   const { score, tuning, root } = material;
-  const harmony = useMemo(() => material.harmony ?? [], [material]);
-  const measures = useMemo(() => scoreMeasures(score), [score]);
+  const { harmony, measures, written, audible, reading } = useBand(material);
   const [guide, setGuide] = usePreference<Guide>("karaoke.guide", "soft", (g) => g in guides);
   const [speed, setSpeed] = usePreference<number>("karaoke.speed", 75, (s) => speeds.includes(s));
   const [neck, setNeck] = usePreference<boolean>("karaoke.neck", true);
@@ -96,30 +94,10 @@ export function Karaoke({
     ? [measures[chosen.from].start, measures[chosen.to - 1].end]
     : [0, measures[measures.length - 1].end];
 
-  const style = material.style ?? "plain";
-  const written = useMemo(
-    () =>
-      score.events.some((e) => e.articulation && !["normal", "tie"].includes(e.articulation))
-        ? score.events
-        : (interpret(score.events, measures, harmony, root)?.events ?? score.events),
-    [score, measures, harmony, root],
-  );
-  const swinging = useMemo(() => swingStyles.has(style) && canSwing(score.events), [style, score]);
-  const grid = useMemo(() => swungBeats(score.events), [score]);
-  const audible = useMemo(
-    () => ({
-      ...score,
-      events: [...(swinging ? swing(written) : written), ...accompany(harmony, style, score.beatsPerBar)],
-    }),
-    [score, swinging, written, harmony, style],
-  );
   const mix = useMemo(() => ({ ...defaultMix, lead: guides[guide].volume }), [guide]);
   const bpm = Math.round(((score.tempo[0]?.bpm ?? 90) * speed) / 100);
   const t = useTransport(audible, bpm, loop, range, mix, "clean", score.beatsPerBar);
-  const tick = Math.min(
-    swinging ? unswung(t.tick, grid) : t.tick,
-    Math.max(0, measures[measures.length - 1].end - 1),
-  );
+  const tick = reading(t.tick);
 
   // Reaching the end is different from stopping: only the first one closes a turn.
   const stopped = useRef(true);
