@@ -1963,7 +1963,7 @@ export function Guided({
                       ))}
                       {closing.length > 0 && (
                         <li>
-                          <button onClick={() => setFinale(true)}>
+                          <button className="finale" onClick={() => setFinale(true)}>
                             <span className="phase-num" aria-hidden="true">
                               ♪
                             </span>

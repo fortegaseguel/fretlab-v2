@@ -1,19 +1,14 @@
 import type { ReactNode } from "react";
 import { spellIn } from "../harmonic-map";
 import { usePreference } from "../preferences";
-import { Region, presets } from "./Region";
+import { Region } from "./Region";
 
-const frets = Array.from({ length: 25 }, (_, f) => (
-  <option key={f} value={f}>
-    {f}
-  </option>
-));
 const stringSummary = (strings: number[]) =>
   strings.length === 6 ? "" : strings.length ? "cuerdas " + strings.join(", ") : "sin cuerdas";
 
 /**
- * Key and frets in one row above the neck. The drawing opens at full width, so that every fret
- * is wide enough to point at it.
+ * Key and frets in one row above the neck: a thin copy of the whole neck whose window is dragged by
+ * its edges to resize it and by its middle to move it. Strings open in the full map.
  */
 export function RegionBar({
   min,
@@ -54,44 +49,28 @@ export function RegionBar({
             </select>
           </label>
         )}
-        <div className="region-bar-range" role="group" aria-label="Trastes">
-          <label>
-            Del traste
-            <select value={min} onChange={(e) => onChange(+e.target.value, Math.max(+e.target.value, max))}>
-              {frets}
-            </select>
-          </label>
-          <label>
-            al
-            <select
-              aria-label="Último traste"
-              value={max}
-              onChange={(e) => onChange(Math.min(+e.target.value, min), +e.target.value)}
-            >
-              {frets}
-            </select>
-          </label>
-        </div>
-        <div className="region-bar-presets" role="group" aria-label="Posiciones rápidas">
-          {presets.map((p) => (
-            <button
-              key={p.label}
-              type="button"
-              title={p.title}
-              aria-pressed={min === p.range[0] && max === p.range[1]}
-              onClick={() => onChange(...p.range)}
-            >
-              {p.label}
-            </button>
-          ))}
+        <div className="region-bar-range">
+          <Region min={min} max={max} onChange={onChange} slim />
+          <span className="region-bar-readout" aria-hidden="true">
+            {min === max ? "Traste " + min : "Trastes " + min + "–" + max}
+          </span>
         </div>
         {tool}
-        <button type="button" className="region-bar-draw" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? "Cerrar el mapa" : "Marcar en el mapa"}
-          {strings && strings.length < 6 ? " · " + stringSummary(strings) : ""}
-        </button>
+        {onStrings && (
+          <button
+            type="button"
+            className="region-bar-draw"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+          >
+            {open ? "Cerrar cuerdas" : "Cuerdas"}
+            {strings && strings.length < 6 ? " · " + stringSummary(strings) : ""}
+          </button>
+        )}
       </div>
-      {open && <Region min={min} max={max} onChange={onChange} strings={strings} onStrings={onStrings} />}
+      {open && onStrings && (
+        <Region min={min} max={max} onChange={onChange} strings={strings} onStrings={onStrings} />
+      )}
       {children}
     </section>
   );

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { barIdeas } from "./bar-ideas";
+import { chordRole } from "./chord-role";
 import { scoreMeasures } from "./components/score-measures";
 import { realize } from "./guided-material";
 import { analyzeRoles } from "./note-roles";
@@ -33,11 +34,24 @@ describe("bar ideas", () => {
       // A piece that says the same thing in every bar teaches nothing about choosing.
       if (new Set(ideas).size < 3) poor.push(at + ": " + ideas.join(" / "));
     }
-    console.log(
-      [...count].sort((a, b) => b[1] - a[1]),
-      poor.length,
-      all.length,
-    );
-    console.log(poor.join("\n"));
+    // Only the very first lessons, of one or two notes, may repeat themselves.
+    expect(poor.length, poor.join("\n")).toBeLessThanOrEqual(2);
+  });
+});
+
+describe("chord roles", () => {
+  it("say what every chord of every piece does, briefly", () => {
+    const seen = new Map<string, number>();
+    for (const { at, example } of all) {
+      const m = realize(example, 0, 12);
+      const harmony = m.harmony ?? [];
+      harmony.forEach((h, i) => {
+        const role = chordRole(h, harmony[i + 1], m.root, harmony);
+        expect(role.length, at + ": " + role).toBeLessThanOrEqual(36);
+        const kind = role.replace(/ (a|el) [A-G].*$/, "");
+        seen.set(kind, (seen.get(kind) ?? 0) + 1);
+      });
+    }
+    expect(seen.size).toBeGreaterThan(8);
   });
 });

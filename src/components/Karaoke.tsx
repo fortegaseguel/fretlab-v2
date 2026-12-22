@@ -14,6 +14,7 @@ import { Fretboard } from "./Fretboard";
 import { Notation } from "./Notation";
 import { measureIndex } from "./score-measures";
 import { barIdeas } from "../bar-ideas";
+import { chordRole } from "../chord-role";
 import { analyzeRoles } from "../note-roles";
 import { Tablature } from "./Tablature";
 
@@ -286,16 +287,20 @@ export function Karaoke({
         <p>
           <small>Ahora</small>
           <strong>{chord ? chordName(chord, root) : "—"}</strong>
+          {chord && <em className="karaoke-role">{chordRole(chord, next, root, harmony)}</em>}
         </p>
-        <p className="karaoke-beats" aria-hidden="true">
-          {t.count > 0 ? (
-            <b>{score.beatsPerBar - t.count + 1}</b>
-          ) : (
-            Array.from({ length: score.beatsPerBar }, (_, i) => (
-              <i key={i} className={t.playing && i === beat ? "on" : ""} />
-            ))
-          )}
-        </p>
+        <div className="karaoke-pulse">
+          <p className="karaoke-beats" aria-hidden="true">
+            {t.count > 0 ? (
+              <b>{score.beatsPerBar - t.count + 1}</b>
+            ) : (
+              Array.from({ length: score.beatsPerBar }, (_, i) => (
+                <i key={i} className={t.playing && i === beat ? "on" : ""} />
+              ))
+            )}
+          </p>
+          {ideas[current] && <em className="karaoke-idea">{ideas[current]}</em>}
+        </div>
         {(tab || staff) && (
           <div className="karaoke-turn">
             <button
@@ -362,20 +367,20 @@ export function Karaoke({
       )}
       {(tab || staff) && (
         <div className="karaoke-page" style={{ "--bars": perLine } as CSSProperties}>
+          <div className="karaoke-chords" aria-hidden="true">
+            {measures.slice(firstBar, lastBar).map((m, j) => (
+              <span key={m.start} className={firstBar + j === current ? "current" : ""}>
+                <small>{firstBar + j + 1}</small>
+                {harmony
+                  .filter((h) => h.start < m.end && h.end > m.start)
+                  .map((h) => chordName(h, root))
+                  .join(" · ")}
+                {ideas[firstBar + j] && <em>{ideas[firstBar + j]}</em>}
+              </span>
+            ))}
+          </div>
           {tab && (
             <div>
-              <div className="karaoke-chords" aria-hidden="true">
-                {measures.slice(firstBar, lastBar).map((m, j) => (
-                  <span key={m.start} className={firstBar + j === current ? "current" : ""}>
-                    <small>{firstBar + j + 1}</small>
-                    {harmony
-                      .filter((h) => h.start < m.end && h.end > m.start)
-                      .map((h) => chordName(h, root))
-                      .join(" · ")}
-                    {ideas[firstBar + j] && <em>{ideas[firstBar + j]}</em>}
-                  </span>
-                ))}
-              </div>
               <Tablature
                 events={events}
                 active={activeIds}

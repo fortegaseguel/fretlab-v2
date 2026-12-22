@@ -776,10 +776,12 @@ main:focus {
   font-size: 17px;
   line-height: 1.65;
 }
+/* The stages of a lesson, and its piece, in one short row: a path, not a set of cards. */
 .phase-stepper {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -788,13 +790,16 @@ main:focus {
 :root .app-shell .phase-stepper button {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 6px;
   width: 100%;
-  min-height: 48px;
-  padding: 6px 12px;
+  min-height: 36px;
+  padding: 4px 8px;
   border: 1px solid var(--line);
-  background: var(--desk);
-  font-size: 15px;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 13.5px;
+  white-space: nowrap;
   color: var(--aux);
   text-align: left;
 }
@@ -808,8 +813,8 @@ main:focus {
   display: grid;
   place-items: center;
   flex: none;
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   border: 1.5px solid currentColor;
   font-size: 12px;
@@ -819,6 +824,11 @@ main:focus {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--primary-ink);
+}
+:root .app-shell .phase-stepper li:last-child button.finale {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  color: var(--accent);
+  font-weight: 600;
 }
 .phase-stepper .passed .phase-num {
   border-color: var(--success);
@@ -978,7 +988,9 @@ label.stack {
     gap: 12px;
   }
   .phase-stepper {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-columns: max-content;
+    overflow-x: auto;
+    padding-bottom: 2px;
   }
   .example-head {
     flex-direction: column;
@@ -1830,6 +1842,72 @@ body:has(.floating-transport) .app-shell > main {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 16%, transparent);
 }
+:root .app-shell .region-bar-range {
+  flex: 1 1 320px;
+  flex-wrap: nowrap;
+  min-width: 220px;
+}
+:root .app-shell .region-bar-range > .neck-scope {
+  flex: 1;
+  min-width: 0;
+}
+:root .app-shell .region-bar-readout {
+  min-width: 92px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* The thin neck: tall enough to grab, short enough not to push the real neck down. */
+:root .app-shell .neck-scope.slim {
+  gap: 0;
+  padding: 0;
+}
+:root .app-shell .neck-scope.slim .neck-scope-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+:root .app-shell .neck-scope.slim .neck-scope-map {
+  height: 26px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+:root .app-shell .neck-scope.slim .neck-scope-fret .inlay {
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+}
+:root .app-shell .neck-scope.slim .neck-scope-window {
+  grid-template-columns: 12px 1fr 12px;
+  border-radius: 5px;
+  box-shadow: 0 0 0 9999px rgb(0 0 0 / 0.32);
+}
+:root .app-shell .neck-scope.slim .neck-scope-window > .neck-scope-grip {
+  height: auto;
+  border-radius: 0;
+  background: transparent;
+}
+:root .app-shell .neck-scope.slim .neck-scope-window > [data-handle]::after {
+  height: 12px;
+  top: calc(50% - 6px);
+}
+:root .app-shell .neck-scope.slim .neck-scope-numbers small {
+  font-size: 9px;
+}
+/* On a phone the thin neck takes the whole row, and the frets it marks go under it. */
+@media (max-width: 760px) {
+  :root .app-shell .region-bar-range {
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  :root .app-shell .region-bar-range > .neck-scope {
+    flex: 1 1 100%;
+  }
+  :root .app-shell .neck-scope.slim .neck-scope-map {
+    height: 32px;
+  }
+  :root .app-shell .neck-scope.slim .neck-scope-numbers small {
+    font-size: 8px;
+  }
+}
 :root .app-shell .region-bar-draw {
   min-height: 36px;
   margin-left: auto;
@@ -2374,7 +2452,6 @@ body:has(.floating-transport) .app-shell > main {
     flex: 1;
   }
   .lesson-card:has([data-focus="practice"]) .phase-stepper {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 4px;
   }
   :root .app-shell .lesson-card:has([data-focus="practice"]) .phase-stepper button {
@@ -3334,6 +3411,26 @@ body:has(.floating-transport) .app-shell > main {
   font-weight: 500;
   color: var(--muted);
 }
+/* The pulse, and under it what the guitar does in this bar. */
+:root .app-shell .karaoke-pulse {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+:root .app-shell .karaoke-pulse .karaoke-beats {
+  height: 26px;
+}
+:root .app-shell .karaoke-idea {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--accent);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 :root .app-shell .karaoke-beats {
   display: flex;
   align-items: center;
@@ -3407,6 +3504,13 @@ body:has(.floating-transport) .app-shell > main {
   color: var(--accent);
 }
 /* What the bar does, in a few words: one quiet line under the chord. */
+:root .app-shell .karaoke-now .karaoke-role {
+  display: block;
+  font-size: 12px;
+  font-style: normal;
+  color: var(--muted);
+  white-space: nowrap;
+}
 :root .app-shell .karaoke-chords em {
   display: block;
   overflow: hidden;

@@ -33,6 +33,7 @@ export function Region({
   strings,
   onStrings,
   limit = 24,
+  slim = false,
 }: {
   min: number;
   max: number;
@@ -40,6 +41,8 @@ export function Region({
   strings?: number[];
   onStrings?: (strings: number[]) => void;
   limit?: number;
+  /** One thin strip without strings or help: the region control of every screen. */
+  slim?: boolean;
 }) {
   const drag = useRef<{
     mode: "left" | "right" | "move" | "new";
@@ -80,9 +83,9 @@ export function Region({
     }
   };
   return (
-    <div className="neck-scope">
+    <div className={slim ? "neck-scope slim" : "neck-scope"}>
       <div className="neck-scope-body">
-        {strings && onStrings && (
+        {!slim && strings && onStrings && (
           <div className="neck-scope-strings" role="group" aria-label="Cuerdas que suenan">
             {stringNames.map((name, i) => (
               <button
@@ -140,14 +143,15 @@ export function Region({
               setDraft(null);
             }}
           >
-            {stringNames.map((_, s) => (
-              <i
-                key={"s" + s}
-                className="neck-scope-string"
-                data-off={!enabled(s + 1) || undefined}
-                style={{ top: ((s + 0.5) / 6) * 100 + "%", height: 1 + s * 0.35 + "px" }}
-              />
-            ))}
+            {!slim &&
+              stringNames.map((_, s) => (
+                <i
+                  key={"s" + s}
+                  className="neck-scope-string"
+                  data-off={!enabled(s + 1) || undefined}
+                  style={{ top: ((s + 0.5) / 6) * 100 + "%", height: 1 + s * 0.35 + "px" }}
+                />
+              ))}
             {Array.from({ length: limit + 1 }, (_, f) => (
               <span
                 key={f}
@@ -218,17 +222,19 @@ export function Region({
           </div>
         </div>
       </div>
-      {strings && onStrings && strings.length < 6 && (
+      {!slim && strings && onStrings && strings.length < 6 && (
         <div className="neck-scope-presets">
           <button type="button" className="neck-scope-all" onClick={() => onStrings([1, 2, 3, 4, 5, 6])}>
             Todas las cuerdas
           </button>
         </div>
       )}
-      <small className="neck-scope-hint">
-        Arrastra sobre el mástil para marcar los trastes, toca un traste para acercar el borde más próximo o
-        mueve la región con la barra superior.{strings ? " La letra de una cuerda la silencia." : ""}
-      </small>
+      {!slim && (
+        <small className="neck-scope-hint">
+          Arrastra sobre el mástil para marcar los trastes, toca un traste para acercar el borde más próximo o
+          mueve la región con la barra superior.{strings ? " La letra de una cuerda la silencia." : ""}
+        </small>
+      )}
     </div>
   );
 }

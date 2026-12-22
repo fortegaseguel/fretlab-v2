@@ -17,7 +17,7 @@ import { chordName } from "../harmonic-map";
 import { usePreference } from "../preferences";
 import { tuning, type Material } from "../session";
 import { chordDegrees, formation, pc } from "../theory";
-import { rungs, workshop, workshopRoutes, type RungId } from "../triad-workshop";
+import { rungs, scaleTriads, workshop, workshopRoutes, type RungId } from "../triad-workshop";
 import { ChordDiagram } from "./ChordDiagram";
 import { Fretboard } from "./Fretboard";
 import { useChordSound } from "./useChordSound";
@@ -36,6 +36,7 @@ const views = [
   ["shapes", "Las cinco formas"],
 ] as const;
 type View = (typeof views)[number][0];
+const romans = ["I", "II", "III", "IV", "V", "VI", "VII"];
 const inversion = ["Posición fundamental", "1ª inversión", "2ª inversión"];
 const chordOf = (root: number, quality: Quality) => ({
   root: pc(root),
@@ -67,14 +68,23 @@ export function Caged({
     [plan, setPlan] = usePreference("triads.plan", "fourths"),
     [rung, setRung] = usePreference<RungId>("triads.rung", "root"),
     [form, setForm] = useState("E"),
-    [picked, setPicked] = useState<string>();
+    [picked, setPicked] = useState<string>(),
+    [degree, setDegree] = useState<number>(),
+    [touched, setTouched] = useState<{ string: number; fret: number }>();
+  // Harmonizing the key: each degree of its scale gives the triad that is shown and played.
+  const scale = scaleTriads(
+    quality === "minor" || quality === "dim" ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11],
+  ).slice(0, 7);
+  const harmonize = (view === "set" || view === "zone") && degree !== undefined;
+  const base = harmonize ? pc(root + scale[degree][0]) : root;
+  const kind = harmonize ? scale[degree][1] : quality;
   const kinds = dispositions(3);
   const disposition = kinds.find((d) => d.id === layout) ?? kinds[0];
-  const chord = chordOf(root, quality);
-  const all = useMemo(() => {
-    const list = chordShapes(chordOf(root, quality), disposition.drops, 0, 17);
-    return list;
-  }, [root, quality, disposition]);
+  const chord = chordOf(base, kind);
+  const all = useMemo(
+    () => chordShapes(chordOf(base, kind), disposition.drops, 0, 17),
+    [base, kind, disposition],
+  );
   const sets = useMemo(() => [...new Set(all.map(stringSet))].sort(), [all]);
   const set = sets.includes(strings) ? strings : sets[0];
   const inside = (s: Shape) => s.min >= min && s.max <= max;
@@ -85,11 +95,11 @@ export function Caged({
   const describe = (s: Shape, c = chord) => inversion[s.bass] + " · forma " + cagedOf(s, c.root, c.intervals);
   if (view === "set")
     route = all
-      .filter((s) => stringSet(s) === set)
+      .filter((s) => stringSet(s) === set && inside(s))
       .map((shape) => ({
         shape,
         chord,
-        title: "Trastes " + shape.min + "–" + shape.max,
+        title: shape.min === shape.max ? "Traste " + shape.min : "Trastes " + shape.min + "–" + shape.max,
         note: describe(shape),
       }));
   if (view === "zone") {
@@ -120,10 +130,13 @@ export function Caged({
         note: describe(st.shape, c),
       };
     });
-  const at = Math.max(
-    0,
-    route.findIndex((r, i) => i + r.shape.id === picked),
-  );
+  // A note touched on the neck brings the shape that contains it.
+  const reached = touched
+    ? route.findIndex((r) =>
+        r.shape.positions.some((p) => 6 - p.string === touched.string && p.fret === touched.fret),
+      )
+    : -1;
+  const at = Math.max(0, reached >= 0 ? reached : route.findIndex((r, i) => i + r.shape.id === picked));
   const current = route[at] as (typeof route)[number] | undefined;
   const moved = route.slice(1).map((r, i) => {
     const before = route[i].shape.positions;
@@ -131,14 +144,15 @@ export function Caged({
     const most = Math.max(...r.shape.positions.map((p, j) => Math.abs(p.midi - before[j].midi)));
     return { held, most, total: travel(route[i].shape, r.shape) };
   });
-  const whole = ["C", "A", "G", "E", "D"].includes(form)
-    ? cagedShape(form, root, chord.intervals).length
-      ? cagedShape(form, root, chord.intervals)
-      : cagedShape(form, root, chord.intervals, 12)
+  // The form an octave higher when it does not fit in the region the person chose.
+  const octaves = ["C", "A", "G", "E", "D"].includes(form)
+    ? [0, 12].map((o) => cagedShape(form, root, chord.intervals, o)).filter((p) => p.length)
     : [];
-  const notes = formation({ root, quality, start: 0, end: 1, origin: "pedagogical" });
-  const names = new Map(notes.map((n) => [pc(root + n.semitones), n.note]));
-  const name = nameOf(root, quality);
+  const fits = (p: { fret: number }[]) => p.every((x) => x.fret >= min && x.fret <= max);
+  const whole = octaves.find(fits) ?? octaves[0] ?? [];
+  const notes = formation({ root: base, quality: kind, start: 0, end: 1, origin: "pedagogical" });
+  const names = new Map(notes.map((n) => [pc(base + n.semitones), n.note]));
+  const name = nameOf(base, kind, root);
   const frets = whole.map((p) => p.fret);
   const span = whole.length ? [Math.max(0, Math.min(...frets) - 1), Math.max(...frets, 4) + 1] : [0, 12];
   const showing =
@@ -214,6 +228,25 @@ export function Caged({
           </label>
         )}
       </div>
+      {(view === "set" || view === "zone") && (
+        <div className="reference-tabs degree-tabs" role="group" aria-label="Armonizar la escala">
+          <button aria-pressed={degree === undefined} onClick={() => setDegree(undefined)}>
+            Solo {nameOf(root, quality, root)}
+          </button>
+          {scale.map(([offset, q], i) => (
+            <button
+              key={i}
+              aria-pressed={degree === i}
+              onClick={() => {
+                setDegree(i);
+                setTouched(undefined);
+              }}
+            >
+              <small>{romans[i]}</small> {nameOf(pc(root + offset), q, root)}
+            </button>
+          ))}
+        </div>
+      )}
       {view === "changes" && (
         <div className="reference-tabs" role="group" aria-label="Peldaño">
           {rungs.map((r) => (
@@ -260,6 +293,7 @@ export function Caged({
               aria-pressed={at === i}
               onClick={() => {
                 setPicked(i + r.shape.id);
+                setTouched(undefined);
                 sound(r.shape.positions.map((p) => p.midi));
               }}
             >
@@ -283,15 +317,29 @@ export function Caged({
         </p>
       )}
       <Fretboard
-        start={view === "shapes" ? span[0] : view === "set" ? 0 : min}
-        end={view === "shapes" ? span[1] : view === "set" ? 17 : max}
+        start={view === "shapes" && !fits(whole) ? Math.min(min, span[0]) : min}
+        end={view === "shapes" && !fits(whole) ? Math.max(max, span[1]) : max}
         tuning={tuning}
         root={shownChord.root}
         notes={new Set(shownChord.intervals.map((n) => pc(n + shownChord.root)))}
         names={view === "changes" ? new Map() : names}
         chosenPositions={showing.map((p) => ({ string: 6 - p.string, fret: p.fret }))}
         active={[]}
-        onNote={(n) => sound([n])}
+        onNote={(midi, string, fret) => {
+          // In the scale, the note becomes the chord built on it; outside it, it only sounds.
+          const d =
+            view === "set" || view === "zone" ? scale.findIndex(([o]) => pc(root + o) === pc(midi)) : -1;
+          if (d < 0) return sound([midi]);
+          setDegree(d);
+          setTouched({ string, fret });
+          const c = chordOf(pc(root + scale[d][0]), scale[d][1]);
+          const shape = chordShapes(c, disposition.drops, 0, 17).find(
+            (s) =>
+              (view === "zone" || stringSet(s) === set) &&
+              s.positions.some((p) => 6 - p.string === string && p.fret === fret),
+          );
+          sound(shape ? shape.positions.map((p) => p.midi) : [midi]);
+        }}
       />
       {view === "shapes" ? (
         <div className="controls">

@@ -510,72 +510,75 @@ export function Playground({
                   </div>
                 </section>
               )}
-              <section>
-                <div className="sectionhead">
-                  <h2>Armonía funcional</h2>
-                  <span>TRÍADAS DIATÓNICAS</span>
-                </div>
-                <div className="chordgrid">
-                  {degrees.map((d, i) => (
-                    <button
-                      key={i}
-                      onClick={() => {
-                        setPicked(d.notes.map((n) => n + d.n));
-                        setShape(
-                          voicings(
-                            d.notes.map((n) => n + d.n),
-                            min,
-                            max,
-                          )[0] ?? [],
-                        );
-                        sound(d.notes.map((n) => n + d.n));
-                        setMessage("");
-                        if (tool === "progressions" || tool === "combine") setProgression((p) => [...p, i]);
-                      }}
-                    >
-                      <small>{["I", "II", "III", "IV", "V", "VI", "VII"][i]}</small>
-                      <strong>{d.name}</strong>
-                      <span>{d.notes.map((n) => noteName(n + d.n)).join(" · ")}</span>
-                    </button>
-                  ))}
-                </div>
-                {!degrees.length && <p>Selecciona una escala de siete notas para armonizar sus grados.</p>}
-                {(tool === "progressions" || tool === "combine") && (
-                  <>
-                    <h3>Tu progresión</h3>
-                    <div className="controls">
-                      {progression.map((d, i) => (
-                        <button key={i} onClick={() => setProgression((p) => p.filter((_, j) => i !== j))}>
-                          {degrees[d]?.name} ×
-                        </button>
-                      ))}
-                      <button onClick={() => setProgression([])}>Limpiar</button>
+              {/* The triads tool harmonizes on its own neck; this grid drew on one that is not shown. */}
+              {tool !== "caged" && (
+                <section>
+                  <div className="sectionhead">
+                    <h2>Armonía funcional</h2>
+                    <span>TRÍADAS DIATÓNICAS</span>
+                  </div>
+                  <div className="chordgrid">
+                    {degrees.map((d, i) => (
                       <button
+                        key={i}
                         onClick={() => {
-                          const ctx = audio.current ?? new AudioContext();
-                          audio.current = ctx;
-                          void ctx.resume();
-                          progression.forEach((d, i) =>
-                            degrees[d]?.notes.forEach((n) => {
-                              const o = ctx.createOscillator(),
-                                g = ctx.createGain(),
-                                t = ctx.currentTime + i * 0.8;
-                              o.frequency.value = 440 * 2 ** ((n + degrees[d].n - 69) / 12);
-                              g.gain.setValueAtTime(0.06, t);
-                              g.gain.exponentialRampToValueAtTime(0.001, t + 0.75);
-                              o.connect(g).connect(ctx.destination);
-                              o.start(t);
-                              o.stop(t + 0.8);
-                            }),
+                          setPicked(d.notes.map((n) => n + d.n));
+                          setShape(
+                            voicings(
+                              d.notes.map((n) => n + d.n),
+                              min,
+                              max,
+                            )[0] ?? [],
                           );
+                          sound(d.notes.map((n) => n + d.n));
+                          setMessage("");
+                          if (tool === "progressions" || tool === "combine") setProgression((p) => [...p, i]);
                         }}
                       >
-                        Reproducir progresión
+                        <small>{["I", "II", "III", "IV", "V", "VI", "VII"][i]}</small>
+                        <strong>{d.name}</strong>
+                        <span>{d.notes.map((n) => noteName(n + d.n)).join(" · ")}</span>
                       </button>
-                    </div>
-                  </>
-                )}
-              </section>
+                    ))}
+                  </div>
+                  {!degrees.length && <p>Selecciona una escala de siete notas para armonizar sus grados.</p>}
+                  {(tool === "progressions" || tool === "combine") && (
+                    <>
+                      <h3>Tu progresión</h3>
+                      <div className="controls">
+                        {progression.map((d, i) => (
+                          <button key={i} onClick={() => setProgression((p) => p.filter((_, j) => i !== j))}>
+                            {degrees[d]?.name} ×
+                          </button>
+                        ))}
+                        <button onClick={() => setProgression([])}>Limpiar</button>
+                        <button
+                          onClick={() => {
+                            const ctx = audio.current ?? new AudioContext();
+                            audio.current = ctx;
+                            void ctx.resume();
+                            progression.forEach((d, i) =>
+                              degrees[d]?.notes.forEach((n) => {
+                                const o = ctx.createOscillator(),
+                                  g = ctx.createGain(),
+                                  t = ctx.currentTime + i * 0.8;
+                                o.frequency.value = 440 * 2 ** ((n + degrees[d].n - 69) / 12);
+                                g.gain.setValueAtTime(0.06, t);
+                                g.gain.exponentialRampToValueAtTime(0.001, t + 0.75);
+                                o.connect(g).connect(ctx.destination);
+                                o.start(t);
+                                o.stop(t + 0.8);
+                              }),
+                            );
+                          }}
+                        >
+                          Reproducir progresión
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </section>
+              )}
               <section>
                 <h2>Material musical</h2>
                 <p>
