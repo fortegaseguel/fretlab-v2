@@ -107,7 +107,7 @@ import {
 import { thirds, triads } from "./pilot-guides";
 import { intervalContext, spellIn } from "./harmonic-map";
 import { noteName, type FingeringOptions } from "./music";
-import type { Material } from "./session";
+import { readLibrary, type Material } from "./session";
 
 /** Lessons that grew out of a tool or a harmony map, and the button that opens it. */
 const lessonTools: Record<
@@ -1146,6 +1146,7 @@ export function Guided({
         onPlayground={() => onLab()}
       />
     );
+  const mine = chapter === "repertoire" ? readLibrary().filter((m) => m.source === "import") : [];
   const routeItem = (label: string, i: number, current: boolean, isDone: boolean, onClick: () => void) => (
     <li key={i + ":" + label}>
       <button
@@ -1882,6 +1883,22 @@ export function Guided({
                     ),
                 )}
               </ol>
+              {chapter === "repertoire" && (
+                // Your own pieces join the songs of the course: what you imported in your library.
+                <section className="route-library" aria-label="De tu biblioteca">
+                  <h3>De tu biblioteca</h3>
+                  {mine.length ? (
+                    <ol className="route-list" start={units.length + 1}>
+                      {mine.map((m, j) => routeItem(m.title, units.length + j, false, false, () => onJam(m)))}
+                    </ol>
+                  ) : (
+                    <p className="muted">
+                      Importa tus Guitar Pro en Mi biblioteca y aparecerán aquí, junto a las canciones del
+                      curso.
+                    </p>
+                  )}
+                </section>
+              )}
               <button className="link back-home" onClick={goHome}>
                 <span aria-hidden="true">←</span> Ver todo el temario
               </button>

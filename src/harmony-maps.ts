@@ -358,3 +358,36 @@ export function parallelModes(tonic: number) {
   }));
 }
 export const chordLabel = (root: number, suffix: string, tonic: number) => spellIn(root, tonic) + suffix;
+
+/**
+ * Degree names of a scale from its semitones, as a guitarist reads them over the chord: the third
+ * stays a third, and a note between two others takes the name that leaves both in place (♯2 when
+ * ♭3 and 3 are both there, ♯4 in lydian, ♯5 without a fifth).
+ */
+export function scaleDegrees(notes: number[]) {
+  const has = (n: number) => notes.includes(n);
+  const base = ["1", "♭2", "2", "♭3", "3", "4", "♭5", "5", "♭6", "6", "♭7", "7"];
+  return notes.map((n) => {
+    if (n === 3 && has(4)) return "♯2";
+    if (n === 6) return has(5) ? "♭5" : "♯4";
+    if (n === 8 && !has(7)) return has(1) || has(3) ? "♭6" : "♯5";
+    return base[n];
+  });
+}
+/**
+ * One position of a scale: the fundamental under the index on the sixth or the fifth string, and
+ * every note of the scale within the frets a hand covers there. Strings are counted from the low E.
+ */
+export function scalePosition(root: number, notes: number[], tuning: number[], anchor: 0 | 1) {
+  let fret = (((root - tuning[anchor]) % 12) + 12) % 12;
+  if (fret === 0) fret = 12;
+  const min = Math.max(0, fret - 1),
+    max = fret + 3;
+  const pcs = new Set(notes.map((n) => (((root + n) % 12) + 12) % 12));
+  const positions = tuning.flatMap((open, string) =>
+    Array.from({ length: max - min + 1 }, (_, i) => min + i)
+      .filter((f) => pcs.has((open + f) % 12))
+      .map((f) => ({ string, fret: f, midi: open + f })),
+  );
+  return { min, max, positions };
+}

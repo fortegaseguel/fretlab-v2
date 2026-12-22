@@ -3921,3 +3921,55 @@ body:has(.floating-transport) .app-shell > main {
   opacity: 0;
   cursor: pointer;
 }
+
+/* ─── Chord → scale: the scale you picked, fingered, above the table ──────────── */
+:root .app-shell .scale-fingering {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  background: var(--paper);
+}
+:root .app-shell .scale-fingering .controls {
+  align-items: center;
+  margin-block: 6px;
+}
+:root .app-shell .scale-fingering strong span {
+  font-weight: 400;
+  color: var(--muted);
+}
+:root .app-shell .map-table tr.picked th {
+  color: var(--accent);
+}
+:root .app-shell .map-table td .link[aria-pressed="true"] {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* ─── FretJam: the comment of the bar that sounds, one line ───────────────────── */
+:root .app-shell .bar-comment {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 4px 0 8px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+:root .app-shell .bar-comment span:first-of-type {
+  color: var(--accent);
+  font-weight: 600;
+}
+:root .app-shell .bar-comment span + span {
+  color: var(--muted);
+}
+
+/* ─── Repertoire: your library under the songs of the course ──────────────────── */
+:root .app-shell .route-library h3 {
+  margin: 14px 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}

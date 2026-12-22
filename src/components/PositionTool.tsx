@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { chordShapes, stringSet } from "../chord-library";
 import { spellIn } from "../harmonic-map";
 import {
@@ -73,6 +73,35 @@ export function PositionTool({
       spellIn(pc(shown.root + n), root) + " · " + shown.labels[i],
     ]),
   );
+  // The practice below always follows what is chosen here: the arpeggio of this chord, or the seven.
+  const signature = [view, root, scale.id, voicing.id, set, degree, enclosed, min, max].join(":");
+  useEffect(() => {
+    if (view === "arpeggio") {
+      if (!notes.length) return;
+      onMaterial(
+        lineMaterial(
+          full.name + " en posición · trastes " + min + "–" + max + (enclosed ? " · rodeado" : ""),
+          root,
+          [{ chord: full, notes: [...line, ...line.slice(0, -1).reverse()] }],
+          tuning,
+        ),
+      );
+    } else if (route.length) {
+      onMaterial(
+        lineMaterial(
+          "Siete tétradas de " + spellIn(root, root) + " " + scale.label.toLowerCase(),
+          root,
+          route.map((st) => {
+            const chord = scaleTetrads(root, scale.notes)[st.chord.degree];
+            return { chord, notes: arpeggio(chord, tuning, min, max).slice(0, 8) };
+          }),
+          tuning,
+        ),
+      );
+    }
+    // Only a new choice rebuilds the practice; the arrays above are new on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signature]);
   return (
     <div className="caged-tool position-tool">
       <h2>Tétradas y arpegios en una posición</h2>
@@ -215,46 +244,11 @@ export function PositionTool({
             >
               Oír el arpegio
             </button>
-            <button
-              className="primary"
-              disabled={!notes.length}
-              onClick={() =>
-                onMaterial(
-                  lineMaterial(
-                    full.name + " en posición · trastes " + min + "–" + max + (enclosed ? " · rodeado" : ""),
-                    root,
-                    [{ chord: full, notes: [...line, ...line.slice(0, -1).reverse()] }],
-                    tuning,
-                  ),
-                )
-              }
-            >
-              Practicar con la banda
-            </button>
           </>
         ) : (
           <>
             <button onClick={() => sound(route.map((st) => st.shape.positions.map((p) => p.midi)))}>
               Oír los siete
-            </button>
-            <button
-              className="primary"
-              disabled={!route.length}
-              onClick={() =>
-                onMaterial(
-                  lineMaterial(
-                    "Siete tétradas de " + spellIn(root, root) + " " + scale.label.toLowerCase(),
-                    root,
-                    route.map((st) => {
-                      const full = scaleTetrads(root, scale.notes)[st.chord.degree];
-                      return { chord: full, notes: arpeggio(full, tuning, min, max).slice(0, 8) };
-                    }),
-                    tuning,
-                  ),
-                )
-              }
-            >
-              Arpegiar los siete con la banda
             </button>
           </>
         )}

@@ -9,6 +9,8 @@ import {
   insideChords,
   overBass,
   parallelModes,
+  scaleDegrees,
+  scalePosition,
   voiceLeading,
   waysHome,
 } from "./harmony-maps";
@@ -192,5 +194,21 @@ describe("lessons from the maps", () => {
       expect(finale, title).toHaveLength(1);
       expect(finale[0].example.title, title).not.toBe(unitAt(chapter, i)?.examples.at(-1)?.title);
     }
+  });
+});
+
+describe("scale fingering", () => {
+  it("names the degrees as they sound over the chord", () => {
+    expect(scaleDegrees([0, 1, 3, 4, 6, 8, 10])).toEqual(["1", "♭2", "♯2", "3", "♯4", "♭6", "♭7"]);
+    expect(scaleDegrees([0, 2, 4, 6, 7, 9, 11])).toEqual(["1", "2", "3", "♯4", "5", "6", "7"]);
+    expect(scaleDegrees([0, 2, 4, 6, 8, 10])).toEqual(["1", "2", "3", "♯4", "♯5", "♭7"]);
+  });
+  it("keeps a position inside the hand and with every note of the scale", () => {
+    for (let root = 0; root < 12; root++)
+      for (const anchor of [0, 1] as const) {
+        const p = scalePosition(root, [0, 2, 4, 5, 7, 9, 11], tuning, anchor);
+        expect(p.max - p.min).toBeLessThanOrEqual(4);
+        expect(new Set(p.positions.map((x) => x.midi % 12)).size).toBe(7);
+      }
   });
 });

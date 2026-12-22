@@ -190,6 +190,8 @@ export function Playground({
             className={tool === id ? "selected" : ""}
             onClick={() => {
               setTool(id);
+              // Each tool brings its own practice: what another tool prepared does not stay behind.
+              if (id !== "arrange") setMaterial(null);
               setPicked([]);
               setShape([]);
               setMessage("");

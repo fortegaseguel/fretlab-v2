@@ -8,13 +8,17 @@ import {
   insideChords,
   overBass,
   parallelModes,
+  scaleDegrees,
+  scalePosition,
   voiceLeading,
   waysHome,
   type Inside,
 } from "../harmony-maps";
 import { usePreference } from "../preferences";
 import { pc } from "../theory";
+import { tuning } from "../session";
 import { ChordDiagram } from "./ChordDiagram";
+import { Fretboard } from "./Fretboard";
 import { useChordSound } from "./useChordSound";
 
 export const mapViews = [
@@ -146,12 +150,59 @@ function InsideView({ root, sound }: { root: number; sound: Sound }) {
 }
 
 function ScalesView({ root, sound }: { root: number; sound: Sound }) {
+  const [picked, setPicked] = useState({ row: 0, scale: 0 });
+  const [anchor, setAnchor] = usePreference<0 | 1>("maps.scale-anchor", 0);
+  const row = chordScales[picked.row] ?? chordScales[0];
+  const scale = row.scales[picked.scale] ?? row.scales[0];
+  const place = scalePosition(root, scale.notes, tuning, anchor);
+  const degrees = scaleDegrees(scale.notes);
+  const chordName = name(root, root) + (row.suffix.startsWith("/") ? "/" + name(root + 4, root) : row.suffix);
   return (
     <>
       <p>
         Una o dos escalas por acorde, y de dónde salen. No es una regla: es el punto de partida que suena
-        seguro. Toca el acorde, escucha la escala encima y busca las notas que te gustan.
+        seguro. Elige una escala: suena sobre su acorde y la ves digitada en una posición.
       </p>
+      <div className="scale-fingering">
+        <div className="controls">
+          <strong>
+            {name(root, root)} {scale.name.toLowerCase()} <span>sobre {chordName}</span>
+          </strong>
+          <div className="reference-tabs" role="group" aria-label="Posición">
+            <button aria-pressed={anchor === 0} onClick={() => setAnchor(0)}>
+              Fundamental en la 6.ª
+            </button>
+            <button aria-pressed={anchor === 1} onClick={() => setAnchor(1)}>
+              Fundamental en la 5.ª
+            </button>
+          </div>
+          <button
+            onClick={() =>
+              sound(
+                [...place.positions, ...place.positions.slice(0, -1).reverse()].map((p) => p.midi),
+                "line",
+              )
+            }
+          >
+            Oír la posición
+          </button>
+        </div>
+        <Fretboard
+          start={place.min}
+          end={place.max}
+          tuning={tuning}
+          root={pc(root)}
+          notes={new Set(scale.notes.map((n) => pc(root + n)))}
+          names={
+            new Map(
+              scale.notes.map((n, i) => [pc(root + n), spellIn(pc(root + n), root) + " · " + degrees[i]]),
+            )
+          }
+          chosenPositions={place.positions.map((p) => ({ string: p.string, fret: p.fret }))}
+          active={[]}
+          onNote={(midi) => sound([midi])}
+        />
+      </div>
       <table className="map-table">
         <thead>
           <tr>
@@ -161,23 +212,25 @@ function ScalesView({ root, sound }: { root: number; sound: Sound }) {
           </tr>
         </thead>
         <tbody>
-          {chordScales.map((c) => (
-            <tr key={c.suffix}>
+          {chordScales.map((c, ri) => (
+            <tr key={c.suffix} className={picked.row === ri ? "picked" : ""}>
               <th scope="row">
                 {name(root, root)}
                 {c.suffix.startsWith("/") ? "/" + name(root + 4, root) : c.suffix}
               </th>
               <td>
-                {c.scales.map((s) => (
+                {c.scales.map((s, si) => (
                   <button
                     key={s.name}
                     className="link"
-                    onClick={() =>
+                    aria-pressed={picked.row === ri && picked.scale === si}
+                    onClick={() => {
+                      setPicked({ row: ri, scale: si });
                       sound([
                         voiced(root, c.intervals),
                         s.notes.map((n) => 60 + pc(root) + n).concat(72 + pc(root)),
-                      ])
-                    }
+                      ]);
+                    }}
                   >
                     {name(root, root)} {s.name.toLowerCase()}
                     {s.from && <small> · {s.from}</small>}

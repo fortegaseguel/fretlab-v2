@@ -20,6 +20,8 @@ import { useMemo, useState } from "react";
 import { Fretboard } from "./Fretboard";
 import { Notation } from "./Notation";
 import { Tablature } from "./Tablature";
+import { barIdeas } from "../bar-ideas";
+import { chordRole } from "../chord-role";
 import { useTransport } from "../transport";
 import type { Material } from "../session";
 export type LessonFocus = "practice" | "analysis";
@@ -77,6 +79,12 @@ export function Instrument({
   const bars = Math.max(1, measures.length);
   const harmony = useMemo(() => material.harmony ?? inferHarmony(score), [material, score]);
   const roles = useMemo(() => analyzeRoles(score.events, harmony, root), [score, harmony, root]);
+  // What each bar does and what each chord is for, as in the lessons. Off unless asked for.
+  const [comments, setComments] = usePreference("instrument.comments", false);
+  const ideas = useMemo(
+    () => (comments ? barIdeas(score.events, measures, harmony, roles, root) : []),
+    [comments, score, measures, harmony, roles, root],
+  );
   const range: [number, number] = [
     measures[Math.min(first - 1, bars - 1)]?.start ?? 0,
     measures[Math.min(last, bars) - 1]?.end ?? score.durationTicks,
@@ -520,6 +528,10 @@ export function Instrument({
         <small>
           COMPÁS {current + 1} / {bars}
         </small>
+        <label>
+          <input type="checkbox" checked={comments} onChange={(e) => setComments(e.target.checked)} />{" "}
+          Comentarios
+        </label>
         {analysing && (
           <>
             <label>
@@ -545,6 +557,18 @@ export function Instrument({
           </label>
         )}
       </div>
+      {comments && (
+        <p className="bar-comment" role="status">
+          <strong>Compás {current + 1}</strong>
+          {ideas[current] && <span>{ideas[current]}</span>}
+          {chord && (
+            <span>
+              {chordName(chord, root)} ·{" "}
+              {chordRole(chord, harmony[harmony.indexOf(chord) + 1], root, harmony)}
+            </span>
+          )}
+        </p>
+      )}
       {focus !== "practice" && links}
       {respond && (
         <div className="controls">
