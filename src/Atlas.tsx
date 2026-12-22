@@ -1,6 +1,7 @@
 import { useTonic } from "./tonic";
 import { useState } from "react";
 import { usePreference } from "./preferences";
+import { HarmonyMaps } from "./components/HarmonyMaps";
 import { ChordLibrary } from "./components/ChordLibrary";
 import { ScaleReference } from "./components/ScaleReference";
 import { ConceptList } from "./components/ReferencePanel";
@@ -154,6 +155,7 @@ const sections = [
   ["skills", "Mapa de habilidades"],
   ["chords", "Biblioteca de acordes"],
   ["scales", "Escalas y su origen"],
+  ["maps", "Mapas armónicos"],
   ["concepts", "Conceptos"],
 ] as const;
 export function Atlas({
@@ -211,6 +213,8 @@ export function Atlas({
           onScale={setScale}
           onChords={() => setSection("chords")}
         />
+      ) : section === "maps" ? (
+        <HarmonyMaps root={root} onRoot={choose} />
       ) : section === "concepts" ? (
         <ConceptList root={root} onChapter={onOpen} />
       ) : (

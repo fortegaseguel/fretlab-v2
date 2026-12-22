@@ -68,7 +68,7 @@ import { comparison, excerptMaterial, excerptOf, type Take } from "./advanced-gu
 import { studyGuides } from "./study-guides";
 import { StudyGuide } from "./components/StudyGuide";
 import { addColor, colorResources, type ColorResource } from "./color";
-import { openReference } from "./reference";
+import { openReference, requestTool } from "./reference";
 import { useMemo, useState, useEffect, useRef } from "react";
 import { Workbench } from "./components/Workbench";
 import { Instrument, type LessonFocus } from "./components/Instrument";
@@ -108,6 +108,21 @@ import { thirds, triads } from "./pilot-guides";
 import { intervalContext, spellIn } from "./harmonic-map";
 import { noteName, type FingeringOptions } from "./music";
 import type { Material } from "./session";
+
+/** Lessons that grew out of a tool or a harmony map, and the button that opens it. */
+const lessonTools: Record<
+  string,
+  { label: string; tool?: string; map?: "inside" | "scales" | "ways" | "circle" | "modes" }
+> = {
+  "Siete tétradas en una posición": { label: "Abrir el taller de tétradas", tool: "position" },
+  "El arpegio entero en una posición": { label: "Abrir el taller de arpegios", tool: "position" },
+  "Contar trastes entre cuerdas": { label: "Abrir el taller de trastes", tool: "frets" },
+  "Del modo más claro al más oscuro": { label: "Ver el círculo en grados", map: "circle" },
+  "Muchos caminos a casa": { label: "Ver los caminos a casa", map: "ways" },
+  "Acordes dentro de acordes": { label: "Ver los acordes dentro de acordes", map: "inside" },
+  "Qué escala sobre cada acorde": { label: "Ver la tabla acorde → escala", map: "scales" },
+  "Siete modos, siete familias": { label: "Ver los modos paralelos", map: "modes" },
+};
 const chapters = chapterOrder.map((id) => [id, chapterLabels[id]] as const);
 const NO_EDITS: ChordEdit[] = [];
 function readDone(): string[] {
@@ -1788,6 +1803,19 @@ export function Guided({
         </div>
         <div className="lesson-actions">
           {lessonSteps}
+          {lessonTools[units[unit]] && (
+            <button
+              onClick={() => {
+                const target = lessonTools[units[unit]];
+                if (target.tool) {
+                  requestTool(target.tool);
+                  onLab();
+                } else openReference({ tab: "maps", view: target.map, root: tonic });
+              }}
+            >
+              {lessonTools[units[unit]].label} <span aria-hidden="true">→</span>
+            </button>
+          )}
           <button onClick={() => onLab()}>
             Explorar en Playground <span aria-hidden="true">→</span>
           </button>

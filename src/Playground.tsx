@@ -8,6 +8,9 @@ import { usePreference, fretValid } from "./preferences";
 import { useHistoryPlace } from "./history";
 import { RegionBar } from "./components/RegionBar";
 import { Workbench } from "./components/Workbench";
+import { FretCount } from "./components/FretCount";
+import { PositionTool } from "./components/PositionTool";
+import { takeRequestedTool } from "./reference";
 import { Caged } from "./components/Caged";
 import { ChordLibrary } from "./components/ChordLibrary";
 import { openReference } from "./reference";
@@ -54,7 +57,7 @@ export function Playground({
   const [root, setRoot] = useTonic(),
     [a, setA] = useState("Mayor"),
     [b, setB] = useState("Menor"),
-    [tool, setTool] = useState(initialMaterial ? "imported" : "scales"),
+    [tool, setTool] = useState(() => (initialMaterial ? "imported" : (takeRequestedTool() ?? "scales"))),
     [layer, setLayer] = useState("A"),
     [quality, setQuality] = useState("Mayor"),
     [label, setLabel] = useState("notes"),
@@ -179,6 +182,8 @@ export function Playground({
           ["combine", "Combinar recursos"],
           ["library", "Biblioteca de acordes"],
           ["caged", "Tríadas e inversiones · CAGED"],
+          ["position", "Tétradas y arpegios en posición"],
+          ["frets", "Contar trastes entre cuerdas"],
         ].map(([id, name]) => (
           <button
             key={id}
@@ -399,6 +404,10 @@ export function Playground({
               />
               {tool === "caged" ? (
                 <Caged root={root} min={min} max={max} onMaterial={setMaterial} />
+              ) : tool === "position" ? (
+                <PositionTool root={root} min={min} max={max} onMaterial={setMaterial} />
+              ) : tool === "frets" ? (
+                <FretCount root={root} min={min} max={max} />
               ) : (
                 <section>
                   <div className="sectionhead">
@@ -511,7 +520,7 @@ export function Playground({
                 </section>
               )}
               {/* The triads tool harmonizes on its own neck; this grid drew on one that is not shown. */}
-              {tool !== "caged" && (
+              {!["caged", "position", "frets"].includes(tool) && (
                 <section>
                   <div className="sectionhead">
                     <h2>Armonía funcional</h2>

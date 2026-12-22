@@ -90,6 +90,9 @@ export function finalePieces(chapter: string, unit: number): { label: string; ex
       label: ["Melodía", /arpegio/.test(example.title) ? "Con arpegio" : "Con acordes"][i] ?? "Otra armonía",
       example,
     }));
+  // A lesson of portraits is all pieces: each example is the portrait of one colour.
+  if (/^Retratos/.test(unitTitlesFor(chapter)[unit] ?? ""))
+    return whole.map((example, i) => ({ label: "Retrato " + (i + 1), example }));
   return whole.slice(-1).map((example) => ({ label: "Pieza", example }));
 }
 

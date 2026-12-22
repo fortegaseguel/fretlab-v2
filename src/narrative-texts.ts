@@ -31,7 +31,9 @@ Las cuatro notas del acorde. | Una nota de color por encima: novena o trecena. |
 Arpegios que empiezan en la fundamental. | Otro punto de partida: la tercera. | La primera nota ya dice cómo es el acorde. | Canta solo la primera nota de cada compás: {F}, {B}, {E}, {C#}.
 Cuatro tipos de tétrada, cada uno con su forma. | La idea de que están a un dedo de distancia. | Oyes oscurecerse el acorde paso a paso. | Mantén la fundamental y mueve un solo dedo cada vez.
 Tétradas sueltas por el mástil. | Una familia completa en las mismas cuatro cuerdas. | Los acordes suben como una escala, y la voz de arriba canta. | Toca solo la voz aguda de cada acorde y oirás la escala.
-Los siete acordes de la escala mayor. | Una nota que sube en el modo menor: la sensible. | El menor deja de flotar y toma dirección. | Escucha cuándo aparece {G#} y hacia dónde quiere ir.`,
+Los siete acordes de la escala mayor. | Una nota que sube en el modo menor: la sensible. | El menor deja de flotar y toma dirección. | Escucha cuándo aparece {G#} y hacia dónde quiere ir.
+Siete tétradas, cada una en su sitio. | Los siete en la misma zona del mástil. | La mano se queda quieta y la armonía se mueve. | Toca {C}maj7 y {D}m7 sin levantar la mano.
+Un arpegio de cuatro notas. | Todas sus notas en cuatro trastes. | Dos octavas de acorde sin mover la mano. | Pon el índice en el traste 7 y sube nota a nota.`,
 
   navigation: `
 Una tríada que sabes tocar. | Tres lugares más para el mismo acorde. | Es el mismo acorde en otra altura, como la misma frase dicha por otra persona. | Canta el bajo y sube por el mástil sin prisa, forma a forma.
@@ -43,7 +45,8 @@ Tríadas por grupos de cuerdas. | Todas ellas sin mover la mano de sitio. | Una 
 Tríadas con las notas juntas. | Espacio: la voz de en medio baja una octava. | El acorde respira y cada nota se oye por separado. | Toca una forma y apaga las cuerdas una a una. Escucha quién queda.
 Tríadas abiertas, de una en una. | El paso de una a otra, voz por voz. | Cuatro acordes corrientes suenan escritos a propósito. | Canta cada voz por separado. La que te cueste es la que salta.
 Formas de CAGED sueltas. | Los puentes: una cuerda que une dos formas. | El mástil deja de tener cajas. | Desliza muy lento y mira el traste de llegada, no el dedo.
-Tríadas mayores en todo el mástil. | Su pareja menor, a una sola nota de distancia. | La luz cambia sin que la mano se vaya. | Alterna {A} y {G} y escucha cómo el acorde cambia de ánimo.`,
+Tríadas mayores en todo el mástil. | Su pareja menor, a una sola nota de distancia. | La luz cambia sin que la mano se vaya. | Alterna {A} y {G} y escucha cómo el acorde cambia de ánimo.
+Las notas de cada cuerda. | Una regla para cruzar de cuerda. | Encuentras cualquier intervalo sin diagrama. | Toca {G} y busca su tercera en la cuerda de al lado.`,
 
   pent: `
 Una pentatónica que ya te sale sin mirar. | Una sola nota nueva, justo cuando llega el dominante. | La frase deja de dar vueltas y apunta a un sitio. | Toca la pentatónica y párate en {G}. Súbela un traste a {G#} y escucha lo que pide.
@@ -104,7 +107,8 @@ Modos que pueden ser casa. | Uno que casi nunca lo es, y su acorde. | Frases con
 Menor natural y sexta mayor. | Dos acordes que giran sobre esa sexta. | Un menor que camina en vez de lamentarse. | Sigue la base y espera a {G}7 para tocar {B}.
 El frigio y el dominante. | Los dos a la vez, con un salto muy suyo. | La tensión toma un color que reconoces al instante. | Toca {Ab} y {B} seguidas. Ese salto es la firma.
 Menor natural y menor armónica. | La sexta y la séptima, las dos arriba. | Oscuro abajo y claro arriba, en la misma escala. | Sube desde {C} y escucha dónde se enciende la luz.
-Los modos, uno por uno. | Todos desde la misma nota. | Pasas de la luz a la sombra cambiando una nota cada vez. | Mantén {C} en el bajo y ve oscureciendo sin correr.`,
+Los modos, uno por uno. | Todos desde la misma nota. | Pasas de la luz a la sombra cambiando una nota cada vez. | Mantén {C} en el bajo y ve oscureciendo sin correr.
+Siete modos desde la misma nota. | Ordenados de más claro a más oscuro. | Cada paso baja una sola nota y lo oyes. | Toca {D} lidio y después {D} jónico, despacio.`,
 
   colors: `
 Una tríada menor. | Dos grados que puedes subir: sexta y séptima. | El mismo acorde tiene cuatro ánimos. | Canta {E}, {F}, {G}, {A} y apréndete la curva.
@@ -128,7 +132,8 @@ Un dominante y su llegada. | Un dominante para cada dominante. | Una puerta se a
 Canciones que terminan. | Dos compases para volver a empezar. | El final se convierte en principio. | Canta las cuatro terceras: {A}, {F#}, {Bb}, {E}.
 El dominante de siempre. | Una entrada por el otro lado. | Llegas a casa sin que nadie te empuje. | Escucha caer {Ab} a {G} y después {F} a {E}.
 Progresiones que vuelven a la tónica. | Una bajada de cuatro acordes con dos finales posibles. | El mismo camino descansa en un sitio o en otro. | Canta el bajo: {A}, {G}, {F}, {E}. ¿Dónde te quedarías?
-Un dominante que salta a la tónica. | Su doble, a medio tono del destino. | El bajo resbala en vez de saltar. | Toca {B} y {F} y cambia solo el bajo debajo.`,
+Un dominante que salta a la tónica. | Su doble, a medio tono del destino. | El bajo resbala en vez de saltar. | Toca {B} y {F} y cambia solo el bajo debajo.
+El dominante y su sustituto. | Cinco puertas más para volver a casa. | El destino es el mismo; el color del camino cambia. | Toca {G}7 y {Db}7 y llega a {C}maj7 desde los dos.`,
 
   voice: `
 Una escala menor y su dominante. | Un camino corto para ir y volver. | La mano casi no se mueve y la frase resuelve igual. | Toca la cadencia sin salir de la zona. Si la mano salta, busca otra vez.
@@ -175,7 +180,8 @@ Salir del mayor. | Salir también del menor. | Un menor con más habitaciones de
 Varios acordes prestados. | Tres maneras de improvisar sobre ellos. | Dejas de dudar cuando aparece uno. | Toca solo las notas del acorde. Con eso nunca te pierdes.
 Préstamos de uno en uno. | Tres seguidos. | La música se aleja mucho y vuelve con un solo paso. | Canta {G} y comprueba en cuántos acordes vive.
 Acordes que buscan una melodía. | El camino contrario: una nota que elige su acorde. | La misma nota se siente distinta cada vez. | Sostén {C} y deja que los acordes cambien debajo.
-Cuatro préstamos que reconoces. | Un mapa de ocho notas para cruzarlos. | El solo suena tranquilo porque sabe adónde va. | Canta solo las ocho llegadas. Los adornos pueden esperar.`,
+Cuatro préstamos que reconoces. | Un mapa de ocho notas para cruzarlos. | El solo suena tranquilo porque sabe adónde va. | Canta solo las ocho llegadas. Los adornos pueden esperar.
+Préstamos del menor. | Los siete modos como siete familias. | Sabes de dónde viene cada acorde prestado. | Toca {C} y después {Db}maj7: escucha el frigio.`,
 
   harmony: `
 Un dominante con su bajo. | Una tríada conocida encima. | Dedos sencillos, sonido sofisticado. | Toca solo {B} y {F}, las dos notas que mandan.
@@ -187,7 +193,9 @@ Dominantes que exigen resolver. | Uno que puede esperar. | La tensión se queda 
 Los acordes del mayor. | Dos prestados que suben hasta casa. | El final llega con más épica. | Escucha {G} y {G#}: una es prestada y la otra es de casa.
 Cadencias en una tonalidad. | Tres tonalidades en círculo. | El suelo gira y siempre te recoge. | Di los acordes en voz alta antes de tocarlos. Ese es el ejercicio de verdad.
 Una nota y su acorde. | Cinco acordes para la misma nota. | La nota no cambia y, sin embargo, cambia todo. | Canta {G} sin parar mientras pasan los acordes.
-Una melodía con acordes sencillos. | Dos maneras más atrevidas de vestirla. | La misma canción, cada vez con más viaje por debajo. | Apréndete la melodía aquí. La vas a necesitar sin mirar.`,
+Una melodía con acordes sencillos. | Dos maneras más atrevidas de vestirla. | La misma canción, cada vez con más viaje por debajo. | Apréndete la melodía aquí. La vas a necesitar sin mirar.
+Tétradas que ya conoces. | El bajo debajo, otra fundamental. | Una forma sencilla suena a acorde grande. | Toca {E}m7 y pide a la banda un {C} en el bajo.
+Un acorde y sus notas. | Una escala segura para cada uno. | Improvisas sin buscar nota a nota. | Toca {D}m7 y encima su dórico, de abajo arriba.`,
 
   styles: `
 La pentatónica menor. | La tercera mayor del acorde y el arte de contestar. | La guitarra llama y se responde a sí misma. | Escucha la llamada sobre {A}7 y tararea una respuesta tuya.
@@ -211,7 +219,8 @@ Terceras y séptimas. | Adornos alrededor de esa línea. | Muchas notas que suen
 Melodías de una nota y acordes de acompañamiento. | Las dos cosas en el solo. | El solo se ensancha. | Toca la voz aguda sola y cuelga los acordes después.
 Muchas escalas y muchos recursos. | Un límite: tres notas. | Aparecen el ritmo, el volumen y el silencio que estaban escondidos. | Elige tres notas y haz que la primera ya merezca la pena.
 Un solo con buen desarrollo. | Un comienzo que invite a escuchar. | Quien escucha se acerca en vez de esperar a que acabes. | Toca una sola nota y déjala sonar entera. Ahora la segunda.
-Un solo que no sabe cómo acabar. | Una señal clara de final. | Nadie duda de que has terminado. | Improvisa la última frase y quédate en silencio cuatro pulsos.`,
+Un solo que no sabe cómo acabar. | Una señal clara de final. | Nadie duda de que has terminado. | Improvisa la última frase y quédate en silencio cuatro pulsos.
+Solos con un final claro. | Una pieza que retrata un solo color. | Cada acorde se convierte en un personaje. | Toca {B}m7♭5 y escucha hacia dónde quiere ir.`,
 
   repertoire: `
 Una melodía menor. | Dos notas que no son de la escala natural. | Una canción antigua resulta tener tres colores. | Tararéala y levanta la mano cuando algo suene distinto.

@@ -7,12 +7,14 @@ import { noteName } from "../music";
 import { localStudy } from "../workshops";
 import { BorrowMap } from "./BorrowMap";
 import { ChordLibrary } from "./ChordLibrary";
+import { HarmonyMaps, type MapView } from "./HarmonyMaps";
 import { ScaleReference } from "./ScaleReference";
 
 const tabs = [
   ["scales", "Escalas y su origen"],
   ["chords", "Acordes"],
   ["borrow", "Acordes prestados"],
+  ["maps", "Mapas armónicos"],
   ["concepts", "Conceptos"],
 ] as const;
 type Tab = (typeof tabs)[number][0];
@@ -72,6 +74,7 @@ export function ReferencePanel({ onChapter }: { onChapter: (chapter: string) => 
   const [open, setOpen] = useState(false),
     [tab, setTab] = useState<Tab>("scales"),
     [concept, setConcept] = useState<string>(),
+    [map, setMap] = useState<MapView>(),
     [root, setRoot] = usePreference("reference.root", 0),
     [scale, setScale] = usePreference("reference.scale", scaleById("").id);
   useEffect(
@@ -80,6 +83,7 @@ export function ReferencePanel({ onChapter }: { onChapter: (chapter: string) => 
         setTab(r.tab);
         if (r.root !== undefined) setRoot(r.root);
         if (r.tab === "concepts") setConcept(r.concept);
+        if (r.tab === "maps") setMap(r.view);
         else if ("scale" in r && r.scale) setScale(r.scale);
         setOpen(true);
       }),
@@ -127,6 +131,8 @@ export function ReferencePanel({ onChapter }: { onChapter: (chapter: string) => 
               onScale={setScale}
               onScaleInfo={() => setTab("scales")}
             />
+          ) : tab === "maps" ? (
+            <HarmonyMaps key={map} root={root} onRoot={setRoot} view={map} />
           ) : tab === "borrow" ? (
             <>
               <BorrowMap root={root} onRoot={setRoot} />

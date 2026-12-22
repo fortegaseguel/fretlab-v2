@@ -3626,3 +3626,210 @@ body:has(.floating-transport) .app-shell > main {
 :root .app-shell .lesson-view > .karaoke {
   margin-top: 14px;
 }
+
+/* ─── Harmony maps, chords in one position, frets between strings ─────────────── */
+:root .app-shell .degree-tabs button small {
+  margin-right: 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
+:root .app-shell .map-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+  margin-block: 10px;
+}
+:root .app-shell .map-card {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+:root .app-shell .map-card h3 {
+  margin: 0;
+  font-size: 17px;
+}
+:root .app-shell .map-card h3 span {
+  font-weight: 400;
+  color: var(--muted);
+}
+:root .app-shell .map-card p {
+  margin: 0;
+  font-size: 13.5px;
+}
+:root .app-shell .map-degrees {
+  font-weight: 600;
+  color: var(--accent);
+}
+:root .app-shell .map-card .controls {
+  margin: 0;
+}
+:root .app-shell .map-scroll {
+  overflow-x: auto;
+}
+:root .app-shell .map-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+:root .app-shell .map-table :is(th, td) {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+:root .app-shell .map-table thead th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+:root .app-shell .map-table td .link {
+  display: block;
+  padding: 0;
+  text-align: left;
+}
+:root .app-shell .map-table td .link small {
+  color: var(--muted);
+}
+:root .app-shell .map-table.compact :is(th, td) {
+  padding: 4px 6px;
+  text-align: center;
+}
+:root .app-shell .map-table.modes td {
+  padding: 3px;
+}
+:root .app-shell .map-table.modes button {
+  display: grid;
+  width: 100%;
+  min-height: 0;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 13.5px;
+  text-align: center;
+  white-space: nowrap;
+}
+:root .app-shell .map-table.modes button small {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+:root .app-shell .map-table.modes tr.home th {
+  color: var(--accent);
+}
+:root .app-shell .map-table.modes td.borrowed button {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  font-weight: 600;
+}
+:root .app-shell :is(.ways-map, .circle-map) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+:root .app-shell :is(.ways-map, .circle-map) svg {
+  width: 100%;
+  max-height: 300px;
+}
+:root .app-shell .ways-map g {
+  cursor: pointer;
+}
+:root .app-shell .ways-map rect {
+  fill: transparent;
+  stroke: var(--line);
+}
+:root .app-shell .ways-map text {
+  fill: var(--ink);
+  font-size: 13px;
+}
+:root .app-shell .ways-map path {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.5;
+  marker-end: none;
+}
+:root .app-shell .ways-map g.on rect,
+:root .app-shell .ways-map .home rect {
+  fill: color-mix(in srgb, var(--accent) 16%, transparent);
+  stroke: var(--accent);
+}
+:root .app-shell .ways-map g.on path {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+:root .app-shell .ways-map .home text {
+  font-weight: 700;
+}
+:root .app-shell .voice-lines {
+  display: grid;
+  gap: 2px;
+  margin: 6px 0 10px;
+  padding: 0;
+  list-style: none;
+  font-weight: 600;
+}
+:root .app-shell .voice-lines small {
+  font-weight: 400;
+  color: var(--muted);
+}
+:root .app-shell .circle-map polygon {
+  fill: color-mix(in srgb, var(--accent) 18%, transparent);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+:root .app-shell .circle-map g {
+  cursor: pointer;
+}
+:root .app-shell .circle-map circle {
+  fill: var(--desk);
+  stroke: var(--line);
+}
+:root .app-shell .circle-map g.on circle {
+  fill: color-mix(in srgb, var(--accent) 28%, var(--desk));
+  stroke: var(--accent);
+}
+:root .app-shell .circle-map g.dark.on circle {
+  fill: color-mix(in srgb, #6b5bd6 35%, var(--desk));
+  stroke: #8a7cf0;
+}
+:root .app-shell .circle-map g.home circle {
+  stroke-width: 2.5;
+}
+:root .app-shell .circle-map text {
+  fill: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+:root .app-shell .circle-map text.note {
+  font-size: 9.5px;
+  font-weight: 500;
+  fill: var(--muted);
+}
+:root .app-shell .fret-rules {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+:root .app-shell .fret-question {
+  font-size: 17px;
+}
+:root .app-shell .fret-right {
+  color: var(--success);
+  font-weight: 600;
+}
+:root .app-shell .fret-wrong {
+  color: var(--accent);
+  font-weight: 600;
+}
+@media (max-width: 760px) {
+  :root .app-shell :is(.ways-map, .circle-map) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
