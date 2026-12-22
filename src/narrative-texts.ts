@@ -60,7 +60,9 @@ Frases que empiezan donde empieza el compás. | Un dibujo de tres notas sobre un
 La pentatónica menor. | Una nota que no puede quedarse: la ♭5. | Aparece la queja del blues. | Toca {Eb} y aguanta. Muévela cuando ya no puedas más.
 La pentatónica mayor y la menor, por separado. | La costura entre las dos: medio tono. | La frase sonríe y se queja en el mismo compás. | Toca {Bb} y deslízate a {B}. Ese gesto es toda la lección.
 Las notas de la pentatónica, en fila. | Saltos: te dejas una nota entre medias. | Desaparece el olor a escala. | Toca dos notas en el mismo traste rodando el dedo, sin levantarlo.
-Una caja que dominas. | Una tercera nota en una cuerda. | Cruzas a la caja de al lado sin que se oiga la costura. | Toca las tres notas de una cuerda, ligadas y muy despacio.`,
+Una caja que dominas. | Una tercera nota en una cuerda. | Cruzas a la caja de al lado sin que se oiga la costura. | Toca las tres notas de una cuerda, ligadas y muy despacio.
+La pentatónica mayor. | La ♭3, que sube a la tercera. | La escala suena a country, a soul y a blues alegre. | Toca {Bb} y {B} seguidas sobre {G}7.
+La escala de blues. | El acorde que cambia debajo de cada blue note. | La misma nota roza, descansa o tensa según el compás. | Sostén {C} sobre {A}7 y después sobre {D}7.`,
 
   phrasing: `
 Las notas del acorde. | Las vecinas: una nota antes de llegar. | La llegada se oye venir y pesa más. | Canta {E} y no la olvides. Todo lo demás va hacia ella.
@@ -215,7 +217,11 @@ Acordes con séptima y novena. | Un pulgar que marca y unos dedos que se adelant
 Acordes de tres notas. | Cuatro golpes iguales y un bajo que camina. | La banda se apoya en ti sin darse cuenta. | Toca cuatro golpes cortos con las cuerdas apagadas.
 Arpegios y melodías por separado. | Las dos cosas a la vez, con volúmenes distintos. | La guitarra acompaña y canta. | Toca la melodía fuerte y el resto casi en secreto.
 Terceras que acompañan. | Su versión abierta: sextas que se deslizan. | Dos notas dulces que no estorban a quien canta. | Desliza una sexta y apaga bien la cuerda de en medio.
-Semicorcheas limpias. | Cortes y acentos de batería. | El hueco se recuerda más que la nota. | Aprende el ritmo con una nota apagada. Las alturas vienen después.`,
+Semicorcheas limpias. | Cortes y acentos de batería. | El hueco se recuerda más que la nota. | Aprende el ritmo con una nota apagada. Las alturas vienen después.
+Doce compases de blues en mayor. | Los mismos doce compases en menor. | El ♭VI7 baja a {E}7 y la sensible pide volver. | Toca {G#} sobre {E}7 y resuelve en {A}.
+El blues de doce compases. | El IV en el segundo compás. | La forma se mueve antes y una nota sirve para dos acordes. | Sostén {G} sobre {E}7 y sobre {A}7.
+El blues con su forma clásica. | Los ii–V y los dominantes del jazz. | Cada compás pide su propia nota guía. | Toca {A} sobre {F}7 y {Eb} sobre {C}m7.
+El blues de doce compases. | Una forma de ocho, más corta y cantable. | La frase tiene menos tiempo en casa y se canta mejor. | Canta una pregunta de cuatro compases sobre {G}.`,
 
   solos: `
 Motivos y frases sueltas. | Un plan para cuatro frases. | El solo tiene principio, subida y final. | Canta el gesto de tres notas hasta que sea tuyo.

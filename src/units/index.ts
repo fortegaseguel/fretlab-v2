@@ -9,12 +9,13 @@ import { layerUnits } from "./layers";
 import { navigation, sevenths } from "./navigation";
 import { mapsUnits as more } from "./maps";
 import { outsideUnits as out } from "./outside";
+import { bluesUnits as blues } from "./blues";
 /** Studies added after the first ones of each chapter. Progress is stored by position: only append. */
 export const moreUnits: Record<string, Unit[]> = {
   layers: layerUnits,
   sevenths: [...sevenths, ...more.sevenths],
   navigation: [...navigation, ...more.navigation, ...out.navigation],
-  pent,
+  pent: [...pent, ...blues.pent],
   phrasing,
   development,
   chromatic: [...chromatic, ...out.chromatic],
@@ -25,7 +26,7 @@ export const moreUnits: Record<string, Unit[]> = {
   timing,
   harmony: [...harmony, ...more.harmony, ...out.harmony],
   interchange: [...interchange, ...more.interchange],
-  styles,
+  styles: [...styles, ...blues.styles],
   solos: [...solos, ...more.solos],
   repertoire,
 };

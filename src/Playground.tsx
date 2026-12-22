@@ -15,6 +15,7 @@ import { Caged } from "./components/Caged";
 import { ChordLibrary } from "./components/ChordLibrary";
 import { openReference } from "./reference";
 import { scaleOptions } from "./scale-foundations";
+import { bluesScales } from "./blues-scales";
 import { useState, useRef, useEffect } from "react";
 import { makeMaterial, transpose, simplify, type Material } from "./session";
 import { realizeLesson, type LessonContext } from "./lesson-transfer";
@@ -29,7 +30,7 @@ const scales: Record<string, number[]> = {
   Menor: [0, 2, 3, 5, 7, 8, 10],
   Dórica: [0, 2, 3, 5, 7, 9, 10],
   Mixolidia: [0, 2, 4, 5, 7, 9, 10],
-  Pentatónica: [0, 3, 5, 7, 10],
+  ...Object.fromEntries(bluesScales.map((s) => [s.name, s.notes])),
 };
 const qualities: Record<string, number[]> = {
   Mayor: [0, 4, 7],

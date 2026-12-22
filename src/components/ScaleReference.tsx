@@ -1,6 +1,9 @@
 import { scaleChords, sonorities } from "../chord-library";
 import { scaleOrigin } from "../scale-lore";
 import { tuning } from "../session";
+import { noteName } from "../music";
+import { usePreference } from "../preferences";
+import { BluesScales } from "./BluesScales";
 import { Fretboard } from "./Fretboard";
 import { KeySelect } from "./KeySelect";
 import { useChordSound } from "./useChordSound";
@@ -23,11 +26,42 @@ export function ScaleReference({
   onChords?: () => void;
 }) {
   const sound = useChordSound();
+  const [kind, setKind] = usePreference<"seven" | "blues">("scales.kind", "seven");
+  const kinds = (
+    <div className="reference-tabs" role="group" aria-label="Tipo de escala">
+      <button aria-pressed={kind === "seven"} onClick={() => setKind("seven")}>
+        Escalas de siete notas
+      </button>
+      <button aria-pressed={kind === "blues"} onClick={() => setKind("blues")}>
+        Pentatónicas y blues
+      </button>
+    </div>
+  );
+  if (kind === "blues")
+    return (
+      <div className="reference-body">
+        {kinds}
+        <div className="controls">
+          <label>
+            Tónica
+            <select value={root} onChange={(e) => onKey(+e.target.value)}>
+              {Array.from({ length: 12 }, (_, i) => (
+                <option key={i} value={i}>
+                  {noteName(i)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <BluesScales root={root} />
+      </div>
+    );
   const o = scaleOrigin(root, scale);
   const chords = scaleChords(root, o.scale.notes, sonorities[1]);
   const colorAt = o.formula.indexOf(o.color);
   return (
     <div className="reference-body">
+      {kinds}
       <div className="controls">
         <KeySelect root={root} onRoot={onKey} scale={scale} onScale={onScale} />
         <button

@@ -188,6 +188,12 @@ describe("lessons from the maps", () => {
       ["colors", "Pentatónica superpuesta"],
       ["colors", "Simetría para salir y volver"],
       ["harmony", "El ii–V que se escapa medio tono"],
+      ["pent", "La escala de blues mayor"],
+      ["pent", "Blue notes sobre cada acorde del blues"],
+      ["styles", "Blues menor"],
+      ["styles", "Blues con cambio rápido"],
+      ["styles", "Blues de jazz"],
+      ["styles", "Blues de ocho compases"],
     ]) {
       const i = unitTitlesFor(chapter).indexOf(title);
       expect(i, title).toBeGreaterThan(-1);

@@ -6,10 +6,11 @@ import { language } from "./language";
 import { stagePieces } from "./repertoire";
 import { mapsPieces } from "../units/maps";
 import { outsidePieces } from "../units/outside";
+import { bluesPieces } from "../units/blues";
 import type { Pieces } from "./build";
 
 const all: Pieces = { ...foundations, ...language, ...harmonyPieces, ...stagePieces };
-for (const added of [mapsPieces, outsidePieces])
+for (const added of [mapsPieces, outsidePieces, bluesPieces])
   for (const [chapter, list] of Object.entries(added)) all[chapter] = { ...all[chapter], ...list };
 
 /**
