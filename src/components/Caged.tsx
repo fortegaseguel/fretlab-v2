@@ -17,6 +17,7 @@ import { chordName } from "../harmonic-map";
 import { usePreference } from "../preferences";
 import { tuning, type Material } from "../session";
 import { chordDegrees, formation, pc } from "../theory";
+import { rungs, workshop, workshopRoutes, type RungId } from "../triad-workshop";
 import { ChordDiagram } from "./ChordDiagram";
 import { Fretboard } from "./Fretboard";
 import { useChordSound } from "./useChordSound";
@@ -31,86 +32,10 @@ const qualities: [Quality, string, number[]][] = [
 const views = [
   ["set", "Subir por un grupo de cuerdas"],
   ["zone", "Quedarse en una zona"],
-  ["changes", "Cambiar de acorde sin saltar"],
+  ["changes", "Taller en un set de cuerdas"],
   ["shapes", "Las cinco formas"],
 ] as const;
 type View = (typeof views)[number][0];
-const progressions: [string, string, [number, Quality][]][] = [
-  [
-    "145",
-    "I – IV – V – I",
-    [
-      [0, "major"],
-      [5, "major"],
-      [7, "major"],
-      [0, "major"],
-    ],
-  ],
-  [
-    "1645",
-    "I – vi – IV – V",
-    [
-      [0, "major"],
-      [9, "minor"],
-      [5, "major"],
-      [7, "major"],
-    ],
-  ],
-  [
-    "251",
-    "ii – V – I – vi",
-    [
-      [2, "minor"],
-      [7, "major"],
-      [0, "major"],
-      [9, "minor"],
-    ],
-  ],
-  [
-    "minor",
-    "i – iv – V – i",
-    [
-      [0, "minor"],
-      [5, "minor"],
-      [7, "major"],
-      [0, "minor"],
-    ],
-  ],
-  [
-    "modal",
-    "i – ♭VII – ♭VI – V",
-    [
-      [0, "minor"],
-      [10, "major"],
-      [8, "major"],
-      [7, "major"],
-    ],
-  ],
-  [
-    "passing",
-    "I – ♯I° – ii – V",
-    [
-      [0, "major"],
-      [1, "dim"],
-      [2, "minor"],
-      [7, "major"],
-    ],
-  ],
-  [
-    "diatonic",
-    "I – ii – iii – IV – V – vi – vii° – I",
-    [
-      [0, "major"],
-      [2, "minor"],
-      [4, "minor"],
-      [5, "major"],
-      [7, "major"],
-      [9, "minor"],
-      [11, "dim"],
-      [0, "major"],
-    ],
-  ],
-];
 const inversion = ["Posición fundamental", "1ª inversión", "2ª inversión"];
 const chordOf = (root: number, quality: Quality) => ({
   root: pc(root),
@@ -139,7 +64,8 @@ export function Caged({
     [layout, setLayout] = usePreference("triads.layout", "close"),
     [strings, setStrings] = usePreference("triads.strings", "3–2–1"),
     [texture, setTexture] = usePreference<Texture>("triads.texture", "both"),
-    [plan, setPlan] = usePreference("triads.plan", "145"),
+    [plan, setPlan] = usePreference("triads.plan", "fourths"),
+    [rung, setRung] = usePreference<RungId>("triads.rung", "root"),
     [form, setForm] = useState("E"),
     [picked, setPicked] = useState<string>();
   const kinds = dispositions(3);
@@ -152,7 +78,8 @@ export function Caged({
   const sets = useMemo(() => [...new Set(all.map(stringSet))].sort(), [all]);
   const set = sets.includes(strings) ? strings : sets[0];
   const inside = (s: Shape) => s.min >= min && s.max <= max;
-  const steps = progressions.find(([id]) => id === plan)![2];
+  const plan$ = workshopRoutes.find((r) => r.id === plan) ?? workshopRoutes[0];
+  const rung$ = rungs.find((r) => r.id === rung) ?? rungs[0];
 
   let route: { shape: Shape; chord: ReturnType<typeof chordOf>; title: string; note: string }[] = [];
   const describe = (s: Shape, c = chord) => inversion[s.bass] + " · forma " + cagedOf(s, c.root, c.intervals);
@@ -183,15 +110,16 @@ export function Caged({
       note: describe(shape),
     }));
   }
-  if (view === "changes") {
-    const options = steps.map(([offset, q]) =>
-      chordShapes(chordOf(root + offset, q), disposition.drops, min, max).filter((s) => stringSet(s) === set),
-    );
-    route = connect(options).map((shape, i) => {
-      const c = chordOf(root + steps[i][0], steps[i][1]);
-      return { shape, chord: c, title: nameOf(c.root, steps[i][1], root), note: describe(shape, c) };
+  if (view === "changes")
+    route = workshop(plan$.chords(quality), root, set, rung$.id, disposition.drops, min, max).map((st) => {
+      const c = chordOf(st.root, st.quality);
+      return {
+        shape: st.shape,
+        chord: c,
+        title: nameOf(c.root, st.quality, root),
+        note: describe(st.shape, c),
+      };
     });
-  }
   const at = Math.max(
     0,
     route.findIndex((r, i) => i + r.shape.id === picked),
@@ -231,7 +159,7 @@ export function Caged({
         ))}
       </div>
       <div className="controls">
-        {view !== "changes" && (
+        {(view !== "changes" || plan$.group === "Ciclos") && (
           <label>
             Tríada
             <select value={quality} onChange={(e) => setQuality(e.target.value as Quality)}>
@@ -245,12 +173,18 @@ export function Caged({
         )}
         {view === "changes" && (
           <label>
-            Progresión
-            <select value={plan} onChange={(e) => setPlan(e.target.value)}>
-              {progressions.map(([id, label]) => (
-                <option key={id} value={id}>
-                  {label}
-                </option>
+            Recorrido
+            <select value={plan$.id} onChange={(e) => setPlan(e.target.value)}>
+              {(["Ciclos", "Campos armónicos", "Progresiones"] as const).map((group) => (
+                <optgroup key={group} label={group}>
+                  {workshopRoutes
+                    .filter((r) => r.group === group)
+                    .map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.label}
+                      </option>
+                    ))}
+                </optgroup>
               ))}
             </select>
           </label>
@@ -280,6 +214,15 @@ export function Caged({
           </label>
         )}
       </div>
+      {view === "changes" && (
+        <div className="reference-tabs" role="group" aria-label="Peldaño">
+          {rungs.map((r) => (
+            <button key={r.id} aria-pressed={rung$.id === r.id} onClick={() => setRung(r.id)}>
+              {r.label}
+            </button>
+          ))}
+        </div>
+      )}
       <p>
         {view === "set"
           ? "El mismo acorde, " +
@@ -297,11 +240,7 @@ export function Caged({
               max +
               ". La mano no viaja: cambia el grupo de cuerdas. Dos grupos vecinos comparten dos notas, y esa es la bisagra."
             : view === "changes"
-              ? "Cada acorde usa la inversión más cercana a la anterior dentro de los trastes " +
-                min +
-                "–" +
-                max +
-                ". Mira qué nota se queda quieta antes de mover las otras."
+              ? plan$.about + " " + rung$.about
               : "El acorde completo en cinco posiciones. Las tríadas de tres cuerdas son trozos de estas formas."}
         {view !== "shapes" && " " + disposition.about}
       </p>
@@ -314,7 +253,7 @@ export function Caged({
           ))}
         </div>
       ) : route.length ? (
-        <div className="chord-row">
+        <div className={view === "changes" ? "chord-row strip" : "chord-row"}>
           {route.map((r, i) => (
             <button
               key={i + r.shape.id}
@@ -377,7 +316,13 @@ export function Caged({
               onMaterial(
                 shapesMaterial(
                   view === "changes"
-                    ? "Progresión en " + name + " · cuerdas " + set
+                    ? plan$.label +
+                        " en " +
+                        nameOf(root, "major") +
+                        " · cuerdas " +
+                        set +
+                        " · " +
+                        rung$.label.slice(4)
                     : name + (view === "set" ? " · cuerdas " + set : " · trastes " + min + "–" + max),
                   root,
                   // There and back, so that the way down is practised as well.

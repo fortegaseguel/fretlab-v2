@@ -2819,6 +2819,18 @@ body:has(.floating-transport) .app-shell > main {
   gap: 8px;
   margin-block: 10px;
 }
+/* A long route stays on one line, so the neck below it stays in sight. */
+.chord-row.strip {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: 124px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scroll-snap-type: x proximity;
+}
+.chord-row.strip > button {
+  scroll-snap-align: start;
+}
 :root .app-shell .chord-row button {
   display: grid;
   justify-items: center;
@@ -3393,6 +3405,17 @@ body:has(.floating-transport) .app-shell > main {
 }
 :root .app-shell .karaoke-chords .current {
   color: var(--accent);
+}
+/* What the bar does, in a few words: one quiet line under the chord. */
+:root .app-shell .karaoke-chords em {
+  display: block;
+  overflow: hidden;
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 /* One line reads from left to right, and every bar takes the same room. */
 :root .app-shell :is(.karaoke, .home-demo) .engraved-tablature {

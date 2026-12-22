@@ -13,6 +13,8 @@ import { isNarrow } from "../zoom";
 import { Fretboard } from "./Fretboard";
 import { Notation } from "./Notation";
 import { measureIndex } from "./score-measures";
+import { barIdeas } from "../bar-ideas";
+import { analyzeRoles } from "../note-roles";
 import { Tablature } from "./Tablature";
 
 /** How much of the written guitar sounds. */
@@ -151,6 +153,10 @@ export function Karaoke({
     return () => window.removeEventListener("keydown", key);
   }, [t]);
 
+  const ideas = useMemo(
+    () => barIdeas(written, measures, harmony, analyzeRoles(written, harmony, root), root),
+    [written, measures, harmony, root],
+  );
   const current = measureIndex(measures, tick);
   const line = Math.floor(current / perLine);
   const lead = useMemo(
@@ -366,6 +372,7 @@ export function Karaoke({
                       .filter((h) => h.start < m.end && h.end > m.start)
                       .map((h) => chordName(h, root))
                       .join(" · ")}
+                    {ideas[firstBar + j] && <em>{ideas[firstBar + j]}</em>}
                   </span>
                 ))}
               </div>
