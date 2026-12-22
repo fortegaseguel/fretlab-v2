@@ -193,6 +193,33 @@ export const concepts: Concept[] = [
     example: "Retardo sobre {C}: {F} en el pulso 1 y {E} en el pulso 2.",
     chapter: "timing",
   },
+  {
+    id: "outside",
+    name: "Dentro, fuera y regreso",
+    match: /tocar fuera|dentro, fuera|\boutside\b/i,
+    what: "Salir a propósito de la tonalidad unos pulsos con una idea reconocible y volver a una nota del acorde.",
+    how: "Empieza dentro, sal con un motivo que se oiga como tal y regresa en un pulso fuerte. Sin regreso, la salida suena a error.",
+    example: "Sobre {D}m7: un motivo en {D} dórico, el mismo en {Eb} dórico un compás y la llegada en {F}.",
+    chapter: "chromatic",
+  },
+  {
+    id: "sidestep",
+    name: "Side-stepping",
+    match: /side.?stepping|side.?slipping/i,
+    what: "Tocar la misma escala o el mismo acorde medio tono arriba o abajo de casa, poco tiempo, y volver.",
+    how: "No cambies de forma: mueve la mano un traste. Funciona mejor en los pulsos débiles y vuelve en el pulso 1.",
+    example: "Sobre {A}m7, {A} dórico, un pulso de {Bb} dórico y de nuevo {A} dórico.",
+    chapter: "chromatic",
+  },
+  {
+    id: "superimposed",
+    name: "Pentatónica superpuesta",
+    match: /pentat[oó]nica superpuesta|pentat[oó]nica lejana/i,
+    what: "Una pentatónica de otra tonalidad tocada sobre un acorde para sacar sus tensiones con una forma conocida.",
+    how: "Busca qué tensiones da cada nota de la pentatónica sobre el acorde y resuelve al acorde siguiente.",
+    example: "Sobre {G}7, la pentatónica de {Db} mayor da ♭5, ♭13, ♭7, ♭9 y ♯9: casi la escala alterada.",
+    chapter: "colors",
+  },
 ];
 /** Concepts named in a text. */
 export function conceptsIn(text: string, limit = 5): Concept[] {

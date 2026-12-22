@@ -46,7 +46,9 @@ Tríadas con las notas juntas. | Espacio: la voz de en medio baja una octava. | 
 Tríadas abiertas, de una en una. | El paso de una a otra, voz por voz. | Cuatro acordes corrientes suenan escritos a propósito. | Canta cada voz por separado. La que te cueste es la que salta.
 Formas de CAGED sueltas. | Los puentes: una cuerda que une dos formas. | El mástil deja de tener cajas. | Desliza muy lento y mira el traste de llegada, no el dedo.
 Tríadas mayores en todo el mástil. | Su pareja menor, a una sola nota de distancia. | La luz cambia sin que la mano se vaya. | Alterna {A} y {G} y escucha cómo el acorde cambia de ánimo.
-Las notas de cada cuerda. | Una regla para cruzar de cuerda. | Encuentras cualquier intervalo sin diagrama. | Toca {G} y busca su tercera en la cuerda de al lado.`,
+Las notas de cada cuerda. | Una regla para cruzar de cuerda. | Encuentras cualquier intervalo sin diagrama. | Toca {G} y busca su tercera en la cuerda de al lado.
+Las tétradas de la escala en drop 2. | El bajo separado, en la sexta cuerda. | El acorde suena ancho, con su propio bajista. | Toca {C}maj7 en drop 3 y apaga la quinta cuerda.
+Drop 2 en la escala mayor. | La menor armónica con su sensible. | Tres acordes nuevos tiran hacia {A}. | Toca {E}7 y {A}m(maj7) y escucha cómo sube {G#}.`,
 
   pent: `
 Una pentatónica que ya te sale sin mirar. | Una sola nota nueva, justo cuando llega el dominante. | La frase deja de dar vueltas y apunta a un sitio. | Toca la pentatónica y párate en {G}. Súbela un traste a {G#} y escucha lo que pide.
@@ -95,7 +97,10 @@ Disminuidos que suben. | Dos que no empujan: uno baja y otro adorna. | La tensi�
 Una forma de acorde disminuido. | La misma forma, tres trastes más arriba. | Una sola postura te abre cuatro salidas. | Mueve la forma tres trastes y comprueba que las notas son las mismas.
 Un acorde que dura demasiado. | Una voz que baja por semitonos dentro de él. | El acorde está quieto y aun así pasa algo. | Canta {A}, {G#}, {G}, {F#} sobre el acorde parado.
 Una forma que puedes mover. | Medio traste de viaje, un instante antes del pulso. | El acorde entero llega deslizando. | Afloja la mano entre golpes. El silencio hace la mitad del trabajo.
-Acordes con su bajo de siempre. | Un bajo que baja o sube de traste en traste. | El acompañamiento cuenta una historia por debajo. | Toca solo el pulgar, hasta que se sostenga sin los acordes.`,
+Acordes con su bajo de siempre. | Un bajo que baja o sube de traste en traste. | El acompañamiento cuenta una historia por debajo. | Toca solo el pulgar, hasta que se sostenga sin los acordes.
+Cromatismos que llegan a una nota. | Una salida entera de la tonalidad. | La tensión sale con una idea y vuelve a casa. | Toca un motivo en {D} dórico y repítelo en {Eb}.
+Una salida con regreso. | La misma escala un traste arriba o abajo. | La mano no cambia de forma y la frase viaja. | Toca {A} dórico y después {Bb} dórico, un pulso cada uno.
+Un motivo de cuatro notas. | El motivo trasladado por terceras menores. | El oído sigue la figura aunque cambien las notas. | Toca tu motivo desde {D}, desde {F} y desde {Ab}.`,
 
   modes: `
 La escala menor. | Una nota distinta: la sexta. | El mismo menor, más oscuro o más abierto. | Toca {B} y {Bb} sobre {D}m y quédate un rato con cada una.
@@ -120,7 +125,9 @@ Tríadas de una en una. | Dos a la vez, alternadas. | Saltos grandes que suenan 
 Una pentatónica por acorde. | Dos sitios más donde colocarla. | El acorde gana brillo con dedos que ya tienes. | Toca tu frase en {A}m, {E}m y {B}m. Quédate con una.
 El mixolidio. | Una nota más alta: la cuarta aumentada. | Un dominante que brilla y no tiene prisa. | Sostén {A} sobre {Eb}7 y resiste las ganas de moverla.
 Alguna tensión suelta. | Todas juntas, en una escala con atajo. | Todo quiere resolver, y todo está a medio tono. | Toca {Eb}, {Ab} y {Bb}, y deja caer cada una.
-Tres escalas para el dominante. | Una comparación justa: la misma frase en el mismo sitio. | Eliges por lo que oyes y no por lo que recuerdas. | Escucha las tres sin mirar y ordénalas de clara a oscura.`,
+Tres escalas para el dominante. | Una comparación justa: la misma frase en el mismo sitio. | Eliges por lo que oyes y no por lo que recuerdas. | Escucha las tres sin mirar y ordénalas de clara a oscura.
+La escala alterada sobre el dominante. | Una pentatónica lejana que ya sabes tocar. | Las tensiones salen con una digitación conocida. | Toca la pentatónica de {Db} sobre {G}7 y resuelve en {E}.
+Escalas sobre el dominante. | Dos escalas que se repiten a sí mismas. | Una figura sirve tres trastes más arriba. | Toca la disminuida desde {G} y repítela desde {Bb}.`,
 
   cadences: `
 Una tónica donde descansar. | Dos acordes: uno que se aleja y otro que quiere volver. | Oyes un viaje completo en cuatro compases. | Canta {B} sobre {G}7 y deja que suba a {C}.
@@ -195,7 +202,8 @@ Cadencias en una tonalidad. | Tres tonalidades en círculo. | El suelo gira y si
 Una nota y su acorde. | Cinco acordes para la misma nota. | La nota no cambia y, sin embargo, cambia todo. | Canta {G} sin parar mientras pasan los acordes.
 Una melodía con acordes sencillos. | Dos maneras más atrevidas de vestirla. | La misma canción, cada vez con más viaje por debajo. | Apréndete la melodía aquí. La vas a necesitar sin mirar.
 Tétradas que ya conoces. | El bajo debajo, otra fundamental. | Una forma sencilla suena a acorde grande. | Toca {E}m7 y pide a la banda un {C} en el bajo.
-Un acorde y sus notas. | Una escala segura para cada uno. | Improvisas sin buscar nota a nota. | Toca {D}m7 y encima su dórico, de abajo arriba.`,
+Un acorde y sus notas. | Una escala segura para cada uno. | Improvisas sin buscar nota a nota. | Toca {D}m7 y encima su dórico, de abajo arriba.
+Acordes que se deslizan una corchea. | Un ii–V entero medio tono arriba. | La armonía sale un compás y vuelve. | Toca {D}m7 y {Eb}m7 en drop 2, un compás cada uno.`,
 
   styles: `
 La pentatónica menor. | La tercera mayor del acorde y el arte de contestar. | La guitarra llama y se responde a sí misma. | Escucha la llamada sobre {A}7 y tararea una respuesta tuya.

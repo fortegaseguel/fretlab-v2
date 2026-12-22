@@ -8,21 +8,22 @@ import { interchange } from "./interchange";
 import { layerUnits } from "./layers";
 import { navigation, sevenths } from "./navigation";
 import { mapsUnits as more } from "./maps";
+import { outsideUnits as out } from "./outside";
 /** Studies added after the first ones of each chapter. Progress is stored by position: only append. */
 export const moreUnits: Record<string, Unit[]> = {
   layers: layerUnits,
   sevenths: [...sevenths, ...more.sevenths],
-  navigation: [...navigation, ...more.navigation],
+  navigation: [...navigation, ...more.navigation, ...out.navigation],
   pent,
   phrasing,
   development,
-  chromatic,
+  chromatic: [...chromatic, ...out.chromatic],
   modes: [...modes, ...more.modes],
-  colors,
+  colors: [...colors, ...out.colors],
   cadences: [...cadences, ...more.cadences],
   voice,
   timing,
-  harmony: [...harmony, ...more.harmony],
+  harmony: [...harmony, ...more.harmony, ...out.harmony],
   interchange: [...interchange, ...more.interchange],
   styles,
   solos: [...solos, ...more.solos],

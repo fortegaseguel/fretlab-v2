@@ -117,6 +117,8 @@ const lessonTools: Record<
   "Siete tétradas en una posición": { label: "Abrir el taller de tétradas", tool: "position" },
   "El arpegio entero en una posición": { label: "Abrir el taller de arpegios", tool: "position" },
   "Contar trastes entre cuerdas": { label: "Abrir el taller de trastes", tool: "frets" },
+  "Las tétradas de la escala en drop 3": { label: "Abrir el taller de tétradas", tool: "position" },
+  "Drop 2 en la menor armónica": { label: "Abrir el taller de tétradas", tool: "position" },
   "Del modo más claro al más oscuro": { label: "Ver el círculo en grados", map: "circle" },
   "Muchos caminos a casa": { label: "Ver los caminos a casa", map: "ways" },
   "Acordes dentro de acordes": { label: "Ver los acordes dentro de acordes", map: "inside" },
