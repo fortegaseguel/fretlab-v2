@@ -3895,3 +3895,29 @@ body:has(.floating-transport) .app-shell > main {
   font-size: 17px;
   line-height: 1.5;
 }
+
+/* ─── Library: files or a whole folder ────────────────────────────────────────── */
+.library-import {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.library-import label.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.library-import label.button:focus-within {
+  outline: 2px solid var(--accent);
+}
+.library-import input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
