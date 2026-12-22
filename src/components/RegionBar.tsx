@@ -21,23 +21,24 @@ function useNeckDock() {
       return null;
     };
     setDock(find());
-    // Necks come and go when a tool or a lesson changes: look again once per frame at most.
-    let frame = 0;
+    // Necks come and go when a tool or a lesson changes: look again, at most once per tick.
+    let timer = 0;
     const watch = new MutationObserver(() => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
+      if (timer) return;
+      timer = window.setTimeout(() => {
+        timer = 0;
         setDock(find());
-      });
+      }, 30);
     });
     const scope = here.current?.closest("main, dialog") ?? document.body;
     watch.observe(scope, { childList: true, subtree: true });
     return () => {
       watch.disconnect();
-      cancelAnimationFrame(frame);
+      clearTimeout(timer);
     };
   }, []);
-  return [here, dock] as const;
+  // A dock that left the page is no dock: fall back to the row until the new neck is found.
+  return [here, dock?.isConnected ? dock : null] as const;
 }
 
 /**

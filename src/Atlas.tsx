@@ -8,6 +8,7 @@ import { ConceptList } from "./components/ReferencePanel";
 import { useHistoryPlace } from "./history";
 import { scaleOptions } from "./scale-foundations";
 import type { Material } from "./session";
+import { difficulty, levelName } from "./difficulty";
 const skills = [
   {
     id: "navigation",
@@ -177,7 +178,14 @@ export function Atlas({
   };
   useHistoryPlace("atlas", section, setSection);
   const [status, setStatus] = usePreference<Record<string, string>>("atlas", {}),
-    [filter, setFilter] = useState("");
+    [filter, setFilter] = useState(""),
+    [order, setOrder] = usePreference<"difficulty" | "name">("atlas.order", "difficulty");
+  const sorter =
+    <T,>(name: (x: T) => string, chapter: (x: T) => string | undefined) =>
+    (a: T, b: T) =>
+      order === "name"
+        ? name(a).localeCompare(name(b), "es")
+        : difficulty(chapter(a)) - difficulty(chapter(b)) || name(a).localeCompare(name(b), "es");
   return (
     <>
       <div className="eyebrow">ATLAS / MAPA DE CONOCIMIENTO</div>
@@ -194,6 +202,17 @@ export function Atlas({
           </button>
         ))}
       </div>
+      {(section === "skills" || section === "concepts") && (
+        <div className="reference-tabs atlas-order" role="group" aria-label="Ordenar">
+          <span>Ordenar</span>
+          <button aria-pressed={order === "difficulty"} onClick={() => setOrder("difficulty")}>
+            De más fácil a más difícil
+          </button>
+          <button aria-pressed={order === "name"} onClick={() => setOrder("name")}>
+            Por nombre
+          </button>
+        </div>
+      )}
       {section === "chords" ? (
         <ChordLibrary
           root={root}
@@ -216,7 +235,7 @@ export function Atlas({
       ) : section === "maps" ? (
         <HarmonyMaps root={root} onRoot={choose} />
       ) : section === "concepts" ? (
-        <ConceptList root={root} onChapter={onOpen} />
+        <ConceptList root={root} onChapter={onOpen} order={order} />
       ) : (
         <>
           <p>
@@ -232,9 +251,17 @@ export function Atlas({
           <div className="atlas-grid">
             {skills
               .filter((s) => (s.title + " " + s.concept).toLowerCase().includes(filter.toLowerCase()))
+              .sort(
+                sorter(
+                  (s) => s.title,
+                  (s) => s.chapter,
+                ),
+              )
               .map((s) => (
                 <article className="atlas-card" key={s.id}>
-                  <small>{s.requires.length ? "DESARROLLO" : "FUNDAMENTO"}</small>
+                  <small>
+                    {levelName(s.chapter).toUpperCase()} · {s.requires.length ? "DESARROLLO" : "FUNDAMENTO"}
+                  </small>
                   <h2>{s.title}</h2>
                   <p>{s.concept}</p>
                   <div className="atlas-deps">

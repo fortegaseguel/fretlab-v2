@@ -2900,7 +2900,7 @@ body:has(.floating-transport) .app-shell > main {
 .chord-row.strip {
   grid-template-columns: none;
   grid-auto-flow: column;
-  grid-auto-columns: 124px;
+  grid-auto-columns: 152px;
   overflow-x: auto;
   padding-bottom: 4px;
   scroll-snap-type: x proximity;
@@ -2927,6 +2927,11 @@ body:has(.floating-transport) .app-shell > main {
 :root .app-shell .chord-row strong {
   font-size: 18px;
   font-weight: 600;
+}
+/* The box never grows past its card: wider it would spill under the next one. */
+.chord-diagram {
+  max-width: 100%;
+  height: auto;
 }
 .chord-diagram line {
   stroke: var(--ink);
@@ -3853,4 +3858,40 @@ body:has(.floating-transport) .app-shell > main {
 }
 :root .app-shell .region-bar.empty {
   display: none;
+}
+
+/* ─── Atlas: easier first ─────────────────────────────────────────────────────── */
+:root .app-shell .atlas-order {
+  align-items: center;
+  margin-block: 10px;
+}
+:root .app-shell .atlas-order > span {
+  margin-right: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+:root .app-shell .concept-level {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* ─── The comments of a whole piece read without leaning in ───────────────────── */
+:root .app-shell .karaoke-head p {
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+:root .app-shell .karaoke-idea {
+  font-size: 16px;
+}
+:root .app-shell .karaoke-now .karaoke-role {
+  font-size: 15px;
+}
+:root .app-shell .karaoke-chords em {
+  font-size: 14px;
+  line-height: 1.35;
+}
+:root .app-shell .piece-note {
+  font-size: 17px;
+  line-height: 1.5;
 }

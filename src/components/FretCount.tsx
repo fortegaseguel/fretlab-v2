@@ -17,17 +17,17 @@ export function FretCount({ root, min, max }: { root: number; min: number; max: 
   const sound = useChordSound();
   const [view, setView] = usePreference<"map" | "quiz">("frets.view", "map"),
     [semitones, setSemitones] = usePreference("frets.interval", 4),
-    [from, setFrom] = useState<{ string: number; fret: number }>({ string: 1, fret: 3 }),
+    [picked, setFrom] = useState<{ string: number; fret: number }>({ string: 1, fret: 3 }),
     [seed, setSeed] = useState(1),
     [guess, setGuess] = useState<{ string: number; fret: number }>();
+  // The neck shows exactly the region; a note left outside it moves in with it.
+  const from = picked.fret >= min && picked.fret <= max ? picked : { string: picked.string, fret: min };
   const places = intervalPlaces(from.string, from.fret, semitones, tuning);
   const ask = challenge(seed, tuning, min, max, [3, 4, 5, 7, 9, 10, 12]);
   const answer = answerOf(ask, tuning);
   const start = tuning[from.string] + from.fret;
   const right = guess && guess.string === answer.string && guess.fret === answer.fret;
   const quizStart = tuning[ask.string] + ask.fret;
-  const shownMin = Math.min(min, ...places.map((p) => p.fret), view === "quiz" ? answer.fret : 99);
-  const shownMax = Math.max(max, ...(view === "map" ? places.map((p) => p.fret) : [answer.fret]));
   return (
     <div className="caged-tool fret-count">
       <h2>Contar trastes entre cuerdas</h2>
@@ -94,8 +94,8 @@ export function FretCount({ root, min, max }: { root: number; min: number; max: 
         </>
       )}
       <Fretboard
-        start={Math.max(0, shownMin)}
-        end={Math.min(24, shownMax)}
+        start={min}
+        end={max}
         tuning={tuning}
         root={view === "map" ? pc(start) : pc(quizStart)}
         notes={

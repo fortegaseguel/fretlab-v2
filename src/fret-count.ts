@@ -74,9 +74,9 @@ export function challenge(
     const semitones = intervals[next(intervals.length)];
     const to = string + 1 + next(Math.min(2, tuning.length - 1 - string));
     const target = fret + fretShift(semitones, string, to, tuning);
-    if (target >= Math.max(0, min - 2) && target <= max + 2) return { string, fret, semitones, to };
+    if (target >= min && target <= max) return { string, fret, semitones, to };
   }
-  return { string: 0, fret: Math.max(min, 3), semitones: 7, to: 1 };
+  return { string: 0, fret: min, semitones: 5, to: 1 };
 }
 export const answerOf = (c: Challenge, tuning: number[]) => ({
   string: c.to,

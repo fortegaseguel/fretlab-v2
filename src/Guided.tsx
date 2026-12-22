@@ -1462,7 +1462,7 @@ export function Guided({
   );
   const tutorTask = study ? (
     passage ? null : (
-      <p>{ofExample(study.intention)}</p>
+      <p className="piece-note">{ofExample(study.intention)}</p>
     )
   ) : (
     <>

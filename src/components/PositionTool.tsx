@@ -166,19 +166,19 @@ export function PositionTool({
               {i > 0 && (
                 <small>
                   {st.held ? st.held + (st.held === 1 ? " se queda" : " se quedan") : "Todas se mueven"}
+                  <br />
                   {st.moves.length > 0 &&
-                    " · " +
-                      st.moves
-                        .map(
-                          (m) =>
-                            (m.semitones > 0 ? "↑" : "↓") +
-                            (Math.abs(m.semitones) === 1
-                              ? "½"
-                              : Math.abs(m.semitones) === 2
-                                ? "1"
-                                : Math.abs(m.semitones)),
-                        )
-                        .join(" ")}
+                    st.moves
+                      .map(
+                        (m) =>
+                          (m.semitones > 0 ? "↑" : "↓") +
+                          (Math.abs(m.semitones) === 1
+                            ? "½"
+                            : Math.abs(m.semitones) === 2
+                              ? "1"
+                              : Math.abs(m.semitones)),
+                      )
+                      .join(" ")}
                 </small>
               )}
             </button>

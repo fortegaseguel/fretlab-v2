@@ -7,6 +7,7 @@ import { noteName } from "../music";
 import { localStudy } from "../workshops";
 import { BorrowMap } from "./BorrowMap";
 import { ChordLibrary } from "./ChordLibrary";
+import { difficulty, levelName } from "../difficulty";
 import { HarmonyMaps, type MapView } from "./HarmonyMaps";
 import { ScaleReference } from "./ScaleReference";
 
@@ -23,10 +24,13 @@ export function ConceptList({
   root,
   selected,
   onChapter,
+  order,
 }: {
   root: number;
   selected?: string;
   onChapter?: (chapter: string) => void;
+  /** In the Atlas, easier first or by name; elsewhere as written. */
+  order?: "difficulty" | "name";
 }) {
   const [query, setQuery] = useState("");
   const plain = (s: string) =>
@@ -34,7 +38,15 @@ export function ConceptList({
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .toLowerCase();
-  const list = concepts.filter((c) => plain(c.name + " " + c.what).includes(plain(query)));
+  const list = concepts
+    .filter((c) => plain(c.name + " " + c.what).includes(plain(query)))
+    .sort((a, b) =>
+      order === "name"
+        ? a.name.localeCompare(b.name, "es")
+        : order === "difficulty"
+          ? difficulty(a.chapter) - difficulty(b.chapter)
+          : 0,
+    );
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (selected) box.current?.querySelector("#concept-" + selected)?.scrollIntoView({ block: "start" });
@@ -52,7 +64,12 @@ export function ConceptList({
       <p className="muted">Los ejemplos están en {noteName(root)}.</p>
       {list.map((c) => (
         <details key={c.id} id={"concept-" + c.id} className="concept" open={c.id === selected || undefined}>
-          <summary>{c.name}</summary>
+          <summary>
+            {c.name}
+            {order && levelName(c.chapter) && (
+              <small className="concept-level"> · {levelName(c.chapter)}</small>
+            )}
+          </summary>
           <p>{localStudy(c.what, root)}</p>
           <p>{localStudy(c.how, root)}</p>
           <p className="concept-example">{localStudy(c.example, root)}</p>
