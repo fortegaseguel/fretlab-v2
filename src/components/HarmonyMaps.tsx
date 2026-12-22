@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { chordShapes, type Shape } from "../chord-library";
-import { spellIn } from "../harmonic-map";
+import { chordName, formulas, spellIn } from "../harmonic-map";
+import { circleProgressions, walkTo } from "../circle-path";
+import { FifthsCircle } from "./FifthsCircle";
 import {
   brightness,
   chordScales,
@@ -76,7 +78,7 @@ export function HarmonyMaps({
       {view === "inside" && <InsideView root={root} sound={sound} />}
       {view === "scales" && <ScalesView root={root} sound={sound} />}
       {view === "ways" && <WaysView root={root} sound={sound} />}
-      {view === "circle" && <CircleView root={root} sound={sound} />}
+      {view === "circle" && <CircleView root={root} onRoot={onRoot} sound={sound} />}
       {view === "modes" && <ModesView root={root} sound={sound} />}
     </div>
   );
@@ -320,7 +322,129 @@ function WaysView({ root, sound }: { root: number; sound: Sound }) {
   );
 }
 
-function CircleView({ root, sound }: { root: number; sound: Sound }) {
+function CircleView({ root, onRoot, sound }: { root: number; onRoot: (n: number) => void; sound: Sound }) {
+  const [what, setWhat] = usePreference<"modes" | "progressions">("maps.circle", "modes");
+  return (
+    <>
+      <div className="reference-tabs degree-tabs" role="group" aria-label="Qué ver en el círculo">
+        <button aria-pressed={what === "modes"} onClick={() => setWhat("modes")}>
+          Modos
+        </button>
+        <button aria-pressed={what === "progressions"} onClick={() => setWhat("progressions")}>
+          Progresiones
+        </button>
+      </div>
+      {what === "modes" ? (
+        <ModeCircle root={root} sound={sound} />
+      ) : (
+        <ProgressionCircle root={root} onRoot={onRoot} sound={sound} />
+      )}
+    </>
+  );
+}
+
+/** Famous progressions walking around the circle; the chord that sounds lights up. */
+function ProgressionCircle({
+  root,
+  onRoot,
+  sound,
+}: {
+  root: number;
+  onRoot: (n: number) => void;
+  sound: Sound;
+}) {
+  // Your own walk is kept in degrees, so it follows the key when the ring turns.
+  const [walk, setWalk] = useState<number[]>([]);
+  const own = walk.reduce((h, d) => walkTo(h, root, d), [] as ReturnType<typeof walkTo>);
+  const all = [
+    ...circleProgressions(root),
+    {
+      name: "Tu camino",
+      text: walk.length
+        ? "Toca otro punto para seguir caminando. La flecha te dice cuántos pasos das y hacia qué lado."
+        : "Toca los puntos del círculo para armar tu propia progresión, acorde por acorde.",
+      harmony: own,
+    },
+  ];
+  const [which, setWhich] = usePreference("maps.circle-progression", 1);
+  const p = all[which] ?? all[1];
+  const [current, setCurrent] = useState<number | undefined>(undefined);
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const play = (from = 0) => {
+    timers.current.forEach(clearTimeout);
+    timers.current = p.harmony.slice(from).map((h, i) =>
+      window.setTimeout(() => {
+        setCurrent(from + i);
+        sound(voiced(h.root, formulas[h.quality]));
+      }, i * 1100),
+    );
+    timers.current.push(
+      window.setTimeout(() => setCurrent(undefined), (p.harmony.length - from) * 1100 + 400),
+    );
+  };
+  return (
+    <>
+      <p>
+        Cada acorde es un punto del círculo, en grados de la tonalidad. Un paso hacia la izquierda es una
+        quinta abajo: la fuerza que lleva a casa. Elige una progresión y escucha cómo camina.
+      </p>
+      <div className="reference-tabs degree-tabs" role="group" aria-label="Progresión">
+        {all.map((q, i) => (
+          <button
+            key={q.name}
+            aria-pressed={i === which}
+            onClick={() => {
+              setWhich(i);
+              setCurrent(undefined);
+            }}
+          >
+            {q.name}
+          </button>
+        ))}
+      </div>
+      <FifthsCircle
+        harmony={p.harmony}
+        tonic={root}
+        current={current}
+        onChord={(i) => {
+          setCurrent(i);
+          sound(voiced(p.harmony[i].root, formulas[p.harmony[i].quality]));
+        }}
+        onTonic={onRoot}
+        onPoint={
+          p.name === "Tu camino"
+            ? (d) => {
+                const h = walkTo(own, root, d);
+                setWalk([...walk, d]);
+                setCurrent(h.length - 1);
+                sound(voiced(h[h.length - 1].root, formulas[h[h.length - 1].quality]));
+              }
+            : undefined
+        }
+      />
+      <p>{p.text}</p>
+      <div className="controls">
+        <button className="primary" onClick={() => play()}>
+          Oír {p.name}
+        </button>
+        {p.name === "Tu camino" && walk.length > 0 && (
+          <button
+            onClick={() => {
+              setWalk([]);
+              setCurrent(undefined);
+            }}
+          >
+            Empezar de nuevo
+          </button>
+        )}
+        <span className="muted">{p.harmony.map((h) => chordName(h, root)).join(" – ")}</span>
+      </div>
+    </>
+  );
+}
+
+function ModeCircle({ root, sound }: { root: number; sound: Sound }) {
   const [modeIndex, setMode] = usePreference("maps.mode", 1);
   const mode = brightness[modeIndex] ?? brightness[1];
   const R = 110,

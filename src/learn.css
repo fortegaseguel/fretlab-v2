@@ -3973,3 +3973,142 @@ body:has(.floating-transport) .app-shell > main {
   text-transform: uppercase;
   color: var(--muted);
 }
+/* The progression on the circle of fifths, beside the chord strip. */
+:root .app-shell .fifths-circle {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 6px 0;
+}
+:root .app-shell .fifths-circle svg {
+  width: 240px;
+  height: 240px;
+  flex: none;
+}
+:root .app-shell .fifths-circle.compact svg {
+  width: 180px;
+  height: 180px;
+}
+:root .app-shell .fifths-circle figcaption {
+  font-size: 15px;
+  line-height: 1.4;
+}
+:root .app-shell .fifths-circle .ring {
+  fill: none;
+  stroke: var(--line);
+  stroke-dasharray: 2 4;
+}
+:root .app-shell .fifths-circle .point circle {
+  fill: var(--desk);
+  stroke: var(--line);
+}
+:root .app-shell .fifths-circle .point text {
+  fill: var(--muted);
+  font-size: 8.5px;
+  text-anchor: middle;
+}
+:root .app-shell .fifths-circle .point.on {
+  cursor: pointer;
+}
+:root .app-shell .fifths-circle .point.on circle {
+  fill: color-mix(in srgb, var(--accent) 22%, var(--desk));
+  stroke: var(--accent);
+}
+:root .app-shell .fifths-circle .point.dark.on circle {
+  fill: color-mix(in srgb, #6b5bd6 30%, var(--desk));
+  stroke: #8a7cf0;
+}
+:root .app-shell .fifths-circle .point.on text {
+  fill: var(--ink);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+:root .app-shell .fifths-circle .point.on text.note {
+  font-size: 8px;
+  font-weight: 500;
+  fill: var(--muted);
+}
+:root .app-shell .fifths-circle .point.now circle {
+  stroke-width: 3;
+  fill: color-mix(in srgb, var(--accent) 45%, var(--desk));
+}
+:root .app-shell .fifths-circle .point.tonic circle {
+  stroke-width: 2;
+}
+:root .app-shell .fifths-circle .step {
+  fill: none;
+  stroke: color-mix(in srgb, var(--muted) 45%, transparent);
+  stroke-width: 1.2;
+}
+:root .app-shell .fifths-circle .step.home {
+  stroke: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+:root .app-shell .fifths-circle .step.now {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+:root .app-shell .fifths-circle marker path {
+  fill: var(--muted);
+}
+:root .app-shell .fifths-circle svg:focus-visible {
+  outline: 2px solid var(--accent);
+  border-radius: 50%;
+}
+:root .app-shell .fifths-circle .note-ring {
+  transition: transform 0.45s ease;
+}
+:root .app-shell .fifths-circle .note-ring.dragging {
+  transition: none;
+}
+:root .app-shell .fifths-circle .note-ring.turnable {
+  cursor: grab;
+  touch-action: none;
+}
+:root .app-shell .fifths-circle .note-ring.dragging {
+  cursor: grabbing;
+}
+:root .app-shell .fifths-circle .ring-band {
+  fill: none;
+  stroke: color-mix(in srgb, var(--line) 70%, transparent);
+  stroke-width: 18;
+}
+:root .app-shell .fifths-circle .ring-note {
+  fill: var(--muted);
+  font-size: 9px;
+  text-anchor: middle;
+  user-select: none;
+}
+:root .app-shell .fifths-circle .ring-note.tonic {
+  fill: var(--accent);
+  font-weight: 700;
+}
+:root .app-shell .fifths-circle .ring-note,
+:root .app-shell .fifths-circle .note-ring text {
+  transition: transform 0.45s ease;
+}
+:root .app-shell .fifths-circle .note-ring.dragging text {
+  transition: none;
+}
+:root .app-shell .fifths-circle .point.live {
+  cursor: pointer;
+}
+:root .app-shell .fifths-circle .point.live:hover circle {
+  stroke: var(--accent);
+}
+:root .app-shell .fifths-circle figcaption {
+  display: grid;
+  gap: 8px;
+}
+:root .app-shell .fifths-circle .circle-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+:root .app-shell .fifths-circle .circle-controls button {
+  min-width: 36px;
+}
+:root .app-shell .instrument .fifths-circle svg,
+:root .app-shell .fifths-circle.in-instrument svg {
+  width: 180px;
+  height: 180px;
+}

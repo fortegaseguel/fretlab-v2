@@ -124,7 +124,13 @@ const lessonTools: Record<
   "Acordes dentro de acordes": { label: "Ver los acordes dentro de acordes", map: "inside" },
   "Qué escala sobre cada acorde": { label: "Ver la tabla acorde → escala", map: "scales" },
   "Siete modos, siete familias": { label: "Ver los modos paralelos", map: "modes" },
+  "El círculo de quintas en grados": { label: "Ver progresiones en el círculo", map: "circle" },
+  "El lado oscuro del círculo": { label: "Ver progresiones en el círculo", map: "circle" },
+  "Dominantes en cadena": { label: "Ver progresiones en el círculo", map: "circle" },
+  "El ciclo de quintas con dos posiciones": { label: "Ver progresiones en el círculo", map: "circle" },
 };
+/** Chapters about where chords go: their lessons open with the progression on the circle of fifths. */
+const circleChapters = ["cadences", "voice", "interchange", "timing", "harmony"];
 const chapters = chapterOrder.map((id) => [id, chapterLabels[id]] as const);
 const NO_EDITS: ChordEdit[] = [];
 function readDone(): string[] {
@@ -1813,7 +1819,19 @@ export function Guided({
                 if (target.tool) {
                   requestTool(target.tool);
                   onLab();
-                } else openReference({ tab: "maps", view: target.map, root: tonic });
+                } else {
+                  // The circle opens on what the lesson is about: modes, or progressions walking home.
+                  if (target.map === "circle")
+                    try {
+                      localStorage.setItem(
+                        "fretlab.pref.maps.circle",
+                        JSON.stringify(
+                          units[unit] === "Del modo más claro al más oscuro" ? "modes" : "progressions",
+                        ),
+                      );
+                    } catch {}
+                  openReference({ tab: "maps", view: target.map, root: tonic });
+                }
               }}
             >
               {lessonTools[units[unit]].label} <span aria-hidden="true">→</span>
@@ -2147,6 +2165,7 @@ export function Guided({
                     repeat={!!passage}
                     panelKey={"guided." + chapter}
                     focus={focus}
+                    circle={circleChapters.includes(chapter)}
                   />
                 ) : (
                   <FingeringProblem

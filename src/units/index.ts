@@ -10,6 +10,7 @@ import { navigation, sevenths } from "./navigation";
 import { mapsUnits as more } from "./maps";
 import { outsideUnits as out } from "./outside";
 import { bluesUnits as blues } from "./blues";
+import { circleUnits as circle } from "./circle";
 /** Studies added after the first ones of each chapter. Progress is stored by position: only append. */
 export const moreUnits: Record<string, Unit[]> = {
   layers: layerUnits,
@@ -21,11 +22,11 @@ export const moreUnits: Record<string, Unit[]> = {
   chromatic: [...chromatic, ...out.chromatic],
   modes: [...modes, ...more.modes],
   colors: [...colors, ...out.colors],
-  cadences: [...cadences, ...more.cadences],
+  cadences: [...cadences, ...more.cadences, ...circle.cadences],
   voice,
   timing,
   harmony: [...harmony, ...more.harmony, ...out.harmony],
-  interchange: [...interchange, ...more.interchange],
+  interchange: [...interchange, ...more.interchange, ...circle.interchange],
   styles: [...styles, ...blues.styles],
   solos: [...solos, ...more.solos],
   repertoire,

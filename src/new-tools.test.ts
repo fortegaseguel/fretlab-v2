@@ -194,6 +194,8 @@ describe("lessons from the maps", () => {
       ["styles", "Blues con cambio rápido"],
       ["styles", "Blues de jazz"],
       ["styles", "Blues de ocho compases"],
+      ["cadences", "El círculo de quintas en grados"],
+      ["interchange", "El lado oscuro del círculo"],
     ]) {
       const i = unitTitlesFor(chapter).indexOf(title);
       expect(i, title).toBeGreaterThan(-1);

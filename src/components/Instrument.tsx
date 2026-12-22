@@ -21,6 +21,8 @@ import { Fretboard } from "./Fretboard";
 import { Notation } from "./Notation";
 import { Tablature } from "./Tablature";
 import { barIdeas } from "../bar-ideas";
+import { circleWorthy } from "../circle-path";
+import { FifthsCircle } from "./FifthsCircle";
 import { chordRole } from "../chord-role";
 import { useTransport } from "../transport";
 import type { Material } from "../session";
@@ -35,12 +37,15 @@ export function Instrument({
   workshop = false,
   panelKey,
   focus,
+  circle: circleFirst = false,
 }: {
   material: Material;
   compact?: boolean;
   demonstrate?: boolean;
   autoPlay?: boolean;
   improvising?: boolean;
+  /** Show the progression on the circle of fifths from the start, as harmony lessons do. */
+  circle?: boolean;
   /** Start with the loop on, for short passages. */
   repeat?: boolean;
   workshop?: boolean;
@@ -81,6 +86,12 @@ export function Instrument({
   const roles = useMemo(() => analyzeRoles(score.events, harmony, root), [score, harmony, root]);
   // What each bar does and what each chord is for, as in the lessons. Off unless asked for.
   const [comments, setComments] = usePreference("instrument.comments", false);
+  // The progression on the circle of fifths. Harmony lessons open with it; elsewhere it waits.
+  const [circle, setCircle] = usePreference(
+    circleFirst ? "instrument.circle.harmony" : "instrument.circle",
+    circleFirst,
+  );
+  const worthy = useMemo(() => circleWorthy(harmony), [harmony]);
   const ideas = useMemo(
     () => (comments ? barIdeas(score.events, measures, harmony, roles, root) : []),
     [comments, score, measures, harmony, roles, root],
@@ -532,6 +543,12 @@ export function Instrument({
           <input type="checkbox" checked={comments} onChange={(e) => setComments(e.target.checked)} />{" "}
           Comentarios
         </label>
+        {worthy && (
+          <label>
+            <input type="checkbox" checked={circle} onChange={(e) => setCircle(e.target.checked)} /> Círculo
+            de quintas
+          </label>
+        )}
         {analysing && (
           <>
             <label>
@@ -577,6 +594,15 @@ export function Instrument({
         </div>
       )}
       <ChordStrip measures={measures} harmony={harmony} tonic={root} tick={tick} onSeek={t.seek} />
+      {circle && worthy && (
+        <FifthsCircle
+          className="in-instrument"
+          harmony={harmony}
+          tonic={root}
+          current={chord ? harmony.indexOf(chord) : undefined}
+          onChord={(i) => t.seek(harmony[i].start)}
+        />
+      )}
       {showRoles && harmony.length > 0 && (
         <NoteRoleStrip
           events={score.events}

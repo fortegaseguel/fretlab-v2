@@ -142,7 +142,8 @@ Canciones que terminan. | Dos compases para volver a empezar. | El final se conv
 El dominante de siempre. | Una entrada por el otro lado. | Llegas a casa sin que nadie te empuje. | Escucha caer {Ab} a {G} y después {F} a {E}.
 Progresiones que vuelven a la tónica. | Una bajada de cuatro acordes con dos finales posibles. | El mismo camino descansa en un sitio o en otro. | Canta el bajo: {A}, {G}, {F}, {E}. ¿Dónde te quedarías?
 Un dominante que salta a la tónica. | Su doble, a medio tono del destino. | El bajo resbala en vez de saltar. | Toca {B} y {F} y cambia solo el bajo debajo.
-El dominante y su sustituto. | Cinco puertas más para volver a casa. | El destino es el mismo; el color del camino cambia. | Toca {G}7 y {Db}7 y llega a {C}maj7 desde los dos.`,
+El dominante y su sustituto. | Cinco puertas más para volver a casa. | El destino es el mismo; el color del camino cambia. | Toca {G}7 y {Db}7 y llega a {C}maj7 desde los dos.
+Muchos caminos para llegar a casa. | El círculo de quintas contado en grados. | Sabes cuántos pasos faltan para llegar a la tónica. | Cuenta los pasos de {E}m7 a {C}maj7.`,
 
   voice: `
 Una escala menor y su dominante. | Un camino corto para ir y volver. | La mano casi no se mueve y la frase resuelve igual. | Toca la cadencia sin salir de la zona. Si la mano salta, busca otra vez.
@@ -190,7 +191,8 @@ Varios acordes prestados. | Tres maneras de improvisar sobre ellos. | Dejas de d
 Préstamos de uno en uno. | Tres seguidos. | La música se aleja mucho y vuelve con un solo paso. | Canta {G} y comprueba en cuántos acordes vive.
 Acordes que buscan una melodía. | El camino contrario: una nota que elige su acorde. | La misma nota se siente distinta cada vez. | Sostén {C} y deja que los acordes cambien debajo.
 Cuatro préstamos que reconoces. | Un mapa de ocho notas para cruzarlos. | El solo suena tranquilo porque sabe adónde va. | Canta solo las ocho llegadas. Los adornos pueden esperar.
-Préstamos del menor. | Los siete modos como siete familias. | Sabes de dónde viene cada acorde prestado. | Toca {C} y después {Db}maj7: escucha el frigio.`,
+Préstamos del menor. | Los siete modos como siete familias. | Sabes de dónde viene cada acorde prestado. | Toca {C} y después {Db}maj7: escucha el frigio.
+Los préstamos de los modos paralelos. | El lado oscuro del círculo de quintas. | Ves de qué lado llega cada préstamo antes de nombrarlo. | Toca {C}, {Ab}, {Bb} y vuelve a {C}.`,
 
   harmony: `
 Un dominante con su bajo. | Una tríada conocida encima. | Dedos sencillos, sonido sofisticado. | Toca solo {B} y {F}, las dos notas que mandan.
