@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { spellIn } from "../harmonic-map";
 import { usePreference } from "../preferences";
 import { Region } from "./Region";
@@ -6,9 +7,43 @@ import { Region } from "./Region";
 const stringSummary = (strings: number[]) =>
   strings.length === 6 ? "" : strings.length ? "cuerdas " + strings.join(", ") : "sin cuerdas";
 
+/** The dock under the nearest neck: searched from the bar outwards, so each view takes its own. */
+function useNeckDock() {
+  const here = useRef<HTMLElement>(null);
+  const [dock, setDock] = useState<Element | null>(null);
+  useLayoutEffect(() => {
+    const find = () => {
+      for (let el = here.current?.parentElement; el; el = el.parentElement) {
+        const found = el.querySelector(".neck-dock");
+        if (found) return found;
+        if (el.tagName === "MAIN" || el.tagName === "DIALOG") break;
+      }
+      return null;
+    };
+    setDock(find());
+    // Necks come and go when a tool or a lesson changes: look again once per frame at most.
+    let frame = 0;
+    const watch = new MutationObserver(() => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        setDock(find());
+      });
+    });
+    const scope = here.current?.closest("main, dialog") ?? document.body;
+    watch.observe(scope, { childList: true, subtree: true });
+    return () => {
+      watch.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  return [here, dock] as const;
+}
+
 /**
- * Key and frets in one row above the neck: a thin copy of the whole neck whose window is dragged by
- * its edges to resize it and by its middle to move it. Strings open in the full map.
+ * Key and frets: a thin copy of the whole neck whose window is dragged by its edges to resize it and
+ * by its middle to move it. It sits right under the neck it shapes; the key, the tool and the strings
+ * stay in one row above. Strings open in the full map.
  */
 export function RegionBar({
   min,
@@ -34,10 +69,26 @@ export function RegionBar({
   children?: ReactNode;
 }) {
   const [open, setOpen] = usePreference("region.open", false);
+  const [here, dock] = useNeckDock();
+  const range = (
+    <div className="region-bar-range">
+      <Region min={min} max={max} onChange={onChange} slim />
+      <span className="region-bar-readout" aria-hidden="true">
+        {min === max ? "Traste " + min : "Trastes " + min + "–" + max}
+      </span>
+    </div>
+  );
+  const hasRoot = root !== undefined && onRoot;
+  const empty = dock && !hasRoot && !tool && !onStrings && !children;
   return (
-    <section className="region-bar" aria-label="Tonalidad y región del mástil">
+    <section
+      ref={here}
+      className={"region-bar" + (dock ? " docked" : "") + (empty ? " empty" : "")}
+      aria-label="Tonalidad y región del mástil"
+    >
+      {dock && createPortal(<div className="region-dock">{range}</div>, dock)}
       <div className="region-bar-row">
-        {root !== undefined && onRoot && (
+        {hasRoot && (
           <label>
             Tonalidad
             <select value={root} onChange={(e) => onRoot(+e.target.value)}>
@@ -49,12 +100,7 @@ export function RegionBar({
             </select>
           </label>
         )}
-        <div className="region-bar-range">
-          <Region min={min} max={max} onChange={onChange} slim />
-          <span className="region-bar-readout" aria-hidden="true">
-            {min === max ? "Traste " + min : "Trastes " + min + "–" + max}
-          </span>
-        </div>
+        {!dock && range}
         {tool}
         {onStrings && (
           <button

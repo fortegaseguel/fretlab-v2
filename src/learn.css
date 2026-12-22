@@ -3833,3 +3833,24 @@ body:has(.floating-transport) .app-shell > main {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ─── The region bar lives right under the neck, the same in every view ───────── */
+:root .app-shell .neck-dock:empty {
+  display: none;
+}
+:root .app-shell .region-dock {
+  margin-top: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+:root .app-shell .region-dock .region-bar-range {
+  min-width: 0;
+}
+:root .app-shell .region-bar.docked {
+  margin-block: 8px;
+  padding: 6px 10px;
+}
+:root .app-shell .region-bar.empty {
+  display: none;
+}
