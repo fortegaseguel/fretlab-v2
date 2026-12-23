@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { deletePerson, people, type Person } from "../account";
+import { Visits } from "./Visits";
 
 const day = (seconds: number) =>
   new Date(seconds * 1000).toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" });
@@ -40,6 +41,7 @@ export function People({ me, onClose }: { me: string; onClose: () => void }) {
       onClick={(e) => e.target === dialog.current && dialog.current?.close()}
     >
       <div className="account-fields">
+        <Visits />
         <h2 id="people-title">Usuarios{list && ` (${list.length})`}</h2>
         {failed && <p role="alert">{failed}</p>}
         <p role="status" className="muted" hidden={!notice}>

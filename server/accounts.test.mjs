@@ -380,6 +380,24 @@ test("only the confirmed address of the administrator sees and deletes other acc
   const { users } = await (await go("GET", list, undefined, casa)).json();
   assert.deepEqual(users.map((u) => u.name).sort(), ["Casa", "Leo"]);
   assert.deepEqual(Object.keys(users[0]).sort(), ["created", "email", "id", "name", "practised"]);
+  // Visits: anyone opening FretLab counts once per sitting; only the administrator reads them.
+  const v = "/api/visit";
+  assert.equal((await go("POST", v, { visitor: "x" })).status, 400);
+  assert.equal((await go("POST", v, { visitor: "dispositivo-uno" }, "", "https://otra.example")).status, 403);
+  assert.equal((await go("POST", v, { visitor: "dispositivo-uno" })).status, 200);
+  assert.equal((await go("POST", v, { visitor: "dispositivo-uno" })).status, 200);
+  assert.equal((await go("POST", v, { visitor: "dispositivo-dos" }, leo)).status, 200);
+  assert.equal((await go("POST", v, { visitor: "dispositivo-casa" }, casa)).status, 200);
+  assert.equal((await go("GET", "/api/admin/visits", undefined, leo)).status, 403);
+  const seen = await (await go("GET", "/api/admin/visits", undefined, casa)).json();
+  assert.deepEqual(seen.today, { visits: 3, visitors: 2, members: 1 });
+  assert.deepEqual(seen.total, seen.today);
+  assert.equal(seen.days.length, 30);
+  assert.equal(seen.days.at(-1).visits, 3);
+  // No device id is kept as it came, and no address at all.
+  const rows = store.prepare("SELECT * FROM visits").all();
+  assert.ok(rows.every((r) => !r.visitor.includes("dispositivo")));
+  assert.deepEqual(Object.keys(rows[0]).sort(), ["count", "day", "user_id", "visitor"]);
   assert.equal((await go("DELETE", list, { id: admin.id }, casa)).status, 400);
   assert.equal((await go("DELETE", list, { id: other.id }, casa)).status, 200);
   assert.equal((await go("DELETE", list, { id: other.id }, casa)).status, 404);

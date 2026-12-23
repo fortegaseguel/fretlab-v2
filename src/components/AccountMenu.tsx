@@ -252,7 +252,7 @@ export function AccountMenu() {
                 setManaging(true);
               }}
             >
-              Gestionar usuarios
+              Usuarios y visitas
             </button>
           )}
           <button

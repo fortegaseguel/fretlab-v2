@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { newId } from "./ids";
 import {
   adopt,
   collect,
@@ -132,6 +133,7 @@ export async function startAccount() {
   }
   const { login, google, mail = false, invite = false, user } = session;
   set({ login, google, mail, invite });
+  countVisit();
   try {
     if (known?.id !== user?.id) swap(known?.id ?? "guest", user?.id ?? "guest", user);
   } catch {
@@ -257,6 +259,33 @@ export async function enter(kind: "login" | "register", person: Credentials) {
   restart();
   return "";
 }
+// ---- Visits ----
+/**
+ * One visit per sitting: a browser opening FretLab counts once until it is closed. The device
+ * is known by a random id that stays on it; the server keeps only its hash.
+ */
+function countVisit() {
+  try {
+    if (sessionStorage.getItem("fretlab.visit")) return;
+    sessionStorage.setItem("fretlab.visit", "1");
+    let visitor = store.getItem("fretlab.visitor");
+    if (!visitor) {
+      visitor = newId();
+      store.setItem("fretlab.visitor", visitor);
+    }
+    void call("POST", "/visit", { visitor }).catch(() => {});
+  } catch {}
+}
+export type VisitSpan = { visits: number; visitors: number; members: number };
+export type VisitReport = {
+  today: VisitSpan;
+  week: VisitSpan;
+  month: VisitSpan;
+  total: VisitSpan;
+  days: (VisitSpan & { day: string })[];
+};
+export const visits = async (): Promise<VisitReport> => await call("GET", "/admin/visits");
+
 // ---- Whoever manages FretLab ----
 /** Times in seconds. `practised` is the last time something was saved. */
 export type Person = { id: string; name: string; email: string; created: number; practised: number | null };

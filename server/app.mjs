@@ -76,6 +76,9 @@ export function createSchema(db) {
     CREATE TABLE IF NOT EXISTS progress (
       user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
       rev INTEGER NOT NULL, data TEXT NOT NULL, updated_at INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS visits (
+      day TEXT NOT NULL, visitor TEXT NOT NULL, user_id TEXT, count INTEGER NOT NULL,
+      PRIMARY KEY (day, visitor));
     CREATE UNIQUE INDEX IF NOT EXISTS users_email ON users(email) WHERE username IS NOT NULL AND email <> '';
   `);
 }
@@ -126,7 +129,50 @@ export function createApp({ db, config, provider = google, now = () => Math.floo
        FROM users u LEFT JOIN progress p ON p.user_id = u.id ORDER BY u.created_at DESC`,
     ),
     forget: db.prepare("DELETE FROM users WHERE id = ?"),
+    // A visit is a browser opening FretLab, once per sitting. Only a hashed device id is kept, no address.
+    visit: db.prepare(
+      `INSERT INTO visits (day, visitor, user_id, count) VALUES (?, ?, ?, 1)
+       ON CONFLICT(day, visitor) DO UPDATE SET count = count + 1, user_id = COALESCE(excluded.user_id, user_id)`,
+    ),
+    visitDays: db.prepare(
+      `SELECT day, SUM(count) AS visits, COUNT(*) AS visitors, COUNT(DISTINCT user_id) AS members
+       FROM visits WHERE day >= ? GROUP BY day ORDER BY day`,
+    ),
+    visitSpan: db.prepare(
+      `SELECT COALESCE(SUM(count), 0) AS visits, COUNT(DISTINCT visitor) AS visitors,
+       COUNT(DISTINCT user_id) AS members FROM visits WHERE day >= ?`,
+    ),
   };
+  /** Days are counted in the time of the person who runs FretLab. */
+  const dayOf = (seconds) =>
+    new Intl.DateTimeFormat("en-CA", { timeZone: config.timeZone ?? "America/Santiago" }).format(
+      new Date(seconds * 1000),
+    );
+  async function visit(req, res) {
+    requireOrigin(req);
+    const { visitor } = (await body(req)) ?? {};
+    if (typeof visitor !== "string" || !/^[a-z0-9-]{8,64}$/.test(visitor))
+      throw new Refusal(400, "Visita no válida");
+    const from = "visit " + addressOf(req);
+    requirePatience([[from, 60]]);
+    count(from);
+    const user = userOf(req);
+    // Whoever manages FretLab does not count their own visits.
+    if (!user?.admin) sql.visit.run(dayOf(now()), hash(visitor).slice(0, 32), user?.id ?? null);
+    json(res, 200, {});
+  }
+  function visitReport() {
+    const days = (n) => dayOf(now() - (n - 1) * 86400);
+    const span = (n) => sql.visitSpan.get(n ? days(n) : "0000");
+    const last = sql.visitDays.all(days(30));
+    // Every one of the last thirty days, with zero where nobody came.
+    const byDay = new Map(last.map((d) => [d.day, d]));
+    const series = Array.from({ length: 30 }, (_, i) => {
+      const day = days(30 - i);
+      return byDay.get(day) ?? { day, visits: 0, visitors: 0, members: 0 };
+    });
+    return { today: span(1), week: span(7), month: span(30), total: span(0), days: series };
+  }
 
   const cookies = (req) =>
     Object.fromEntries(
@@ -462,6 +508,11 @@ export function createApp({ db, config, provider = google, now = () => Math.floo
     },
     "GET /api/progress": (req, res) => json(res, 200, progressOf(requireUser(req).id)),
     "PUT /api/progress": saveProgress,
+    "POST /api/visit": visit,
+    "GET /api/admin/visits": (req, res) => {
+      requireAdmin(req);
+      json(res, 200, visitReport());
+    },
     "GET /api/admin/users": (req, res) => {
       requireAdmin(req);
       json(res, 200, { users: sql.everybody.all() });

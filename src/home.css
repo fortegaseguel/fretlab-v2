@@ -621,3 +621,57 @@
   flex: none;
   color: var(--muted);
 }
+
+/* Visits, at the top of the accounts panel for whoever manages FretLab. */
+.people .visits h3 {
+  margin: 0 0 8px;
+}
+.people .visit-spans {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.people .visit-spans div {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.people .visit-spans dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.people .visit-spans dd {
+  display: grid;
+  margin: 2px 0 0;
+}
+.people .visit-spans strong {
+  font-size: 24px;
+}
+.people .visit-spans span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.people .visit-days {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 56px;
+}
+.people .visit-days span {
+  flex: 1;
+  border-radius: 2px 2px 0 0;
+  background: var(--accent);
+}
+.people .visit-days span.empty {
+  background: var(--line);
+}
+.people .visit-note {
+  margin: 6px 0 14px;
+  font-size: 13px;
+}
+@media (max-width: 600px) {
+  .people .visit-spans {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
