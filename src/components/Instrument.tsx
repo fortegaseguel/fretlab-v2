@@ -577,13 +577,15 @@ export function Instrument({
       {comments && (
         <p className="bar-comment" role="status">
           <strong>Compás {current + 1}</strong>
-          {ideas[current] && <span>{ideas[current]}</span>}
-          {chord && (
-            <span>
-              {chordName(chord, root)} ·{" "}
-              {chordRole(chord, harmony[harmony.indexOf(chord) + 1], root, harmony)}
-            </span>
-          )}
+          {/* Both lines are always there, empty or not, so nothing below moves. */}
+          <span title={ideas[current] || undefined}>{ideas[current] || "\u00a0"}</span>
+          <span>
+            {chord
+              ? chordName(chord, root) +
+                " · " +
+                chordRole(chord, harmony[harmony.indexOf(chord) + 1], root, harmony)
+              : "\u00a0"}
+          </span>
         </p>
       )}
       {focus !== "practice" && links}

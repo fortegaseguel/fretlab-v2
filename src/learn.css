@@ -3949,12 +3949,32 @@ body:has(.floating-transport) .app-shell > main {
 
 /* ─── FretJam: the comment of the bar that sounds, one line ───────────────────── */
 :root .app-shell .bar-comment {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
+  /* Always the same height, with or without text: the neck below does not jump bar to bar. */
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: start;
+  gap: 2px 14px;
+  height: calc(3 * 1.4em + 2px);
   margin: 4px 0 8px;
+  overflow: hidden;
   font-size: 16px;
   line-height: 1.4;
+}
+:root .app-shell .bar-comment > strong {
+  white-space: nowrap;
+}
+:root .app-shell .bar-comment > span:first-of-type {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+:root .app-shell .bar-comment > span + span {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 :root .app-shell .bar-comment span:first-of-type {
   color: var(--accent);
@@ -4164,4 +4184,124 @@ body:has(.floating-transport) .app-shell > main {
   :root .app-shell .circle-map {
     grid-template-columns: 1fr;
   }
+}
+
+/* ---------- Phones: buttons in proportion ---------- */
+@media (max-width: 760px) {
+  /* Buttons without a style of their own: a touch target, not a slab. :where keeps it weaker than any class. */
+  :where(.app-shell) button {
+    padding: 7px 12px;
+    font-size: 15px;
+  }
+  /* The stages of a lesson: pills of their own width that scroll sideways, never squeezed. */
+  .lesson-card:has([data-focus="practice"]) .phase-stepper,
+  .phase-stepper {
+    grid-auto-columns: max-content;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  :root .app-shell .lesson-card:has([data-focus="practice"]) .phase-stepper button,
+  :root .app-shell .phase-stepper button {
+    min-height: 34px;
+    padding: 4px 12px;
+    font-size: 13.5px;
+    letter-spacing: normal;
+  }
+  :root .app-shell .focus-switch button {
+    min-height: 34px;
+    padding: 0 12px;
+    font-size: 15px;
+  }
+  /* Moving on: one line, the next step named without «Siguiente». */
+  :root .app-shell .lesson-nav {
+    gap: 8px;
+  }
+  :root .app-shell .lesson-nav :is(.nav-improv, .cta) {
+    min-height: 40px;
+    padding: 6px 12px;
+    font-size: 15px;
+    line-height: 1.2;
+  }
+  :root .app-shell .lesson-nav .cta {
+    flex: 0 1 auto;
+    margin-left: 0;
+  }
+  .lesson-nav .nav-next-word {
+    display: none;
+  }
+}
+
+/* Scale positions in Consulta: the choices and the buttons on one line, centred. */
+:root .app-shell .blues-scales .controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+:root .app-shell .blues-scales .controls .reference-tabs {
+  margin: 0;
+}
+
+/* Playground key and scales: in the left column on a desk, in a bar on top on a phone. */
+:root .app-shell .context-bar {
+  display: none;
+}
+@media (max-width: 760px) {
+  :root .app-shell .context-bar {
+    display: block;
+    margin: 0 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  :root .app-shell .context-bar > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    list-style: none;
+    cursor: pointer;
+    font-size: 15px;
+  }
+  :root .app-shell .context-bar > summary::-webkit-details-marker {
+    display: none;
+  }
+  :root .app-shell .context-bar > summary span {
+    color: var(--muted);
+  }
+  :root .app-shell .context-bar > summary strong::after {
+    content: " ▾";
+    color: var(--muted);
+  }
+  :root .app-shell .context-bar[open] > summary strong::after {
+    content: " ▴";
+  }
+  :root .app-shell .context-bar > .controls {
+    padding: 0 12px 12px;
+  }
+  :root .app-shell section.context {
+    display: none;
+  }
+}
+
+/* Note functions: one row that scrolls sideways, always the same height, so the neck does not jump. */
+:root .app-shell .note-roles {
+  display: grid;
+  gap: 6px;
+}
+:root .app-shell .note-role-chips {
+  flex-wrap: nowrap;
+  min-height: 50px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+:root .app-shell .note-role-chips .note-role {
+  flex: none;
+}
+:root .app-shell .note-role-chips .hint {
+  align-self: center;
+}
+:root .app-shell .blues-scales .controls button {
+  min-height: 36px;
 }

@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { answerOf, challenge, intervalNames, intervalPlaces, intervalShort } from "../fret-count";
 import { spellIn } from "../harmonic-map";
+import { lineMaterial, type Note } from "../position";
+import type { Material } from "../session";
 import { usePreference } from "../preferences";
 import { tuning } from "../session";
 import { pc } from "../theory";
@@ -13,7 +15,18 @@ const stringName = (s: number) => 6 - s + ".ª";
  * How many frets an interval takes when it crosses strings: one rule for every pair of strings and
  * one exception, between the third and the second. Then quick questions, without points.
  */
-export function FretCount({ root, min, max }: { root: number; min: number; max: number }) {
+export function FretCount({
+  root,
+  min,
+  max,
+  onMaterial,
+}: {
+  root: number;
+  min: number;
+  max: number;
+  /** The practice of the Playground follows what is shown: the note and its interval, place by place. */
+  onMaterial?: (m: Material) => void;
+}) {
   const sound = useChordSound();
   const [view, setView] = usePreference<"map" | "quiz">("frets.view", "map"),
     [semitones, setSemitones] = usePreference("frets.interval", 4),
@@ -28,6 +41,36 @@ export function FretCount({ root, min, max }: { root: number; min: number; max: 
   const start = tuning[from.string] + from.fret;
   const right = guess && guess.string === answer.string && guess.fret === answer.fret;
   const quizStart = tuning[ask.string] + ask.fret;
+  const note = (string: number, fret: number): Note => ({
+    string,
+    fret,
+    midi: tuning[string] + fret,
+    label: "",
+    finger: Math.min(4, Math.max(1, fret - min + 1)),
+  });
+  // La regla: the note, then its interval in each place, back and forth. El reto: only the note asked.
+  const signature = [view, from.string, from.fret, semitones, seed, min, max, root].join(":");
+  useEffect(() => {
+    if (!onMaterial) return;
+    const home = { root, intervals: [0, 4, 7, 11] };
+    const line =
+      view === "map"
+        ? places.flatMap((p) => [note(from.string, from.fret), note(p.string, p.fret)])
+        : [0, 1, 2, 3].map(() => note(ask.string, ask.fret));
+    if (!line.length) return;
+    onMaterial(
+      lineMaterial(
+        view === "map"
+          ? intervalNames[semitones] + " desde " + spellIn(pc(start), root) + " · trastes " + min + "–" + max
+          : "Reto: " + intervalNames[ask.semitones] + " desde " + spellIn(pc(quizStart), root),
+        root,
+        [{ chord: home, notes: line }],
+        tuning,
+      ),
+    );
+    // Only a new choice rebuilds the practice; the arrays above are new on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signature]);
   return (
     <div className="caged-tool fret-count">
       <h2>Contar trastes entre cuerdas</h2>

@@ -1206,7 +1206,15 @@ export function Guided({
           Improvisar con esto
         </button>
         <button className="primary cta" onClick={next}>
-          {nextLabel} <span aria-hidden="true">→</span>
+          {nextLabel.startsWith("Siguiente: ") ? (
+            <>
+              <span className="nav-next-word">Siguiente: </span>
+              {nextLabel.slice("Siguiente: ".length)}
+            </>
+          ) : (
+            nextLabel
+          )}{" "}
+          <span aria-hidden="true">→</span>
         </button>
       </nav>
     </>

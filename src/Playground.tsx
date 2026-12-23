@@ -163,6 +163,71 @@ export function Playground({
           };
         })
       : [];
+  // Key and scales of the Playground: in the left column, and on a phone in a bar on top.
+  const contextControls = (
+    <div className="controls">
+      <label>
+        Tónica{" "}
+        <select
+          value={root}
+          onChange={(e) => {
+            setRoot(+e.target.value);
+            setMaterial(null);
+            setProgression([]);
+            setPicked([]);
+            setShape([]);
+          }}
+        >
+          {Array.from({ length: 12 }, (_, i) => (
+            <option key={i} value={i}>
+              {noteName(i)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Escala A{" "}
+        <select
+          value={a}
+          onChange={(e) => {
+            setA(e.target.value);
+            setProgression([]);
+          }}
+        >
+          {Object.keys(scales).map((x) => (
+            <option key={x}>{x}</option>
+          ))}
+        </select>
+      </label>
+      {(tool === "scales" || tool === "combine") && (
+        <label>
+          Escala B{" "}
+          <select value={b} onChange={(e) => setB(e.target.value)}>
+            {Object.keys(scales).map((x) => (
+              <option key={x}>{x}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      {tool === "chords" && (
+        <label>
+          Calidad{" "}
+          <select
+            value={quality}
+            onChange={(e) => {
+              setQuality(e.target.value);
+              setShape([]);
+              setPicked([]);
+            }}
+          >
+            {Object.keys(qualities).map((x) => (
+              <option key={x}>{x}</option>
+            ))}
+          </select>
+        </label>
+      )}
+    </div>
+  );
   return (
     <>
       <div className="eyebrow">PLAYGROUND / EXPLORACIÓN LIBRE</div>
@@ -329,73 +394,22 @@ export function Playground({
                   <h2>Contexto musical</h2>
                   <span>AFINACIÓN ESTÁNDAR</span>
                 </div>
-                <div className="controls">
-                  <label>
-                    Tónica{" "}
-                    <select
-                      value={root}
-                      onChange={(e) => {
-                        setRoot(+e.target.value);
-                        setMaterial(null);
-                        setProgression([]);
-                        setPicked([]);
-                        setShape([]);
-                      }}
-                    >
-                      {Array.from({ length: 12 }, (_, i) => (
-                        <option key={i} value={i}>
-                          {noteName(i)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    Escala A{" "}
-                    <select
-                      value={a}
-                      onChange={(e) => {
-                        setA(e.target.value);
-                        setProgression([]);
-                      }}
-                    >
-                      {Object.keys(scales).map((x) => (
-                        <option key={x}>{x}</option>
-                      ))}
-                    </select>
-                  </label>
-                  {(tool === "scales" || tool === "combine") && (
-                    <label>
-                      Escala B{" "}
-                      <select value={b} onChange={(e) => setB(e.target.value)}>
-                        {Object.keys(scales).map((x) => (
-                          <option key={x}>{x}</option>
-                        ))}
-                      </select>
-                    </label>
-                  )}
-                  {tool === "chords" && (
-                    <label>
-                      Calidad{" "}
-                      <select
-                        value={quality}
-                        onChange={(e) => {
-                          setQuality(e.target.value);
-                          setShape([]);
-                          setPicked([]);
-                        }}
-                      >
-                        {Object.keys(qualities).map((x) => (
-                          <option key={x}>{x}</option>
-                        ))}
-                      </select>
-                    </label>
-                  )}
-                </div>
+                {contextControls}
               </section>
             </>
           }
           center={
             <>
+              <details className="context-bar">
+                <summary>
+                  <span>Tonalidad y escala</span>
+                  <strong>
+                    {noteName(root)} · {a}
+                    {tool === "scales" || tool === "combine" ? " / " + b : ""}
+                  </strong>
+                </summary>
+                {contextControls}
+              </details>
               <RegionBar
                 min={min}
                 max={max}
@@ -410,7 +424,7 @@ export function Playground({
               ) : tool === "position" ? (
                 <PositionTool root={root} min={min} max={max} onMaterial={setMaterial} />
               ) : tool === "frets" ? (
-                <FretCount root={root} min={min} max={max} />
+                <FretCount root={root} min={min} max={max} onMaterial={setMaterial} />
               ) : (
                 <section>
                   <div className="sectionhead">
