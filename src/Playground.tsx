@@ -24,6 +24,8 @@ import { plans } from "./progression-study";
 import { ProgressionEditor } from "./components/ProgressionEditor";
 import { Instrument } from "./components/Instrument";
 import { Fretboard } from "./components/Fretboard";
+import { TryLesson } from "./components/TryLesson";
+import { toolLessons } from "./lesson-finder";
 import { noteName, voicings } from "./music";
 const scales: Record<string, number[]> = {
   Mayor: [0, 2, 4, 5, 7, 9, 11],
@@ -677,7 +679,8 @@ export function Playground({
             <>
               <section>
                 <h2>Del concepto a la práctica</h2>
-                <p>Vuelve a la lección de terceras y sextas para aplicar la armonía a una frase musical.</p>
+                <p>Lo que exploras aquí, aplicado en una lección del recorrido.</p>
+                <TryLesson lessons={toolLessons(tool, a)} />
                 <button className="primary" onClick={onStudy}>
                   Abrir estudio guiado
                 </button>

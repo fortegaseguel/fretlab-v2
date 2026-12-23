@@ -24,6 +24,16 @@ export const news: NewsWeek[] = [
     week: "2026-12-21",
     items: [
       {
+        title: "Probar en una lección",
+        text: "Desde Consulta, desde Más sobre esto y desde el Playground: un botón te lleva a las lecciones donde se usa eso que miras.",
+        link: { reference: { tab: "scales" } },
+      },
+      {
+        title: "Ocho modos nuevos de las escalas menores",
+        text: "Del locrio ♮6 al lidio aumentado, al final del capítulo de modos: cada uno con su acorde, sus frases y su pieza.",
+        link: { lesson: ["modes", "Locrio ♮6: el iiø de la menor"] },
+      },
+      {
         title: "Contar trastes ahora suena",
         text: "El taller tiene reproductor: oyes la nota y su intervalo en cada lugar, o solo la nota del reto.",
         link: { tool: "frets" },

@@ -1380,6 +1380,7 @@ export function Guided({
       ].join(". ")}
       root={tonic}
       harmony={introActive ? [] : (result.material?.harmony ?? [])}
+      here={{ chapter, unit }}
     />
   );
   const keyName = noteName(tonic);

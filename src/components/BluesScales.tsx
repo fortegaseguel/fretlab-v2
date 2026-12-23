@@ -5,6 +5,8 @@ import { tuning } from "../session";
 import { pc, spell } from "../theory";
 import { Fretboard } from "./Fretboard";
 import { useChordSound } from "./useChordSound";
+import { TryLesson } from "./TryLesson";
+import { scaleLessons } from "../lesson-finder";
 
 /** Pentatonics and blues scales: their notes, their blue note and one position on the neck. */
 export function BluesScales({ root }: { root: number }) {
@@ -24,6 +26,7 @@ export function BluesScales({ root }: { root: number }) {
         ))}
       </div>
       <p className="origin-sentence">{scale.origin}</p>
+      <TryLesson lessons={scaleLessons(scale.name)} />
       <div className="origin-rows">
         <div>
           <small>

@@ -5,6 +5,8 @@ import { openReference } from "../reference";
 import { scaleOptions } from "../scale-foundations";
 import { scaleOrigin } from "../scale-lore";
 import { chordOrigins } from "../theory";
+import { conceptLessons, scaleLessons } from "../lesson-finder";
+import { TryLesson } from "./TryLesson";
 
 const plain = (s: string) =>
   s
@@ -27,7 +29,18 @@ export function scalesIn(text: string) {
 }
 
 /** What else is worth knowing about this example, without leaving it. */
-export function MoreAbout({ text, root, harmony }: { text: string; root: number; harmony: HarmonySpan[] }) {
+export function MoreAbout({
+  text,
+  root,
+  harmony,
+  here,
+}: {
+  text: string;
+  root: number;
+  harmony: HarmonySpan[];
+  /** The lesson open now, left out of «Probar en otra lección». */
+  here?: { chapter: string; unit: number };
+}) {
   const ideas = conceptsIn(text);
   const named = scalesIn(text).slice(0, 4);
   const chords = [...new Map(harmony.map((h) => [chordName(h, root), h])).entries()].slice(0, 6);
@@ -42,6 +55,14 @@ export function MoreAbout({ text, root, harmony }: { text: string; root: number;
     return scale ? [{ name, h, scale, origin: scaleOrigin(h.root, scale.id) }] : [];
   });
   if (!ideas.length && !rows.length) return null;
+  // Other lessons where the same scales and ideas are at work, the most fitting of each first.
+  const seen = new Set<string>();
+  const others = [...named.map((s) => scaleLessons(s.name, 3)), ...ideas.map((c) => conceptLessons(c, 3))]
+    .flatMap((list) =>
+      list.filter((l) => !(here && l.chapter === here.chapter && l.unit === here.unit)).slice(0, 2),
+    )
+    .filter((l) => !seen.has(l.chapter + l.unit) && seen.add(l.chapter + l.unit))
+    .slice(0, 5);
   return (
     <details className="more-about">
       <summary>Más sobre esto</summary>
@@ -100,6 +121,7 @@ export function MoreAbout({ text, root, harmony }: { text: string; root: number;
           </div>
         </>
       )}
+      <TryLesson lessons={others} label="Probar en otra lección" />
     </details>
   );
 }

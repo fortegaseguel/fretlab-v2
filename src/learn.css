@@ -4305,3 +4305,45 @@ body:has(.floating-transport) .app-shell > main {
 :root .app-shell .blues-scales .controls button {
   min-height: 36px;
 }
+
+/* «Probar en una lección»: a button that opens the lessons where this is put to work. */
+:root .app-shell .try-lesson {
+  margin: 10px 0;
+}
+:root .app-shell .try-lesson-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 14px;
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+:root .app-shell .try-lesson-button span {
+  font-size: 11px;
+}
+:root .app-shell .try-lesson ul {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+:root .app-shell .try-lesson li button {
+  display: grid;
+  gap: 1px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  text-align: left;
+}
+:root .app-shell .try-lesson li button:hover {
+  border-color: var(--accent);
+}
+:root .app-shell .try-lesson li span {
+  color: var(--muted);
+  font-size: 13px;
+}

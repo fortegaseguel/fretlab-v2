@@ -115,7 +115,15 @@ Menor natural y sexta mayor. | Dos acordes que giran sobre esa sexta. | Un menor
 El frigio y el dominante. | Los dos a la vez, con un salto muy suyo. | La tensión toma un color que reconoces al instante. | Toca {Ab} y {B} seguidas. Ese salto es la firma.
 Menor natural y menor armónica. | La sexta y la séptima, las dos arriba. | Oscuro abajo y claro arriba, en la misma escala. | Sube desde {C} y escucha dónde se enciende la luz.
 Los modos, uno por uno. | Todos desde la misma nota. | Pasas de la luz a la sombra cambiando una nota cada vez. | Mantén {C} en el bajo y ve oscureciendo sin correr.
-Siete modos desde la misma nota. | Ordenados de más claro a más oscuro. | Cada paso baja una sola nota y lo oyes. | Toca {D} lidio y después {D} jónico, despacio.`,
+Siete modos desde la misma nota. | Ordenados de más claro a más oscuro. | Cada paso baja una sola nota y lo oyes. | Toca {D} lidio y después {D} jónico, despacio.
+El locrio sobre m7♭5. | La sexta, medio tono más arriba. | El iiø ya anuncia el dominante que viene. | Toca {G#} sobre {B}m7♭5 y espera al {E}7.
+El dórico. | La cuarta subida, con un salto en el centro. | El menor toma un aire de danza del este. | Toca {F}, {G#} y {A} sobre {D}m7.
+El lidio. | La segunda subida: la sensible de la menor. | La luz del lidio se vuelve extraña. | Sostén {G#} sobre {F}maj7 y después sobre {E}7.
+La escala mayor. | La quinta, medio tono más arriba. | El acorde de casa se inquieta y quiere moverse. | Canta {G}, {G#} y {A} mientras cambian los acordes.
+El acorde disminuido. | La escala que lo contiene entero. | Cada nota del disminuido busca su casa. | Toca {F} y déjala caer a {E}.
+El dominante de la menor. | La novena natural en vez de la ♭9. | El V suena menos tenso y sigue siendo menor. | Toca {F#} y después {F} sobre {E}7.
+El frigio y el dórico. | Los dos en una sola escala. | El menor tiene sombra abajo y luz arriba. | Toca {C} y {G#} en la misma frase sobre {B}m7.
+El lidio. | La quinta también subida. | El acorde mayor flota sin peso. | Sostén {B} sobre {C}aum y no resuelvas.`,
 
   colors: `
 Una tríada menor. | Dos grados que puedes subir: sexta y séptima. | El mismo acorde tiene cuatro ánimos. | Canta {E}, {F}, {G}, {A} y apréndete la curva.

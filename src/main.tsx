@@ -10,6 +10,7 @@ import { ReferencePanel } from "./components/ReferencePanel";
 import { openReference } from "./reference";
 import { startAccount } from "./account";
 import { NewsBell } from "./components/NewsBell";
+import { OPEN_LESSON } from "./lesson-finder";
 import { AccountMenu, GuestQuestion, LoginDialog } from "./components/AccountMenu";
 import type { ResumePoint } from "./components/CourseHome";
 import { Guided } from "./Guided";
@@ -88,6 +89,20 @@ function App() {
     setVisit((n) => n + 1);
     go("study");
   };
+  // «Probar en una lección», from Consulta, a lesson or the Playground: the course opens on it.
+  useEffect(() => {
+    const open = () => {
+      setVisit((n) => n + 1);
+      go("study");
+      if (window.matchMedia("(max-width: 760px)").matches)
+        window.setTimeout(
+          () => document.querySelector(".lesson-card")?.scrollIntoView({ block: "start" }),
+          700,
+        );
+    };
+    window.addEventListener(OPEN_LESSON, open);
+    return () => window.removeEventListener(OPEN_LESSON, open);
+  });
   const visitSpace = (id: string) =>
     id === "study" && ["study", "home"].includes(space) ? goIndex() : go(id);
   return (

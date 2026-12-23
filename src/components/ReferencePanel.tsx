@@ -10,6 +10,8 @@ import { ChordLibrary } from "./ChordLibrary";
 import { difficulty, levelName } from "../difficulty";
 import { HarmonyMaps, type MapView } from "./HarmonyMaps";
 import { ScaleReference } from "./ScaleReference";
+import { borrowWords, conceptLessons, lessonsAbout, OPEN_LESSON, scaleLessons } from "../lesson-finder";
+import { TryLesson } from "./TryLesson";
 
 const tabs = [
   ["scales", "Escalas y su origen"],
@@ -73,6 +75,7 @@ export function ConceptList({
           <p>{localStudy(c.what, root)}</p>
           <p>{localStudy(c.how, root)}</p>
           <p className="concept-example">{localStudy(c.example, root)}</p>
+          <TryLesson lessons={conceptLessons(c)} />
           {c.chapter && onChapter && (
             <button className="link" onClick={() => onChapter(c.chapter!)}>
               Ir al capítulo que lo desarrolla
@@ -94,6 +97,12 @@ export function ReferencePanel({ onChapter }: { onChapter: (chapter: string) => 
     [map, setMap] = useState<MapView>(),
     [root, setRoot] = usePreference("reference.root", 0),
     [scale, setScale] = usePreference("reference.scale", scaleById("").id);
+  // A lesson opened from here closes the consultation.
+  useEffect(() => {
+    const close = () => setOpen(false);
+    window.addEventListener(OPEN_LESSON, close);
+    return () => window.removeEventListener(OPEN_LESSON, close);
+  }, []);
   useEffect(
     () =>
       onReference((r) => {
@@ -141,18 +150,22 @@ export function ReferencePanel({ onChapter }: { onChapter: (chapter: string) => 
               onChords={() => setTab("chords")}
             />
           ) : tab === "chords" ? (
-            <ChordLibrary
-              root={root}
-              onRoot={setRoot}
-              scale={scale}
-              onScale={setScale}
-              onScaleInfo={() => setTab("scales")}
-            />
+            <>
+              <ChordLibrary
+                root={root}
+                onRoot={setRoot}
+                scale={scale}
+                onScale={setScale}
+                onScaleInfo={() => setTab("scales")}
+              />
+              <TryLesson lessons={scaleLessons(scaleById(scale).name)} />
+            </>
           ) : tab === "maps" ? (
             <HarmonyMaps key={map} root={root} onRoot={setRoot} view={map} />
           ) : tab === "borrow" ? (
             <>
               <BorrowMap root={root} onRoot={setRoot} />
+              <TryLesson lessons={lessonsAbout(borrowWords)} />
               <p>
                 <button
                   className="link"

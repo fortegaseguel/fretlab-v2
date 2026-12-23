@@ -11,6 +11,7 @@ import { mapsUnits as more } from "./maps";
 import { outsideUnits as out } from "./outside";
 import { bluesUnits as blues } from "./blues";
 import { circleUnits as circle } from "./circle";
+import { minorModeUnits } from "./minor-modes";
 /** Studies added after the first ones of each chapter. Progress is stored by position: only append. */
 export const moreUnits: Record<string, Unit[]> = {
   layers: layerUnits,
@@ -20,7 +21,7 @@ export const moreUnits: Record<string, Unit[]> = {
   phrasing,
   development,
   chromatic: [...chromatic, ...out.chromatic],
-  modes: [...modes, ...more.modes],
+  modes: [...modes, ...more.modes, ...minorModeUnits],
   colors: [...colors, ...out.colors],
   cadences: [...cadences, ...more.cadences, ...circle.cadences],
   voice,

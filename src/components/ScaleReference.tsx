@@ -7,6 +7,8 @@ import { BluesScales } from "./BluesScales";
 import { Fretboard } from "./Fretboard";
 import { KeySelect } from "./KeySelect";
 import { useChordSound } from "./useChordSound";
+import { TryLesson } from "./TryLesson";
+import { scaleLessons } from "../lesson-finder";
 
 /** Where a scale comes from, what gives it its colour and which chords it contains. */
 export function ScaleReference({
@@ -75,6 +77,7 @@ export function ScaleReference({
           Oír la escala
         </button>
       </div>
+      <TryLesson lessons={scaleLessons(o.scale.name)} />
       <p className="origin-sentence">{o.sentence}</p>
       <p>{o.shortcut}</p>
       <div className="origin-rows">

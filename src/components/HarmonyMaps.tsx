@@ -21,6 +21,8 @@ import { pc } from "../theory";
 import { tuning } from "../session";
 import { ChordDiagram } from "./ChordDiagram";
 import { Fretboard } from "./Fretboard";
+import { TryLesson } from "./TryLesson";
+import { lessonsAbout, mapWords } from "../lesson-finder";
 import { useChordSound } from "./useChordSound";
 
 export const mapViews = [
@@ -75,6 +77,7 @@ export function HarmonyMaps({
           </button>
         ))}
       </div>
+      <TryLesson lessons={lessonsAbout(mapWords[view])} />
       {view === "inside" && <InsideView root={root} sound={sound} />}
       {view === "scales" && <ScalesView root={root} sound={sound} />}
       {view === "ways" && <WaysView root={root} sound={sound} />}
