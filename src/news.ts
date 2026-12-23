@@ -24,6 +24,15 @@ export const news: NewsWeek[] = [
     week: "2026-12-21",
     items: [
       {
+        title: "FretLab se ve mejor en el teléfono",
+        text: "Botones en proporción, la campana a lo ancho y la tonalidad de Playground arriba. Los comentarios ya no mueven el mástil.",
+      },
+      {
+        title: "Contar trastes ahora suena",
+        text: "El taller tiene reproductor: oyes la nota y su intervalo en cada lugar, o solo la nota del reto.",
+        link: { tool: "frets" },
+      },
+      {
         title: "El círculo de quintas, girable y en las lecciones",
         text: "En las lecciones de armonía, el círculo sigue los acordes mientras suenan y lo recorres con ◀ ▶. En Consulta lo giras para cambiar de tonalidad y armas tu propio camino.",
         link: { lesson: ["cadences", "El círculo de quintas en grados"] },
