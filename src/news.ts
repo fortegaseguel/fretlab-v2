@@ -24,10 +24,6 @@ export const news: NewsWeek[] = [
     week: "2026-12-21",
     items: [
       {
-        title: "FretLab se ve mejor en el teléfono",
-        text: "Botones en proporción, la campana a lo ancho y la tonalidad de Playground arriba. Los comentarios ya no mueven el mástil.",
-      },
-      {
         title: "Contar trastes ahora suena",
         text: "El taller tiene reproductor: oyes la nota y su intervalo en cada lugar, o solo la nota del reto.",
         link: { tool: "frets" },
@@ -86,10 +82,6 @@ export const news: NewsWeek[] = [
         title: "Atlas por dificultad",
         text: "Ordena las habilidades y los conceptos de más fácil a más difícil.",
         link: { space: "atlas" },
-      },
-      {
-        title: "La región, justo debajo del mástil",
-        text: "La barra de región es la misma en toda la app y se arrastra. Los diagramas de acordes ya caben en sus tarjetas.",
       },
     ],
   },
