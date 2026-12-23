@@ -6,6 +6,7 @@ import { openLogin } from "./components/AccountMenu";
 import { ChordDiagram } from "./components/ChordDiagram";
 import type { ResumePoint } from "./components/CourseHome";
 import { HomeDemo } from "./components/HomeDemo";
+import { NewsBar } from "./components/NewsBar";
 import { chapterOrder, curriculum, goals, levelSummaries, splitLevelTitle, unitTitlesFor } from "./course";
 import { openReference } from "./reference";
 import { scaleById } from "./scale-lore";
@@ -63,6 +64,7 @@ export function Home({
   const shape = useMemo(() => chordShapes(chord, [2], 2, 8)[0], []);
   return (
     <div className="home">
+      <NewsBar />
       <div className="home-hero">
         <header>
           <h1>¿Qué nota toco sobre este acorde?</h1>

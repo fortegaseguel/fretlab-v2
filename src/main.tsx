@@ -9,6 +9,7 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import { ReferencePanel } from "./components/ReferencePanel";
 import { openReference } from "./reference";
 import { startAccount } from "./account";
+import { NewsBell } from "./components/NewsBell";
 import { AccountMenu, GuestQuestion, LoginDialog } from "./components/AccountMenu";
 import type { ResumePoint } from "./components/CourseHome";
 import { Guided } from "./Guided";
@@ -131,6 +132,14 @@ function App() {
           >
             Consulta
           </button>
+          <NewsBell
+            onChapter={openChapter}
+            onLesson={() => {
+              setVisit((n) => n + 1);
+              go("study");
+            }}
+            onSpace={visitSpace}
+          />
           <TextSize />
           <button
             className="theme-switch"
