@@ -4112,3 +4112,56 @@ body:has(.floating-transport) .app-shell > main {
   width: 180px;
   height: 180px;
 }
+/* Phones: the top bar keeps the logo and four controls in one line. */
+@media (max-width: 760px) {
+  :root .app-shell > .topbar {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+  :root .app-shell .wordmark {
+    font-size: 21px;
+  }
+  .topbar-tools {
+    gap: 4px;
+    min-width: 0;
+  }
+  :root .app-shell .reference-open {
+    min-height: 34px;
+    padding: 4px 10px;
+    font-size: 14px;
+  }
+  :root .app-shell .theme-switch {
+    width: 50px;
+    height: 32px;
+    padding: 2px;
+  }
+  :root .app-shell .session-chip {
+    padding: 0 10px;
+    font-size: 0;
+  }
+  :root .app-shell .session-chip span {
+    font-size: 14px;
+  }
+  :root .app-shell .account-enter {
+    min-height: 34px;
+    padding: 4px 10px;
+    font-size: 14px;
+  }
+}
+/* Phones: the circle of Consulta takes the width and its text goes below. */
+@media (max-width: 560px) {
+  :root .app-shell .fifths-circle:not(.in-instrument) {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  :root .app-shell .fifths-circle:not(.in-instrument) svg {
+    width: min(300px, 100%);
+    height: auto;
+  }
+  :root .app-shell .fifths-circle:not(.in-instrument) figcaption {
+    flex-basis: 100%;
+  }
+  :root .app-shell .circle-map {
+    grid-template-columns: 1fr;
+  }
+}

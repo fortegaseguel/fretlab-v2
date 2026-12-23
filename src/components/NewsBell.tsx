@@ -4,6 +4,9 @@ import { news, weekLabel, type NewsItem, type NewsLink } from "../news";
 import { usePreference } from "../preferences";
 import { openReference, requestTool } from "../reference";
 
+/** Event that opens the bell from elsewhere. */
+export const OPEN_NEWS = "fretlab:open-news";
+export const openNews = () => window.dispatchEvent(new Event(OPEN_NEWS));
 /** A piece of news is known by its week and its title. */
 const idOf = (week: string, n: NewsItem) => week + " · " + n.title;
 /** Only the last weeks count as notifications; older ones stay in the list, already read. */
@@ -28,6 +31,12 @@ export function NewsBell({
   const box = useRef<HTMLDivElement>(null);
   const recent = news.slice(0, RECENT).flatMap((w) => w.items.map((n) => idOf(w.week, n)));
   const unread = recent.filter((id) => !read.includes(id)).length;
+  // The news strip of the front page opens the bell when touched.
+  useEffect(() => {
+    const show = () => setOpen(true);
+    window.addEventListener(OPEN_NEWS, show);
+    return () => window.removeEventListener(OPEN_NEWS, show);
+  }, []);
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent | KeyboardEvent) => {
@@ -67,6 +76,12 @@ export function NewsBell({
       );
       localStorage.setItem("fretlab.pref.guided.view", JSON.stringify("lesson"));
       onLesson();
+      // On a phone the chapter's route comes first: go straight to the lesson itself.
+      if (window.matchMedia("(max-width: 760px)").matches)
+        window.setTimeout(
+          () => document.querySelector(".lesson-card")?.scrollIntoView({ block: "start" }),
+          700,
+        );
     } else if (link.chapter) onChapter(link.chapter);
     else if (link.tool) {
       requestTool(link.tool);

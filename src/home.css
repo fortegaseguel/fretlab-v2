@@ -675,3 +675,43 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+.app-shell .news-bar {
+  width: 100%;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.app-shell .news-bar:hover {
+  border-color: var(--accent);
+}
+.app-shell .news-bar .news-hint {
+  display: inline;
+}
+
+/* Phones: the bell opens across the screen, under the top bar and above the bottom navigation. */
+@media (max-width: 760px) {
+  .app-shell .news-bell {
+    position: static;
+  }
+  .app-shell .news-popover {
+    position: fixed;
+    top: 60px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+  }
+  .app-shell .news-scroll {
+    max-height: calc(100dvh - 60px - 52px - 84px - env(safe-area-inset-bottom));
+  }
+  .app-shell .news-popover header {
+    padding: 10px 12px;
+  }
+  .app-shell .news-bar {
+    gap: 8px;
+    padding: 0 10px;
+  }
+  .app-shell .news-tag-beta {
+    display: none;
+  }
+}

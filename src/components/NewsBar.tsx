@@ -1,8 +1,9 @@
 import { latestWeek, weekLabel } from "../news";
+import { openNews } from "./NewsBell";
 
 /**
- * The beta's news running across the front page, like a news ticker. It only tells: to open a
- * piece of news, the bell in the top bar has them all, each one with its way there.
+ * The beta's news running across the front page, like a news ticker. Touching it opens the bell
+ * of the top bar, where each piece of news has its way there.
  */
 export function NewsBar() {
   if (!latestWeek) return null;
@@ -10,8 +11,18 @@ export function NewsBar() {
   // Twice in a row, so the strip loops without a gap.
   const run = [...line, ...line];
   return (
-    <section className="news-bar" aria-label={"Novedades de la beta, " + weekLabel(latestWeek.week)}>
-      <span className="news-tag">Beta · Novedades</span>
+    <button
+      className="news-bar"
+      onMouseDown={(e) => e.stopPropagation()}
+      onClick={(e) => {
+        e.stopPropagation();
+        openNews();
+      }}
+      aria-label={"Novedades de la beta, " + weekLabel(latestWeek.week) + ". Abrir las novedades"}
+    >
+      <span className="news-tag">
+        <span className="news-tag-beta">Beta · </span>Novedades
+      </span>
       <div className="news-track" aria-hidden="true">
         <div className="news-run" style={{ animationDuration: line.length * 6 + "s" }}>
           {run.map((t, i) => (
@@ -19,11 +30,9 @@ export function NewsBar() {
           ))}
         </div>
       </div>
-      <p className="sr-only">{line.join(". ")}.</p>
-      <span className="news-hint">
-        Ábrelas en <span aria-hidden="true">🔔</span>
-        <span className="sr-only">la campana de arriba</span>
+      <span className="news-hint" aria-hidden="true">
+        Ver 🔔
       </span>
-    </section>
+    </button>
   );
 }
