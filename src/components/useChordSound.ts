@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { CleanAudio, defaultMix } from "../clean-audio";
+import { SIDE_STOP } from "../transport";
 import { formulas } from "../harmonic-map";
 import type { Example } from "../guided-material";
 /** Plays loose chords and scales outside the transport, with the same guitar. */
@@ -13,6 +14,12 @@ export function useChordSound() {
     },
     [],
   );
+  // The transport's Stop (and Play) silences this sound too.
+  useEffect(() => {
+    const halt = () => engine.current?.stop();
+    window.addEventListener(SIDE_STOP, halt);
+    return () => window.removeEventListener(SIDE_STOP, halt);
+  }, []);
   /** One chord, one line, or several chords in a row. */
   return (notes: number[] | number[][], mode: "strum" | "line" = "strum", onStart?: () => void) => {
     if (!context.current) {
@@ -59,6 +66,12 @@ export function usePhrasePlayer() {
     },
     [],
   );
+  // The transport's Stop (and Play) silences this sound too.
+  useEffect(() => {
+    const halt = () => engine.current?.stop();
+    window.addEventListener(SIDE_STOP, halt);
+    return () => window.removeEventListener(SIDE_STOP, halt);
+  }, []);
   return (example: Example, delta = 0) => {
     if (!context.current) {
       context.current = new AudioContext();

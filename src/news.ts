@@ -24,6 +24,16 @@ export const news: NewsWeek[] = [
     week: "2026-12-21",
     items: [
       {
+        title: "Un narrador que te lee la lección",
+        text: "Actívalo arriba de cada lección: una voz lee la idea y la tarea de cada subunidad. Puedes pausarlo, cambiar la velocidad o apagarlo.",
+        link: { space: "study" },
+      },
+      {
+        title: "Subunidades junto al mástil",
+        text: "Escucha, Entiende, Cambia y Úsalo están justo encima del mástil, con su ejemplo y su tarea en una línea, y también en el recorrido.",
+        link: { space: "study" },
+      },
+      {
         title: "Aprender, reorganizado por relaciones",
         text: "Un Capítulo 0 y siete bloques que crecen desde el I–V–I. Cada lección dice qué reutiliza y qué abre. El avance anterior empieza de cero.",
         link: { space: "study" },

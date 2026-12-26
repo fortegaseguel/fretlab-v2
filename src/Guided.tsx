@@ -30,6 +30,8 @@ import { blockOf, chapterNumber, chapterOfLesson, neighbour } from "./pedagogy/s
 import { readProgress, record, stateOf, type ProgressState } from "./pedagogy/progress";
 import { titleOf } from "./pedagogy/titles";
 import { LessonCard } from "./components/LessonCard";
+import { Narrator } from "./components/Narrator";
+import { markNotes, speakable } from "./narration";
 import { WelcomePanel } from "./components/Welcome";
 import { DegreeMap } from "./components/DegreeMap";
 import { ResourcePanel } from "./components/ResourcePanel";
@@ -137,6 +139,8 @@ const circleChapters = ["cadences", "voice", "interchange", "timing", "harmony"]
 const chapters = chapterOrder.map((id) => [id, chapterLabels[id]] as const);
 const NO_EDITS: ChordEdit[] = [];
 const phases = ["Descubrir", "Comprender", "Experimentar", "Aplicar"];
+/** What each stage asks of you, in one word: the sub-units read as actions. */
+const subunitNames = ["Escucha", "Entiende", "Cambia", "Úsalo"];
 const modes = [
   ["original", "Original"],
   ["thirds", "Terceras inferiores"],
@@ -495,6 +499,10 @@ export function Guided({
   const passages = study && studyGuides[study.title];
   // The open passage belongs to one study. Another study starts from the whole piece.
   const [reading, setReading] = useState<{ study: string; index: number; take: Take } | null>(null);
+  // An example chosen in a panel of Chapter 0: it takes the place of the lesson's own in the player.
+  const [chosen, setChosen] = useState<{ place: string; example: Example } | null>(null);
+  const chosenPlace = chapter + ":" + unit;
+  const chosenExample = chosen && chosen.place === chosenPlace ? chosen.example : undefined;
   const opened = study && reading?.study === study.title ? reading : null;
   const passage = opened ? passages?.[opened.index] : undefined;
   const source = useMemo(() => {
@@ -502,6 +510,7 @@ export function Guided({
       return opened.take === "study" ? excerptOf(study, passage) : comparison(study, passage[opened.take]);
     if (study) return study;
     if (exercise && setup) return layerExample(exercise, setup);
+    if (chosenExample) return chosenExample;
     if (songStage) return tuneExample(tunes[tune]);
     if (advancedUnit)
       return advancedUnit.examples[Math.max(0, Math.min(exampleIndex, advancedUnit.examples.length - 1))];
@@ -539,6 +548,7 @@ export function Guided({
     opened,
     exercise,
     setup,
+    chosenExample,
   ]);
   // Each text is written in the key of its example, and all of them are read in the chosen one.
   const delta = offsetTo(tonic, source.root);
@@ -868,6 +878,8 @@ export function Guided({
   }
   function selectPhase(i: number) {
     setPhase(i);
+    // Each sub-unit brings its own example: a choice made in a Chapter 0 panel stays in its sub-unit.
+    setChosen(null);
     if (workshop) {
       setExampleIndex(i);
       setTexture("original");
@@ -914,13 +926,13 @@ export function Guided({
   const prevLessonLabel = labelOf(preceding);
   const nextLabel =
     hasPhases && phase < 3
-      ? "Siguiente: " + phases[phase + 1]
+      ? "Siguiente: " + subunitNames[phase + 1]
       : closing.length
         ? "Siguiente: Pieza final"
         : nextLessonLabel
           ? "Siguiente: " + nextLessonLabel
           : "Terminar recorrido";
-  const prevLabel = hasPhases && phase > 0 ? phases[phase - 1] : prevLessonLabel;
+  const prevLabel = hasPhases && phase > 0 ? subunitNames[phase - 1] : prevLessonLabel;
   const title = lessonId
     ? titleOf(lessonId)
     : structured && intro < introSteps.length
@@ -943,7 +955,11 @@ export function Guided({
   ).length;
   const progress = { completed: completedHere, total: routeIds.length };
   const position =
-    "Lección " + (routeIndex + 1) + " de " + routeIds.length + (hasPhases ? " · " + phases[phase] : "");
+    "Lección " +
+    (routeIndex + 1) +
+    " de " +
+    routeIds.length +
+    (hasPhases ? " · " + (routeIndex + 1) + "." + (phase + 1) : "");
   const opening = (onIntroStep ? stepOpenings[chapter]?.[intro] : undefined) ?? openings[chapter]?.[unit];
   const idea = stepGuide?.explain ?? advancedUnit?.theory ?? guide?.concept ?? originalIdea(chapter, unit);
   const play = advancedUnit?.challenge ?? playFor(chapter, unit);
@@ -1158,7 +1174,20 @@ export function Guided({
     />
   );
   const welcome = chapter === "welcome" && (
-    <WelcomePanel lesson={unit} tonic={tonic} log={log} onOpen={goLesson} />
+    <WelcomePanel
+      lesson={unit}
+      tonic={tonic}
+      log={log}
+      onOpen={goLesson}
+      chosen={chosenExample?.title}
+      onChoose={(example) => {
+        setChosen({ place: chosenPlace, example });
+        // Chosen means heard: it plays at once, and the transport stops or repeats it.
+        setAuto(true);
+        setPlayed(true);
+        setReplay((n) => n + 1);
+      }}
+    />
   );
   // Where the chords go: the degrees by fifths, for the lessons about harmonic movement.
   const showDegrees =
@@ -1167,6 +1196,67 @@ export function Guided({
     lesson.principles.some(
       (p) => p === "quintas" || p === "semitonos" || p === "transformo" || p === "modulaciones",
     );
+  // The four stages are the sub-units of the lesson: each one is an example and one task.
+  const subunitTitle = (i: number) =>
+    workshop && advancedUnit?.examples[i] ? ofExample(advancedUnit.examples[i].title) : phaseGuides[i].title;
+  const subunits = hasPhases && (
+    <nav className="subunits" aria-label="Subunidades de la lección">
+      <ol>
+        {phases.map((p, i) => (
+          <li key={p}>
+            <button
+              className={(phase === i ? "current" : "") + (i < phase ? " passed" : "")}
+              aria-current={phase === i ? "step" : undefined}
+              aria-pressed={phase === i}
+              title={subunitTitle(i)}
+              onClick={() => selectPhase(i)}
+            >
+              <span className="phase-num" aria-hidden="true">
+                {i < phase ? "✓" : i + 1}
+              </span>
+              <span>{subunitNames[i]}</span>
+            </button>
+          </li>
+        ))}
+        {closing.length > 0 && (
+          <li>
+            <button className="finale" onClick={() => setFinale(true)}>
+              <span className="phase-num" aria-hidden="true">
+                ♪
+              </span>
+              <span>Pieza final</span>
+            </button>
+          </li>
+        )}
+      </ol>
+      <p className="subunit-task">
+        <strong>
+          {routeIndex + 1}.{phase + 1} · {subunitTitle(phase)}
+        </strong>{" "}
+        {phaseGuides[phase].objective}
+      </p>
+    </nav>
+  );
+  // What the narrator reads: the lesson when it opens, and each sub-unit with its example and task.
+  const say = (s?: string) => (s ? speakable(instruction(markNotes(s))) : "");
+  const sayExample = (s?: string) => (s ? speakable(ofExample(markNotes(s))) : "");
+  const stageExample = workshop ? advancedUnit?.examples[phase] : undefined;
+  const narration = [
+    title + ".",
+    !hasPhases || phase === 0 ? say(opening?.have) : "",
+    !hasPhases || phase === 0 ? say(opening?.add) : "",
+    !hasPhases || phase === 0 ? say(opening?.change) : "",
+    onIntroStep
+      ? speakable(stepGuide?.explain ?? "")
+      : phase === 0
+        ? say(advancedUnit?.theory ?? guide?.concept)
+        : "",
+    hasPhases ? "Subunidad " + (phase + 1) + ": " + subunitNames[phase] + "." : "",
+    hasPhases ? (stageExample ? sayExample(stageExample.title) + "." : "") : "",
+    hasPhases ? speakable(phaseGuides[phase].objective) : "",
+    stageExample ? sayExample(stageExample.intention) : "",
+    hasPhases && phase === 3 ? say(advancedUnit?.challenge) : "",
+  ];
   const mine =
     chapter === "repertoire"
       ? groupPieces(readLibrary().filter((m) => m.source === "import" && !m.parentId))
@@ -1836,6 +1926,7 @@ export function Guided({
           {lede && <p className="lede">{lede}</p>}
         </div>
         <div className="lesson-actions">
+          <Narrator parts={narration} signature={(lessonId ?? chapter + unit) + ":" + intro + ":" + phase} />
           {lessonSteps}
           {lessonTools[units[unit]] && (
             <button
@@ -1910,14 +2001,35 @@ export function Guided({
               <ol className="route-list">
                 {routeIds.map(
                   (id, i) =>
-                    titleOf(id).toLowerCase().includes(query.toLowerCase()) &&
-                    routeItem(
-                      titleOf(id),
-                      i,
-                      id === lessonId,
-                      stateOf(log, id) === "completed" || stateOf(log, id) === "assessed",
-                      () => goLesson(id),
-                    ),
+                    titleOf(id).toLowerCase().includes(query.toLowerCase()) && [
+                      routeItem(
+                        titleOf(id),
+                        i,
+                        id === lessonId,
+                        stateOf(log, id) === "completed" || stateOf(log, id) === "assessed",
+                        () => goLesson(id),
+                      ),
+                      id === lessonId && hasPhases && (
+                        <li key={id + ":subunits"} className="route-subunits">
+                          <ol>
+                            {phases.map((p, k) => (
+                              <li key={p}>
+                                <button
+                                  className={"route-subunit" + (phase === k ? " current" : "")}
+                                  aria-current={phase === k ? "step" : undefined}
+                                  onClick={() => selectPhase(k)}
+                                >
+                                  <span aria-hidden="true">
+                                    {i + 1}.{k + 1}
+                                  </span>{" "}
+                                  {subunitNames[k]} · {subunitTitle(k)}
+                                </button>
+                              </li>
+                            ))}
+                          </ol>
+                        </li>
+                      ),
+                    ],
                 )}
               </ol>
               {courseChapter?.revisits && (
@@ -2046,34 +2158,6 @@ export function Guided({
                       </button>
                     ))}
                   </div>
-                  {hasPhases && (
-                    <ol className="phase-stepper" aria-label="Etapas del estudio">
-                      {phases.map((p, i) => (
-                        <li key={p}>
-                          <button
-                            className={(phase === i ? "current" : "") + (i < phase ? " passed" : "")}
-                            aria-current={phase === i ? "step" : undefined}
-                            onClick={() => selectPhase(i)}
-                          >
-                            <span className="phase-num" aria-hidden="true">
-                              {i < phase ? "✓" : i + 1}
-                            </span>
-                            <span>{p}</span>
-                          </button>
-                        </li>
-                      ))}
-                      {closing.length > 0 && (
-                        <li>
-                          <button className="finale" onClick={() => setFinale(true)}>
-                            <span className="phase-num" aria-hidden="true">
-                              ♪
-                            </span>
-                            <span>Pieza final</span>
-                          </button>
-                        </li>
-                      )}
-                    </ol>
-                  )}
                 </div>
                 <div className="example-head">
                   <div>
@@ -2192,6 +2276,7 @@ export function Guided({
                   />
                 )}
                 {regionBar}
+                {subunits}
                 {result.material ? (
                   <Instrument
                     key={shown!.id + ":" + auto + ":" + replay}
@@ -2424,7 +2509,8 @@ export function Guided({
             <Tutor
               key={routeSignature}
               eyebrow={
-                "Tutor" + (hasPhases ? " · " + phases[phase] : onIntroStep ? " · Paso " + (intro + 1) : "")
+                "Tutor" +
+                (hasPhases ? " · " + subunitNames[phase] : onIntroStep ? " · Paso " + (intro + 1) : "")
               }
               title={
                 introActive

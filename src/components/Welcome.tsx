@@ -4,7 +4,8 @@ import { blockOf } from "../pedagogy/sequence";
 import { titleOf } from "../pedagogy/titles";
 import { localStudy } from "../workshops";
 import { CourseMap } from "./CourseMap";
-import { useChordSound, usePhrasePlayer } from "./useChordSound";
+import { useChordSound } from "./useChordSound";
+import type { Example } from "../guided-material";
 
 // The panels of Chapter 0, one per lesson. They sit beside the lesson's own examples and player.
 
@@ -94,14 +95,19 @@ export function WelcomePanel({
   tonic,
   log,
   onOpen,
+  chosen,
+  onChoose,
 }: {
   lesson: number;
   tonic: number;
   log: string[];
   onOpen: (id: string) => void;
+  /** Title of the example now in the lesson's player. */
+  chosen?: string;
+  /** Puts an example in the lesson's player, with the neck, the tab and the transport. */
+  onChoose: (example: Example) => void;
 }) {
   const chord = useChordSound();
-  const phrase = usePhrasePlayer();
   const [node, setNode] = useState(0);
   const [step, setStep] = useState(0);
   const write = (s: string) => localStudy(s, tonic);
@@ -176,16 +182,20 @@ export function WelcomePanel({
   if (lesson === 2)
     return (
       <section className="welcome-panel" aria-label="Cuatro maneras de organizar">
-        <ul className="welcome-list">
-          {contrasts.map((e) => (
-            <li key={e.title}>
-              <button onClick={() => phrase(e, tonic)}>
-                <span aria-hidden="true">▶</span> {write(e.title)}
-              </button>{" "}
-              <span className="muted">{write(e.intention)}</span>
-            </li>
-          ))}
+        <ul className="welcome-choices">
+          {contrasts.map((e, i) => {
+            const on = chosen ? chosen === e.title : i === 0;
+            return (
+              <li key={e.title}>
+                <button className="welcome-choice" aria-pressed={on} onClick={() => onChoose(e)}>
+                  <strong>{write(e.title)}</strong>
+                  <span>{write(e.intention)}</span>
+                </button>
+              </li>
+            );
+          })}
         </ul>
+        <p className="muted">Lo que eliges pasa al mástil y al reproductor: ▶ lo toca y ■ lo detiene.</p>
         <p className="muted">
           El I–V–I es la columna de la armonía funcional. El vamp, el pedal y el blues organizan la música de
           otra manera, y el curso los trata como lenguajes propios.
@@ -199,7 +209,13 @@ export function WelcomePanel({
         <ol className="growth-steps">
           {growth.map((x, i) => (
             <li key={x.step}>
-              <button aria-pressed={i === step} onClick={() => setStep(i)}>
+              <button
+                aria-pressed={i === step}
+                onClick={() => {
+                  setStep(i);
+                  onChoose(x.example);
+                }}
+              >
                 <span className="phase-num">{i + 1}</span> {x.step}
               </button>
             </li>
@@ -212,10 +228,17 @@ export function WelcomePanel({
           </span>
         </p>
         <div className="controls">
-          <button className="primary" onClick={() => phrase(g.example, tonic)}>
-            <span aria-hidden="true">▶</span> Escuchar el peldaño {step + 1}
-          </button>
-          {step < growth.length - 1 && <button onClick={() => setStep(step + 1)}>Siguiente peldaño →</button>}
+          {step < growth.length - 1 && (
+            <button
+              onClick={() => {
+                setStep(step + 1);
+                onChoose(growth[step + 1].example);
+              }}
+            >
+              Siguiente peldaño →
+            </button>
+          )}
+          <span className="muted">El peldaño elegido suena en el reproductor de la lección.</span>
         </div>
         <p className="muted">El ritmo y la llegada a casa no cambian. Lo demás crece con el curso.</p>
       </section>

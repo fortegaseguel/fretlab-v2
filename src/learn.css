@@ -4733,3 +4733,116 @@ body:has(.floating-transport) .app-shell > main {
 .lesson-card .degree-map .degree-link {
   font-size: 11px;
 }
+/* A chosen option is visible at a glance: accent border, tinted background and a check. */
+.welcome-choices {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+:root .app-shell .welcome-choice {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: none;
+  text-align: left;
+}
+.lesson-card .welcome-choice span {
+  color: var(--aux);
+}
+:root .app-shell .welcome-panel button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  box-shadow: inset 3px 0 0 var(--accent);
+  color: var(--ink);
+}
+:root .app-shell .welcome-panel button[aria-pressed="true"] strong::before {
+  content: "▶ ";
+  color: var(--accent);
+}
+/* Sub-units: the four stages, right above the neck. */
+.subunits {
+  margin: 6px 0;
+}
+.subunits ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+:root .app-shell .subunits button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  font-size: 13px;
+  color: var(--aux);
+}
+:root .app-shell .subunits button.current {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--ink);
+  font-weight: 650;
+}
+:root .app-shell .subunits button.passed {
+  color: var(--ink);
+}
+.subunit-task {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--aux);
+}
+.lesson-card .subunit-task strong {
+  font: inherit;
+  font-weight: 650;
+  color: var(--ink);
+}
+.route-subunits ol {
+  list-style: none;
+  margin: 0 0 4px 26px;
+  padding: 0;
+  border-left: 2px solid var(--line);
+}
+:root .app-shell .route-subunit {
+  display: block;
+  width: 100%;
+  padding: 3px 8px;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-size: 13px;
+  color: var(--aux);
+}
+:root .app-shell .route-subunit.current {
+  color: var(--ink);
+  font-weight: 650;
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.lesson-card .subunits span {
+  font-size: inherit;
+  line-height: inherit;
+}
+/* Narrator: one button; its controls appear only when it is on. */
+.narrator {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+:root .app-shell .narrator > button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--ink);
+}
+.narrator select {
+  max-width: 160px;
+}

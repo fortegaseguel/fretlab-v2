@@ -2,6 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import type { Score } from "./components/model";
 import { CleanAudio, defaultMix, type Mix, type Tone } from "./clean-audio";
 import { perform } from "./performance";
+
+/** Asks every sound outside the transport (demos, chord previews) to stop. */
+export const SIDE_STOP = "fretlab:stop-side-sounds";
+export const stopSideSounds = () => window.dispatchEvent(new Event(SIDE_STOP));
 export function useTransport(
   score: Score,
   bpm: number,
@@ -44,6 +48,7 @@ export function useTransport(
   }
   function stop() {
     seek(range[0]);
+    stopSideSounds();
   }
   function audition(p: number) {
     const { c, a } = getAudio();
@@ -53,6 +58,8 @@ export function useTransport(
   }
   async function play(withCount = true) {
     cancel();
+    // One thing sounds at a time: the demos beside the lesson give way to the transport.
+    stopSideSounds();
     const token = generation.current;
     const { c, a } = getAudio();
     try {
