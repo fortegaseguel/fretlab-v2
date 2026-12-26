@@ -365,23 +365,7 @@ export function Instrument({
                   <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4.2h4.2" />
                 </svg>
               </button>
-              <div className="tempo-control" role="group" aria-label="Tempo">
-                <button aria-label="Bajar el tempo" onClick={() => setBpm(Math.max(30, bpm - 5))}>
-                  −
-                </button>
-                <input
-                  type="number"
-                  aria-label="Tempo en pulsos por minuto"
-                  min={30}
-                  max={240}
-                  value={bpm}
-                  onChange={(e) => setBpm(Math.min(240, Math.max(30, +e.target.value)))}
-                />
-                <span aria-hidden="true">bpm</span>
-                <button aria-label="Subir el tempo" onClick={() => setBpm(Math.min(240, bpm + 5))}>
-                  +
-                </button>
-              </div>
+              <TempoControl bpm={bpm} onChange={setBpm} />
               <output className="ft-position" aria-live="off">
                 <strong>
                   {current + 1}
@@ -705,6 +689,60 @@ export function Instrument({
           onAudition={t.audition}
         />
       )}
+    </div>
+  );
+}
+
+const clampTempo = (n: number) => Math.min(240, Math.max(30, Math.round(n)));
+/**
+ * The tempo, written or nudged. What is typed is kept as it is until Enter or leaving the box:
+ * clamping each keystroke turned «8» into 30 and then «80» into 240.
+ */
+function TempoControl({ bpm, onChange }: { bpm: number; onChange: (bpm: number) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = () => {
+    if (draft !== null && draft.trim() !== "" && !Number.isNaN(+draft)) onChange(clampTempo(+draft));
+    setDraft(null);
+  };
+  // One by one; with Shift, five by five.
+  const nudge = (sign: number, big: boolean) => {
+    setDraft(null);
+    onChange(clampTempo(bpm + sign * (big ? 5 : 1)));
+  };
+  return (
+    <div className="tempo-control" role="group" aria-label="Tempo">
+      <button
+        aria-label="Bajar el tempo"
+        title="Baja 1 · con Mayús, 5"
+        onClick={(e) => nudge(-1, e.shiftKey)}
+      >
+        −
+      </button>
+      <input
+        type="text"
+        inputMode="numeric"
+        aria-label="Tempo en pulsos por minuto"
+        value={draft ?? String(bpm)}
+        onFocus={(e) => e.target.select()}
+        onChange={(e) => setDraft(e.target.value.replace(/[^0-9]/g, "").slice(0, 3))}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            commit();
+            e.currentTarget.blur();
+          } else if (e.key === "Escape") {
+            setDraft(null);
+            e.currentTarget.blur();
+          } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+            e.preventDefault();
+            nudge(e.key === "ArrowUp" ? 1 : -1, e.shiftKey);
+          }
+        }}
+      />
+      <span aria-hidden="true">bpm</span>
+      <button aria-label="Subir el tempo" title="Sube 1 · con Mayús, 5" onClick={(e) => nudge(1, e.shiftKey)}>
+        +
+      </button>
     </div>
   );
 }
