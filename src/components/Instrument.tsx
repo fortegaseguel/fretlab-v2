@@ -219,10 +219,13 @@ export function Instrument({
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [t]);
-  const active = written.filter(
-    (e) => e.track === "lead" && e.startTick <= tick && e.startTick + e.durationTicks > tick,
+  // The neck shows what the guitar plays: the same notes the transport sounds. Silenced voices, and
+  // the other voices when only the first one sounds, are neither lit nor announced.
+  const heard = muted ? melody : written;
+  const active = heard.filter(
+    (e) => e.track === "lead" && !e.muted && e.startTick <= tick && e.startTick + e.durationTicks > tick,
   );
-  const upcoming = upcomingAttacks(score.events, tick, range, loop, forecast);
+  const upcoming = upcomingAttacks(heard, tick, range, loop, forecast);
   // Each note is named by its own chord: B♭ over C♯°7, also when it is only announced.
   const noteNames = new Map(Array.from({ length: 12 }, (_, n) => [n, spellOver(n, chord, root)]));
   for (const e of [...upcoming.flat().reverse(), ...active])

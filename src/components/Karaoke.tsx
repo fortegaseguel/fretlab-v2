@@ -178,9 +178,12 @@ export function Karaoke({
     if (at === undefined || at >= range[1] || lead[line + step].to <= range[0]) return;
     return Math.max(at, range[0]);
   };
-  const active = written.filter((e) => e.startTick <= tick && e.startTick + e.durationTicks > tick);
+  const active = written.filter(
+    (e) => !e.muted && e.startTick <= tick && e.startTick + e.durationTicks > tick,
+  );
   const activeIds = new Set(t.playing ? active.map((e) => e.id) : []);
-  const upcoming = upcomingAttacks(score.events, tick, range, loop, 2);
+  // Announce what will be played, from the same notes that sound.
+  const upcoming = upcomingAttacks(written, tick, range, loop, 2);
   const chordIndex = harmony.findIndex((h) => h.start <= tick && h.end > tick);
   const chord = harmony[chordIndex];
   const next = harmony[chordIndex + 1];
