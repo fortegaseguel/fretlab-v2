@@ -23,6 +23,8 @@ export interface Material {
   /** Lessons by layers: how many notes of each chord are in play, and the strings they use. */
   layer?: { size: number; strings: number[]; neckEnd: number };
   lesson?: LessonContext;
+  /** A track of a Guitar Pro file: every track of the same file is one piece. */
+  piece?: { id: string; title: string; track: string };
   /** How the route was fingered: hand opening used, allowed maximum and position shifts. */
   fingering?: {
     span: number;

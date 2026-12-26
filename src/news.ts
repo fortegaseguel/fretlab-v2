@@ -24,6 +24,11 @@ export const news: NewsWeek[] = [
     week: "2026-12-21",
     items: [
       {
+        title: "Un Guitar Pro, una pieza",
+        text: "Si el archivo trae guitarra, bajo y más pistas, entra como una sola pieza: eliges qué pista ver y practicar en Mi biblioteca, en FretJam y en el Playground.",
+        link: { space: "library" },
+      },
+      {
         title: "Probar en una lección",
         text: "Desde Consulta, desde Más sobre esto y desde el Playground: un botón te lleva a las lecciones donde se usa eso que miras.",
         link: { reference: { tab: "scales" } },

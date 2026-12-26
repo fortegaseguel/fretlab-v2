@@ -108,6 +108,7 @@ import { thirds, triads } from "./pilot-guides";
 import { intervalContext, spellIn } from "./harmonic-map";
 import { noteName, type FingeringOptions } from "./music";
 import { readLibrary, type Material } from "./session";
+import { groupPieces, mainTrack } from "./pieces-of-library";
 
 /** Lessons that grew out of a tool or a harmony map, and the button that opens it. */
 const lessonTools: Record<
@@ -1154,7 +1155,10 @@ export function Guided({
         onPlayground={() => onLab()}
       />
     );
-  const mine = chapter === "repertoire" ? readLibrary().filter((m) => m.source === "import") : [];
+  const mine =
+    chapter === "repertoire"
+      ? groupPieces(readLibrary().filter((m) => m.source === "import" && !m.parentId))
+      : [];
   const routeItem = (label: string, i: number, current: boolean, isDone: boolean, onClick: () => void) => (
     <li key={i + ":" + label}>
       <button
@@ -1918,7 +1922,9 @@ export function Guided({
                   <h3>De tu biblioteca</h3>
                   {mine.length ? (
                     <ol className="route-list" start={units.length + 1}>
-                      {mine.map((m, j) => routeItem(m.title, units.length + j, false, false, () => onJam(m)))}
+                      {mine.map((p, j) =>
+                        routeItem(p.title, units.length + j, false, false, () => onJam(mainTrack(p))),
+                      )}
                     </ol>
                   ) : (
                     <p className="muted">

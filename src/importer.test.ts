@@ -47,3 +47,11 @@ it("sounds at the capo and separates the voices", async () => {
   expect(m.score.events.every((e) => m.tuning[e.string!] + e.fret! === e.pitch)).toBe(true);
   expect(first.map((e) => e.part).sort()).toEqual(["lower", "upper"]);
 });
+it("keeps the tracks of one file together as one piece", async () => {
+  const parts = await roundTrip(
+    '\\title "Tema" . \\track "Guitarra" :4 0.1 1.1 3.1 0.1 \\track "Bajo" \\tuning E1 A1 D2 G2 :4 0.4 2.4 3.4 0.4',
+  );
+  expect(parts.map((m) => m.piece?.track)).toEqual(["Guitarra", "Bajo"]);
+  expect(new Set(parts.map((m) => m.piece?.id)).size).toBe(1);
+  expect(parts[0].piece?.title).toBe("Tema");
+});

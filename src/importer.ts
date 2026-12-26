@@ -48,6 +48,7 @@ export async function importGuitarPro(file: File): Promise<Material[]> {
   const score = importer.ScoreLoader.loadScoreFromBytes(new Uint8Array(await file.arrayBuffer()));
   const order = playingOrder(score.masterBars);
   const results: Material[] = [];
+  const piece = { id: newId(), title: score.title || file.name.replace(/\.[^.]+$/, "") };
   for (const track of score.tracks) {
     for (const staff of track.staves) {
       if (staff.isPercussion) continue;
@@ -102,8 +103,12 @@ export async function importGuitarPro(file: File): Promise<Material[]> {
         const first = staff.bars[order[0]];
         results.push({
           id: newId(),
-          title: (score.title || file.name) + " · " + track.name,
+          title: piece.title + " · " + track.name,
           source: "import",
+          piece: {
+            ...piece,
+            track: track.name + (track.staves.length > 1 ? " " + (track.staves.indexOf(staff) + 1) : ""),
+          },
           tuning,
           root: tonicOf(first.keySignature, first.keySignatureType === 1),
           min: 0,

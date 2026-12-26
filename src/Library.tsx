@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { readLibrary, deleteMaterial, type Material } from "./session";
 import { importGuitarPro } from "./importer";
+import { groupPieces, mainTrack, type LibraryPiece } from "./pieces-of-library";
 
 const guitarPro = /\.(gp|gp3|gp4|gp5|gpx)$/i;
 export function Library({
@@ -96,32 +97,69 @@ export function Library({
           {items.filter((x) => x.source === id).length === 0 ? (
             <p>Sin materiales todavía.</p>
           ) : (
-            items
-              .filter((x) => x.source === id)
-              .map((m) => (
-                <div key={m.id} className="library-row">
-                  <div>
-                    <strong>{m.title}</strong>
-                    <p>
-                      {m.score.events.length} notas · {m.score.tempo[0]?.bpm ?? 90} BPM
-                    </p>
-                  </div>
-                  <button onClick={() => onOpen(m)}>Abrir en FretJam</button>
-                  <button
-                    onClick={() => {
-                      if (confirm("¿Eliminar este material guardado?")) {
-                        deleteMaterial(m.id);
-                        setItems(readLibrary());
-                      }
-                    }}
-                  >
-                    Eliminar
-                  </button>
-                </div>
-              ))
+            groupPieces(items.filter((x) => x.source === id)).map((piece) => (
+              <PieceRow
+                key={piece.id}
+                piece={piece}
+                onOpen={onOpen}
+                onDelete={() => {
+                  const many = piece.tracks.length > 1;
+                  if (
+                    confirm(
+                      many
+                        ? `¿Eliminar «${piece.title}» con sus ${piece.tracks.length} pistas?`
+                        : "¿Eliminar este material guardado?",
+                    )
+                  ) {
+                    for (const t of piece.tracks) deleteMaterial(t.material.id);
+                    setItems(readLibrary());
+                  }
+                }}
+              />
+            ))
           )}
         </section>
       ))}
     </>
+  );
+}
+
+/** One piece: its tracks are a choice inside it, not separate rows. */
+function PieceRow({
+  piece,
+  onOpen,
+  onDelete,
+}: {
+  piece: LibraryPiece;
+  onOpen: (m: Material) => void;
+  onDelete: () => void;
+}) {
+  const [chosen, choose] = useState(() => mainTrack(piece).id);
+  const current = piece.tracks.find((t) => t.material.id === chosen)?.material ?? mainTrack(piece);
+  const many = piece.tracks.length > 1;
+  return (
+    <div className="library-row">
+      <div>
+        <strong>{many ? piece.title : current.title}</strong>
+        <p>
+          {many && piece.tracks.length + " pistas · "}
+          {current.score.events.length} notas · {current.score.tempo[0]?.bpm ?? 90} BPM
+        </p>
+      </div>
+      {many && (
+        <label className="library-track">
+          <span className="sr-only">Pista de {piece.title}</span>
+          <select value={current.id} onChange={(e) => choose(e.target.value)}>
+            {piece.tracks.map((t) => (
+              <option key={t.material.id} value={t.material.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <button onClick={() => onOpen(current)}>Abrir en FretJam</button>
+      <button onClick={onDelete}>Eliminar</button>
+    </div>
   );
 }

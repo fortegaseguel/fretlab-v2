@@ -3,12 +3,16 @@ import { approach, approaches, insertApproach, varyMelody, type Approach } from 
 import { chordName, inferHarmony } from "../harmonic-map";
 import { realize, tunes, tuneExample } from "../guided-material";
 import { readLibrary, type Material } from "../session";
+import { groupPieces } from "../pieces-of-library";
 import { Instrument } from "./Instrument";
 import { scoreMeasures, measureIndex } from "./score-measures";
 
 type Props = { initial?: Material | null; onSave: (m: Material) => void; onJam: (m: Material) => void };
 export function Arrange({ initial, onSave, onJam }: Props) {
   const [library] = useState(readLibrary);
+  const grouped = groupPieces(library),
+    pieces = grouped.filter((p) => p.tracks.length > 1),
+    single = grouped.filter((p) => p.tracks.length === 1).map((p) => p.tracks[0].material);
   const [source, setSource] = useState(initial ? "initial" : "song:0");
   const [history, setHistory] = useState(() => [initial ?? realize(tuneExample(tunes[0]), 0, 12)]);
   const [target, setTarget] = useState(1);
@@ -59,15 +63,25 @@ export function Arrange({ initial, onSave, onJam }: Props) {
                 </option>
               ))}
             </optgroup>
-            {!!library.length && (
+            {!!single.length && (
               <optgroup label="Mi biblioteca">
-                {library.map((t, i) => (
-                  <option key={i} value={"library:" + i}>
+                {single.map((t) => (
+                  <option key={t.id} value={"library:" + library.indexOf(t)}>
                     {t.title}
                   </option>
                 ))}
               </optgroup>
             )}
+            {/* A Guitar Pro file with several tracks is one piece: its tracks are chosen inside it. */}
+            {pieces.map((p) => (
+              <optgroup key={p.id} label={p.title}>
+                {p.tracks.map((t) => (
+                  <option key={t.material.id} value={"library:" + library.indexOf(t.material)}>
+                    {t.name}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
           </select>
         </label>
         <button

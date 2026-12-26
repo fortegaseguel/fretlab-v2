@@ -61,7 +61,8 @@ function App() {
   function save(m: Material) {
     try {
       saveMaterial(m);
-      setNotice("Guardado: " + m.title);
+      // The tracks of a Guitar Pro file arrive one by one: the notice names the piece.
+      setNotice("Guardado: " + (m.piece && !m.parentId ? m.piece.title : m.title));
     } catch (e) {
       setNotice("No se pudo guardar: " + String(e));
     }

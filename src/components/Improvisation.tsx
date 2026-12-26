@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { readLibrary, type Material } from "../session";
+import { groupPieces, mainTrack } from "../pieces-of-library";
 import { realize, tuneExample, tunes } from "../guided-material";
 import { importGuitarPro } from "../importer";
 import { chordName, type HarmonySpan } from "../harmonic-map";
@@ -82,11 +83,13 @@ export function Improvisation({
       setStatus("Leyendo pistas…");
       const parts = await importGuitarPro(file);
       setFiles((old) => [...parts, ...old]);
-      choose("file:" + parts[0].id);
+      choose(
+        "file:" + mainTrack({ id: "", title: "", tracks: parts.map((m) => ({ name: "", material: m })) }).id,
+      );
       setStatus(
         parts.length === 1
           ? "1 pista disponible en esta sesión."
-          : parts.length + " pistas disponibles en esta sesión.",
+          : "Una pieza con " + parts.length + " pistas en esta sesión: elige cuál practicar.",
       );
     } catch (error) {
       setStatus(String(error));
@@ -125,15 +128,16 @@ export function Improvisation({
                   </option>
                 ))}
               </optgroup>
-              {!!files.length && (
-                <optgroup label="Pistas de Guitar Pro">
-                  {files.map((f) => (
-                    <option key={f.id} value={"file:" + f.id}>
-                      {f.title}
+              {/* A Guitar Pro file is one piece: its tracks are chosen inside it. */}
+              {groupPieces(files).map((p) => (
+                <optgroup key={p.id} label={p.title}>
+                  {p.tracks.map((t) => (
+                    <option key={t.material.id} value={"file:" + t.material.id}>
+                      {p.tracks.length > 1 ? t.name : t.material.title}
                     </option>
                   ))}
                 </optgroup>
-              )}
+              ))}
             </select>
           </label>
           <label className="improv-upload">
