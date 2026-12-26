@@ -1,6 +1,7 @@
 // What belongs to each person, and how two copies of it are joined. No network here.
 export type Snapshot = Record<string, string>;
-export const DONE = "fretlab.guided.done";
+/** The log of lessons explored, practised, completed and assessed (src/pedagogy/progress.ts). */
+export const DONE = "fretlab.learn.progress";
 export const MATERIALS = "fretlab.v2.materials";
 export const RESUME = "fretlab.pref.guided.resume";
 const EXERCISES = "fretlab.v3.exercises";

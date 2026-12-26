@@ -8,152 +8,22 @@ import { ConceptList } from "./components/ReferencePanel";
 import { useHistoryPlace } from "./history";
 import { scaleOptions } from "./scale-foundations";
 import type { Material } from "./session";
-import { difficulty, levelName } from "./difficulty";
-const skills = [
-  {
-    id: "navigation",
-    title: "Rutas y posiciones",
-    chapter: "navigation",
-    requires: ["triads"],
-    concept: "CAGED, arpegios en una cuerda, diagonales y enlaces entre posiciones.",
-  },
-  {
-    id: "development",
-    title: "Desarrollo melódico y ritmo",
-    chapter: "development",
-    requires: ["phrasing"],
-    concept: "Secuencias, enclosures y desplazamiento de acentos sobre una base.",
-  },
-  {
-    id: "chromatic",
-    title: "Cromatismos y disminuidos de paso",
-    chapter: "chromatic",
-    requires: ["phrasing", "sevenths"],
-    concept: "Notas de paso, aproximaciones, enclosures y acordes disminuidos entre dos acordes.",
-  },
-  {
-    id: "colors",
-    title: "Escalas sobre el dominante",
-    chapter: "colors",
-    requires: ["modes"],
-    concept: "Menores paralelas, frigio dominante, lidio dominante y escala alterada.",
-  },
-  {
-    id: "timing",
-    title: "El momento de resolver",
-    chapter: "timing",
-    requires: ["cadences"],
-    concept: "Anticipaciones, retardos, cadencia rota y resolución en menor.",
-  },
-  {
-    id: "harmony",
-    title: "Estructuras superiores y voicings",
-    chapter: "harmony",
-    requires: ["sevenths"],
-    concept: "Tríadas sobre dominantes, disminuidos, sustitución tritonal, drop 2 y drop 3.",
-  },
-  {
-    id: "solos",
-    title: "Del motivo al solo",
-    chapter: "solos",
-    requires: ["language"],
-    concept: "Desarrollo de un solo, diálogo de blues y funk y rearmonización de una melodía.",
-  },
-
-  {
-    id: "layers",
-    title: "Por capas",
-    chapter: "layers",
-    requires: [],
-    concept: "Fundamental, tercera y quinta sobre tres progresiones, en cinco zonas del mástil.",
-  },
-  {
-    id: "intervals",
-    title: "Intervalos y segunda voz",
-    chapter: "thirds",
-    requires: [],
-    concept: "Distancias, cualidades, inversiones y movimiento de voces.",
-  },
-  {
-    id: "triads",
-    title: "Tríadas e inversiones",
-    chapter: "triads",
-    requires: ["intervals"],
-    concept: "Construcción por terceras, cualidades, disposición y armonización.",
-  },
-  {
-    id: "pent",
-    title: "Pentatónica contextual",
-    chapter: "pent",
-    requires: ["intervals"],
-    concept: "Motivos, notas objetivo y color sobre acordes.",
-  },
-  {
-    id: "voice",
-    title: "Conducción de voces",
-    chapter: "voice",
-    requires: ["intervals", "triads"],
-    concept: "Notas comunes, movimiento contrario y resolución.",
-  },
-  {
-    id: "sevenths",
-    title: "Tétradas y arpegios",
-    chapter: "sevenths",
-    requires: ["triads", "voice"],
-    concept: "Séptimas, extensiones y notas guía.",
-  },
-  {
-    id: "cadences",
-    title: "Cuatro progresiones de referencia",
-    chapter: "cadences",
-    requires: ["voice", "triads"],
-    concept: "I–IV–V7–I, i–V7–i y las dos cadencias ii–V–I.",
-  },
-  {
-    id: "modes",
-    title: "Modos y escalas madres",
-    chapter: "modes",
-    requires: ["triads", "sevenths"],
-    concept: "Colecciones, grados, funciones y colores.",
-  },
-  {
-    id: "phrasing",
-    title: "Construcción de frases",
-    chapter: "phrasing",
-    requires: ["pent", "voice"],
-    concept: "Aproximaciones, enclosures, ritmo y motivos.",
-  },
-  {
-    id: "styles",
-    title: "Lenguaje estilístico",
-    chapter: "styles",
-    requires: ["phrasing", "sevenths"],
-    concept: "Blues, neo soul y aplicación armónica.",
-  },
-  {
-    id: "language",
-    title: "Armonía avanzada",
-    chapter: "original",
-    requires: ["modes", "sevenths", "phrasing"],
-    concept: "Dominantes secundarios, alterados y sustituciones.",
-  },
-  {
-    id: "interchange",
-    title: "Intercambio modal",
-    chapter: "interchange",
-    requires: ["modes", "cadences"],
-    concept: "Acordes prestados del modo paralelo y sus escalas.",
-  },
-  {
-    id: "repertoire",
-    title: "Aplicación al repertorio",
-    chapter: "repertoire",
-    requires: ["voice", "phrasing"],
-    concept: "Melodía, acompañamiento y arreglos propios.",
-  },
-];
+import { difficulty } from "./difficulty";
+import { CourseMap } from "./components/CourseMap";
+import { DegreeMap } from "./components/DegreeMap";
+import { PrincipleNote } from "./components/LessonCard";
+import { openLessonById } from "./lesson-finder";
+import { chaptersOf, placeName } from "./pedagogy/sequence";
+import { routeById, routeLessons, routes } from "./pedagogy/routes";
+import { principles } from "./pedagogy/grammar";
+import { readProgress, stateLabels, stateOf } from "./pedagogy/progress";
+import { titleOf } from "./pedagogy/titles";
+import type { RouteId } from "./pedagogy/model";
+import { localStudy } from "./workshops";
 const sections = [
-  ["skills", "Mapa de habilidades"],
+  ["course", "Mapa del curso"],
+  ["degrees", "Grados y quintas"],
+  ["grammar", "Gramática"],
   ["chords", "Biblioteca de acordes"],
   ["scales", "Escalas y su origen"],
   ["maps", "Mapas armónicos"],
@@ -168,7 +38,7 @@ export function Atlas({
   onSave: (m: Material) => void;
   onJam: (m: Material) => void;
 }) {
-  const [section, setSection] = usePreference<string>("atlas.section", "skills"),
+  const [section, setSection] = usePreference<string>("atlas.section", "course"),
     [tonic, setTonic] = useTonic(),
     [root, setRoot] = useState(tonic),
     [scale, setScale] = usePreference("atlas.scale", scaleOptions[0].id);
@@ -177,8 +47,7 @@ export function Atlas({
     setRoot(n);
   };
   useHistoryPlace("atlas", section, setSection);
-  const [status, setStatus] = usePreference<Record<string, string>>("atlas", {}),
-    [filter, setFilter] = useState(""),
+  const [route, setRoute] = useState<RouteId>("mastil"),
     [order, setOrder] = usePreference<"difficulty" | "name">("atlas.order", "difficulty");
   const sorter =
     <T,>(name: (x: T) => string, chapter: (x: T) => string | undefined) =>
@@ -202,7 +71,7 @@ export function Atlas({
           </button>
         ))}
       </div>
-      {(section === "skills" || section === "concepts") && (
+      {section === "concepts" && (
         <div className="reference-tabs atlas-order" role="group" aria-label="Ordenar">
           <span>Ordenar</span>
           <button aria-pressed={order === "difficulty"} onClick={() => setOrder("difficulty")}>
@@ -236,56 +105,72 @@ export function Atlas({
         <HarmonyMaps root={root} onRoot={choose} />
       ) : section === "concepts" ? (
         <ConceptList root={root} onChapter={onOpen} order={order} />
+      ) : section === "degrees" ? (
+        <DegreeMap tonic={root} onTonic={choose} />
+      ) : section === "grammar" ? (
+        <>
+          <p>
+            Diez principios que el curso usa para pensar la música. Son heurísticas, no leyes: cada uno dice
+            cuándo sirve y hasta dónde vale. En las lecciones aparecen de uno en uno, donde hacen falta.
+          </p>
+          <div className="grammar-list">
+            {principles.map((p) => (
+              <PrincipleNote
+                key={p.id}
+                principle={p}
+                write={(t) => localStudy(t, root)}
+                onOpen={openLessonById}
+                delta={root}
+              />
+            ))}
+          </div>
+        </>
       ) : (
         <>
           <p>
-            Recorre las relaciones entre recursos. Los estados son declarados por ti: no son resultados de
-            evaluaciones.
+            Siete bloques de izquierda a derecha y ocho rutas que los cruzan. Pulsa un bloque para empezarlo o
+            una ruta para ver sus lecciones. El progreso es el que registran las lecciones.
           </p>
-          <input
-            className="course-search"
-            placeholder="Buscar habilidad"
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
+          <CourseMap
+            log={readProgress()}
+            onBlock={(n) => openLessonById(chaptersOf(n)[0].lessons[0])}
+            onRoute={setRoute}
           />
-          <div className="atlas-grid">
-            {skills
-              .filter((s) => (s.title + " " + s.concept).toLowerCase().includes(filter.toLowerCase()))
-              .sort(
-                sorter(
-                  (s) => s.title,
-                  (s) => s.chapter,
-                ),
-              )
-              .map((s) => (
-                <article className="atlas-card" key={s.id}>
-                  <small>
-                    {levelName(s.chapter).toUpperCase()} · {s.requires.length ? "DESARROLLO" : "FUNDAMENTO"}
-                  </small>
-                  <h2>{s.title}</h2>
-                  <p>{s.concept}</p>
-                  <div className="atlas-deps">
-                    {s.requires.map((id) => (
-                      <span key={id}>{skills.find((x) => x.id === id)?.title}</span>
-                    ))}
-                  </div>
-                  <label>
-                    Estado{" "}
-                    <select
-                      value={status[s.id] ?? "pending"}
-                      onChange={(e) => setStatus((old) => ({ ...old, [s.id]: e.target.value }))}
-                    >
-                      <option value="pending">Por explorar</option>
-                      <option value="practice">En práctica</option>
-                      <option value="known">Comprendido (declarado)</option>
-                    </select>
-                  </label>
-                  <button className="primary" onClick={() => onOpen(s.chapter)}>
-                    Explorar habilidad
-                  </button>
-                </article>
-              ))}
+          <div className="chip-row" role="group" aria-label="Rutas">
+            {routes.map((r) => (
+              <button
+                key={r.id}
+                className="chip"
+                aria-pressed={route === r.id}
+                onClick={() => setRoute(r.id)}
+              >
+                {r.title}
+              </button>
+            ))}
           </div>
+          <section className="atlas-route">
+            <h2>{routeById(route).title}</h2>
+            <p className="muted">
+              <strong>{routeById(route).question}</strong> {routeById(route).description}
+            </p>
+            <ol className="lesson-list">
+              {routeLessons(route).map((id) => {
+                const state = stateOf(readProgress(), id);
+                return (
+                  <li key={id}>
+                    <button className="lesson-row" onClick={() => openLessonById(id)}>
+                      <span className={"lesson-state state-" + (state ?? "new")} aria-hidden="true" />
+                      <span className="lesson-row-text">
+                        <strong>{titleOf(id)}</strong>
+                        <span>{placeName(id)}</span>
+                      </span>
+                      <span className="muted lesson-row-state">{state ? stateLabels[state] : ""}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
         </>
       )}
     </>

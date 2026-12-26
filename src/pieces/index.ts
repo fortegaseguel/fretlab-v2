@@ -10,8 +10,9 @@ import { bluesPieces } from "../units/blues";
 import { circlePieces } from "../units/circle";
 import { minorModePieces } from "../units/minor-modes";
 import type { Pieces } from "./build";
+import { spiralPieces } from "./spiral";
 
-const all: Pieces = { ...foundations, ...language, ...harmonyPieces, ...stagePieces };
+const all: Pieces = { ...foundations, ...language, ...harmonyPieces, ...stagePieces, ...spiralPieces };
 for (const added of [mapsPieces, outsidePieces, bluesPieces, circlePieces, minorModePieces])
   for (const [chapter, list] of Object.entries(added)) all[chapter] = { ...all[chapter], ...list };
 

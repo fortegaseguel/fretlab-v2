@@ -1,18 +1,13 @@
 import { useMemo, useState } from "react";
-import {
-  unitTitlesFor,
-  chapterLabels,
-  chapterNumber,
-  chapterProgress,
-  chapterSummaries,
-  curriculum,
-  goals,
-  levelSummaries,
-  splitLevelTitle,
-} from "../course";
-import { statusLabels } from "../curriculum";
+import { blocks, chapterNumber, chaptersOf, courseChapters, entries, placeName } from "../pedagogy/sequence";
+import { routeById, routeLessons, routes } from "../pedagogy/routes";
+import { chapterTally, stateLabels, stateOf, tally } from "../pedagogy/progress";
+import { titleOf } from "../pedagogy/titles";
+import { lessons } from "../pedagogy/lessons";
+import type { RouteId } from "../pedagogy/model";
+import { CourseMap } from "./CourseMap";
 
-export type ResumePoint = { chapter: string; title: string; intro?: number; unit?: number };
+export type ResumePoint = { lesson?: string; chapter: string; title: string; intro?: number; unit?: number };
 
 function normalize(s: string) {
   return s
@@ -30,76 +25,109 @@ function ProgressBar({ value, total, label }: { value: number; total: number; la
   );
 }
 
+function LessonRow({
+  id,
+  log,
+  onOpen,
+  note,
+}: {
+  id: string;
+  log: string[];
+  onOpen: () => void;
+  note?: string;
+}) {
+  const state = stateOf(log, id);
+  return (
+    <li>
+      <button className="lesson-row" onClick={onOpen}>
+        <span className={"lesson-state state-" + (state ?? "new")} aria-hidden="true" />
+        <span className="lesson-row-text">
+          <strong>{titleOf(id)}</strong>
+          {note && <span>{note}</span>}
+        </span>
+        <span className="muted lesson-row-state">{state ? stateLabels[state] : "Sin empezar"}</span>
+      </button>
+    </li>
+  );
+}
+
+const views = [
+  ["path", "Recorrido"],
+  ["routes", "Rutas"],
+  ["map", "Mapa"],
+] as const;
+
 export function CourseHome({
-  done,
+  log,
   resume,
   onOpen,
   onResume,
   onPlayground,
 }: {
-  done: string[];
+  log: string[];
   resume: ResumePoint | null;
-  onOpen: (chapter: string) => void;
+  onOpen: (lesson: string) => void;
   onResume: () => void;
   onPlayground: () => void;
 }) {
   const [query, setQuery] = useState("");
-  const [level, setLevel] = useState<string>("all");
+  const [view, setView] = useState<(typeof views)[number][0]>("path");
+  const [route, setRoute] = useState<RouteId>("mastil");
+  const [opened, setOpened] = useState<string | null>(null);
   const q = normalize(query.trim());
-  const levels = useMemo(
+  const found = useMemo(
     () =>
-      curriculum
-        .filter((l) => level === "all" || l.id === level)
-        .map((l) => {
-          const chapters = l.chapters.filter(
-            (c) =>
-              !q ||
-              normalize(chapterLabels[c] + " " + (chapterSummaries[c] ?? "")).includes(q) ||
-              unitTitlesFor(c).some((title) => normalize(title).includes(q)) ||
-              l.topics.some((t) => t.chapter === c && normalize(t.title).includes(q)),
-          );
-          const topics = l.topics.filter((t) => !q || normalize(t.title).includes(q));
-          return { ...l, visibleChapters: chapters, visibleTopics: topics };
-        })
-        .filter((l) => !q || l.visibleChapters.length || l.visibleTopics.length),
-    [q, level],
+      q
+        ? courseChapters
+            .flatMap((c) => c.lessons.map((id) => ({ id, c })))
+            .filter(
+              ({ id, c }) =>
+                normalize(titleOf(id) + " " + c.title + " " + (lessons[id].context ?? "")).includes(q) ||
+                lessons[id].routes.some((r) => normalize(routeById(r).title).includes(q)),
+            )
+            .slice(0, 40)
+        : [],
+    [q],
   );
-  const first = curriculum[0].chapters[0];
-  const resumeChapter = resume?.chapter ?? first;
-  const resumeProgress = chapterProgress(resumeChapter, done);
+  const first = courseChapters[0].lessons[0];
+  const resumeId = resume?.lesson && lessons[resume.lesson] ? resume.lesson : undefined;
+  const all = tally(
+    log,
+    courseChapters.flatMap((c) => c.lessons),
+  );
+  // The first lesson of a chapter that is not completed yet: where to continue in it.
+  const entryOf = (chapter: string) => {
+    const c = courseChapters.find((x) => x.id === chapter)!;
+    return c.lessons.find((id) => stateOf(log, id) !== "completed") ?? c.lessons[0];
+  };
   return (
     <div className="course-home">
       <header className="page-head">
         <p className="eyebrow">Método de estudio</p>
         <h1>Aprender</h1>
         <p className="lede">
-          Una pregunta recorre los siete niveles: qué notas tienes sobre este acorde y cuál puedes añadir.
-          Empieza con una sola, o entra en el punto que ya conoces.
+          Un recorrido que empieza en una nota y una casa, y crece por relaciones: cada lección abre una
+          posibilidad nueva con lo que ya sabes. Empieza por el Capítulo 0 o entra donde quieras.
         </p>
       </header>
       <div className="course-grid">
         <div className="course-main">
           <section className="resume-card" aria-labelledby="resume-title">
             <div>
-              <p className="eyebrow">{resume ? "Continuar" : "Empieza aquí"}</p>
-              <h2 id="resume-title">{resume ? resume.title : chapterLabels[first]}</h2>
+              <p className="eyebrow">{resumeId ? "Continuar" : "Empieza aquí"}</p>
+              <h2 id="resume-title">{titleOf(resumeId ?? first)}</h2>
               <p className="muted">
-                {chapterLabels[resumeChapter]} · {resumeProgress.completed} de {resumeProgress.total} pasos
-                practicados
+                {placeName(resumeId ?? first)} · {all.completed} de {all.total} lecciones completadas
               </p>
-              <ProgressBar
-                value={resumeProgress.completed}
-                total={resumeProgress.total}
-                label="Progreso del capítulo"
-              />
+              <ProgressBar value={all.completed} total={all.total} label="Lecciones completadas" />
             </div>
-            <button className="primary cta" onClick={() => (resume ? onResume() : onOpen(resumeChapter))}>
-              {resume ? "Continuar" : "Comenzar"} <span aria-hidden="true">→</span>
+            <button className="primary cta" onClick={() => (resumeId ? onResume() : onOpen(first))}>
+              {resumeId ? "Continuar" : "Comenzar"} <span aria-hidden="true">→</span>
             </button>
           </section>
           <div className="search-field">
             <label className="sr-only" htmlFor="course-search">
-              Buscar en el temario
+              Buscar en el curso
             </label>
             <span aria-hidden="true" className="search-icon">
               ⌕
@@ -107,126 +135,185 @@ export function CourseHome({
             <input
               id="course-search"
               type="search"
-              placeholder="Buscar intervalos, tríadas, pentatónicas, ii–V–I…"
+              placeholder="Buscar I–V–I, tríadas, quintas, modos, blues…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
           </div>
-          <div className="chip-row" role="group" aria-label="Filtrar por nivel">
-            <button className="chip" aria-pressed={level === "all"} onClick={() => setLevel("all")}>
-              Todos
-            </button>
-            {curriculum.map((l) => (
-              <button
-                key={l.id}
-                className="chip"
-                aria-pressed={level === l.id}
-                onClick={() => setLevel(level === l.id ? "all" : l.id)}
-                title={splitLevelTitle(l.title).name}
-              >
-                {splitLevelTitle(l.title).number}
-              </button>
-            ))}
-          </div>
-          {levels.length === 0 && (
-            <p className="empty" role="status">
-              Nada coincide con «{query}». Prueba con otro término o con el Playground.
-            </p>
-          )}
-          {levels.map((l) => {
-            const { number, name } = splitLevelTitle(l.title);
-            const available = l.topics.filter((t) => t.status === "ok").length;
-            return (
-              <section key={l.id} className="level-card" aria-labelledby={"level-" + l.id}>
-                <header className="level-head">
-                  <div>
-                    <p className="eyebrow">{number}</p>
-                    <h2 id={"level-" + l.id}>{name}</h2>
-                    <p className="muted">{levelSummaries[l.id]}</p>
-                  </div>
-                  <span className="pill">
-                    {l.chapters.length} {l.chapters.length === 1 ? "capítulo" : "capítulos"}
-                  </span>
-                </header>
-                <ul className="chapter-list">
-                  {l.visibleChapters.map((c) => {
-                    const p = chapterProgress(c, done);
-                    const state =
-                      p.completed === 0 ? "Nuevo" : p.completed >= p.total ? "Practicado" : "En curso";
-                    return (
-                      <li key={c}>
-                        <button className="chapter-row" onClick={() => onOpen(c)}>
-                          <span className="chapter-num" aria-hidden="true">
-                            {chapterNumber(c)}
-                          </span>
-                          <span className="chapter-text">
-                            <strong>{chapterLabels[c]}</strong>
-                            <span>{chapterSummaries[c]}</span>
-                            <ProgressBar value={p.completed} total={p.total} label="Progreso" />
-                          </span>
-                          <span className={"pill state-" + (p.completed ? "active" : "new")}>
-                            {state} · {p.completed}/{p.total}
-                          </span>
-                          <span className="chevron" aria-hidden="true">
-                            ›
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                  {l.playground && (
-                    <li>
-                      <button className="chapter-row" onClick={onPlayground}>
-                        <span className="chapter-num" aria-hidden="true">
-                          ◇
-                        </span>
-                        <span className="chapter-text">
-                          <strong>Explorar en Playground</strong>
-                          <span>
-                            Este nivel aún no tiene capítulo guiado; sus herramientas viven en el Playground.
-                          </span>
-                        </span>
-                        <span className="pill">Laboratorio</span>
-                        <span className="chevron" aria-hidden="true">
-                          ›
-                        </span>
-                      </button>
-                    </li>
-                  )}
+          {q ? (
+            <section className="level-card" aria-label="Resultados">
+              {found.length === 0 ? (
+                <p className="empty" role="status">
+                  Nada coincide con «{query}». Prueba con otro término o con el Playground.
+                </p>
+              ) : (
+                <ul className="lesson-list">
+                  {found.map(({ id, c }) => (
+                    <LessonRow
+                      key={id}
+                      id={id}
+                      log={log}
+                      note={chapterNumber(c.id) + " · " + c.title}
+                      onOpen={() => onOpen(id)}
+                    />
+                  ))}
                 </ul>
-                <details className="topics" open={!!q && l.visibleTopics.length > 0}>
-                  <summary>
-                    Qué cubre este nivel · {available} de {l.topics.length} temas con lección
-                  </summary>
-                  <ul>
-                    {l.visibleTopics.map((t) => (
-                      <li key={t.title}>
-                        {t.chapter ? (
-                          <button className="link" onClick={() => onOpen(t.chapter!)}>
-                            {t.title}
-                          </button>
-                        ) : (
-                          <span>{t.title}</span>
-                        )}
-                        <span className={"pill status-" + t.status}>{statusLabels[t.status]}</span>
-                        {t.where && <small className="muted">{t.where}</small>}
-                      </li>
+              )}
+            </section>
+          ) : (
+            <>
+              <div className="chip-row" role="group" aria-label="Cómo ver el curso">
+                {views.map(([id, label]) => (
+                  <button key={id} className="chip" aria-pressed={view === id} onClick={() => setView(id)}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+              {view === "map" && (
+                <section className="level-card" aria-label="Mapa del curso">
+                  <CourseMap
+                    log={log}
+                    here={resumeId}
+                    onBlock={(n) => {
+                      setView("path");
+                      setOpened(chaptersOf(n)[0].id);
+                      requestAnimationFrame(() =>
+                        document.getElementById("block-" + n)?.scrollIntoView({ block: "start" }),
+                      );
+                    }}
+                    onRoute={(r) => {
+                      setRoute(r);
+                      setView("routes");
+                    }}
+                  />
+                </section>
+              )}
+              {view === "routes" && (
+                <section className="level-card" aria-labelledby="route-title">
+                  <div className="chip-row" role="group" aria-label="Rutas">
+                    {routes.map((r) => (
+                      <button
+                        key={r.id}
+                        className="chip"
+                        aria-pressed={route === r.id}
+                        onClick={() => setRoute(r.id)}
+                      >
+                        {r.title}
+                      </button>
                     ))}
-                  </ul>
-                </details>
-              </section>
-            );
-          })}
+                  </div>
+                  <header className="level-head">
+                    <div>
+                      <p className="eyebrow">Ruta · {routeById(route).dimension}</p>
+                      <h2 id="route-title">{routeById(route).title}</h2>
+                      <p className="muted">
+                        <strong>{routeById(route).question}</strong> {routeById(route).description}
+                      </p>
+                    </div>
+                    <span className="pill">{routeLessons(route).length} lecciones</span>
+                  </header>
+                  <p className="muted">
+                    Esta ruta no es un curso aparte: recorre lecciones del recorrido principal. Cada una dice
+                    en qué bloque vive.
+                  </p>
+                  <ol className="lesson-list">
+                    {routeLessons(route).map((id) => (
+                      <LessonRow key={id} id={id} log={log} note={placeName(id)} onOpen={() => onOpen(id)} />
+                    ))}
+                  </ol>
+                </section>
+              )}
+              {view === "path" &&
+                blocks.map((b) => {
+                  const own = chaptersOf(b.n);
+                  return (
+                    <section
+                      key={b.n}
+                      id={"block-" + b.n}
+                      className="level-card"
+                      aria-labelledby={"block-title-" + b.n}
+                    >
+                      <header className="level-head">
+                        <div>
+                          <p className="eyebrow">{b.n === 0 ? "Introducción" : "Bloque " + b.n}</p>
+                          <h2 id={"block-title-" + b.n}>{b.title}</h2>
+                          <p className="block-question">{b.question}</p>
+                          <p className="muted">{b.summary}</p>
+                        </div>
+                        <span className="pill">
+                          {own.length} {own.length === 1 ? "capítulo" : "capítulos"}
+                        </span>
+                      </header>
+                      <ul className="chapter-list">
+                        {own.map((c) => {
+                          const t = chapterTally(log, c.id);
+                          const state =
+                            t.explored === 0 ? "Nuevo" : t.completed >= t.total ? "Completado" : "En curso";
+                          const open = opened === c.id;
+                          return (
+                            <li key={c.id}>
+                              <div className="chapter-row-wrap">
+                                <button className="chapter-row" onClick={() => onOpen(entryOf(c.id))}>
+                                  <span className="chapter-num" aria-hidden="true">
+                                    {chapterNumber(c.id)}
+                                  </span>
+                                  <span className="chapter-text">
+                                    <strong>{c.title}</strong>
+                                    <span>{c.question}</span>
+                                    <ProgressBar value={t.completed} total={t.total} label="Completadas" />
+                                  </span>
+                                  <span className={"pill state-" + (t.explored ? "active" : "new")}>
+                                    {state} · {t.completed}/{t.total}
+                                  </span>
+                                  <span className="chevron" aria-hidden="true">
+                                    ›
+                                  </span>
+                                </button>
+                                <button
+                                  className="link chapter-lessons-toggle"
+                                  aria-expanded={open}
+                                  onClick={() => setOpened(open ? null : c.id)}
+                                >
+                                  {open ? "Ocultar lecciones" : "Ver lecciones"}
+                                </button>
+                              </div>
+                              {open && (
+                                <ol className="lesson-list">
+                                  {c.lessons.map((id) => (
+                                    <LessonRow key={id} id={id} log={log} onOpen={() => onOpen(id)} />
+                                  ))}
+                                  {c.revisits?.map((r) => (
+                                    <LessonRow
+                                      key={"r-" + r.lesson}
+                                      id={r.lesson}
+                                      log={log}
+                                      note={"Vuelve: " + r.purpose}
+                                      onOpen={() => onOpen(r.lesson)}
+                                    />
+                                  ))}
+                                </ol>
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </section>
+                  );
+                })}
+            </>
+          )}
         </div>
         <aside className="course-rail" aria-label="Accesos directos">
           <section className="rail-card">
             <p className="eyebrow">Elegir un destino</p>
             <h2>Entra donde quieras</h2>
-            <p className="muted">No hay examen ni ruta obligatoria.</p>
+            <p className="muted">
+              No hay examen ni lecciones bloqueadas. Cada lección te dice qué conviene haber visto antes.
+            </p>
             <ul className="goal-list">
-              {goals.map((g) => (
+              {entries.map((g) => (
                 <li key={g.label}>
-                  <button onClick={() => onOpen(g.chapter)}>
+                  <button onClick={() => onOpen(g.lesson)}>
                     <span>{g.label}</span>
                     <span aria-hidden="true">›</span>
                   </button>
@@ -241,9 +328,29 @@ export function CourseHome({
             </p>
             <button onClick={onPlayground}>Abrir Playground</button>
           </section>
-          <p className="rail-note">
-            El progreso refleja práctica declarada, no una evaluación de tu ejecución.
-          </p>
+          <section className="rail-card progress-legend">
+            <h2>Cómo se cuenta el progreso</h2>
+            <ul>
+              <li>
+                <span className="lesson-state state-explored" aria-hidden="true" /> <strong>Explorada</strong>
+                : la abriste.
+              </li>
+              <li>
+                <span className="lesson-state state-practised" aria-hidden="true" />{" "}
+                <strong>Practicada</strong>: trabajaste en Experimentar o Aplicar.
+              </li>
+              <li>
+                <span className="lesson-state state-completed" aria-hidden="true" />{" "}
+                <strong>Completada</strong>: llegaste al final.
+              </li>
+              <li>
+                <span className="lesson-state state-assessed" aria-hidden="true" />{" "}
+                <strong>Comprobada</strong>: acertaste la comprobación de oído, en las lecciones que la
+                tienen.
+              </li>
+            </ul>
+            <p className="rail-note">Visitar una lección no es dominarla: el progreso lo distingue.</p>
+          </section>
         </aside>
       </div>
     </div>

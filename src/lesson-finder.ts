@@ -1,3 +1,4 @@
+import { lessonAt, lessons as courseLessons } from "./pedagogy/lessons";
 import { chapterLabels, chapterOrder, introStepsFor, unitAt, unitTitlesFor } from "./course";
 import { difficulty, levelName } from "./difficulty";
 import type { Concept } from "./concepts";
@@ -121,9 +122,31 @@ export function prepareLesson(
   localStorage.removeItem("fretlab.atlas.chapter");
   localStorage.setItem(
     "fretlab.pref.guided.resume",
-    JSON.stringify({ chapter, title, intro: introStepsFor(chapter).length, unit }),
+    JSON.stringify({
+      lesson: lessonAt(chapter, unit)?.id,
+      chapter,
+      title,
+      intro: introStepsFor(chapter).length,
+      unit,
+    }),
   );
   localStorage.setItem("fretlab.pref.guided.view", JSON.stringify("lesson"));
+}
+/** The same, from the lesson's id in the course. */
+export function prepareLessonById(id: string) {
+  const l = courseLessons[id];
+  if (!l) return;
+  if (!("step" in l.at)) return prepareLesson(l.at.chapter, "", l.at.unit);
+  localStorage.removeItem("fretlab.atlas.chapter");
+  localStorage.setItem(
+    "fretlab.pref.guided.resume",
+    JSON.stringify({ lesson: id, chapter: l.at.chapter, title: "", intro: l.at.step, unit: 0 }),
+  );
+  localStorage.setItem("fretlab.pref.guided.view", JSON.stringify("lesson"));
+}
+export function openLessonById(id: string) {
+  prepareLessonById(id);
+  window.dispatchEvent(new Event(OPEN_LESSON));
 }
 
 /** Opens a lesson from anywhere: Consulta, a lesson, the Playground or the bell. */

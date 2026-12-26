@@ -18,20 +18,21 @@ import {
   levelsFor,
   unitAt,
   unitTitlesFor,
-  stepKey,
   finalePieces,
-  practised,
-  unitKey,
-  chapterProgress,
-  levelOf,
-  splitLevelTitle,
-  chapterNumber,
   STUDY,
   studyFor,
   chapterSummaries,
 } from "./course";
 import { stepGuides, phaseGuides, stepQuestions, localizeStep } from "./lesson-steps";
 import { CourseHome, type ResumePoint } from "./components/CourseHome";
+import { lessonAt, lessons } from "./pedagogy/lessons";
+import { blockOf, chapterNumber, chapterOfLesson, neighbour } from "./pedagogy/sequence";
+import { readProgress, record, stateOf, type ProgressState } from "./pedagogy/progress";
+import { titleOf } from "./pedagogy/titles";
+import { LessonCard } from "./components/LessonCard";
+import { WelcomePanel } from "./components/Welcome";
+import { DegreeMap } from "./components/DegreeMap";
+import { ResourcePanel } from "./components/ResourcePanel";
 import { Tutor } from "./components/Tutor";
 import { FingeringError, reachLabels, type Fix, type Reach } from "./fingering";
 import { FingeringProblem } from "./components/FingeringProblem";
@@ -91,6 +92,7 @@ import { BorrowMap } from "./components/BorrowMap";
 import { MoreAbout } from "./components/MoreAbout";
 import { RegionBar } from "./components/RegionBar";
 import { EarTraining } from "./components/EarTraining";
+import type { Interval } from "./lesson-variants";
 import {
   mainVariant,
   noteTokens,
@@ -134,13 +136,6 @@ const lessonTools: Record<
 const circleChapters = ["cadences", "voice", "interchange", "timing", "harmony"];
 const chapters = chapterOrder.map((id) => [id, chapterLabels[id]] as const);
 const NO_EDITS: ChordEdit[] = [];
-function readDone(): string[] {
-  try {
-    return JSON.parse(localStorage.getItem("fretlab.guided.done") || "[]");
-  } catch {
-    return [];
-  }
-}
 const phases = ["Descubrir", "Comprender", "Experimentar", "Aplicar"];
 const modes = [
   ["original", "Original"],
@@ -367,7 +362,8 @@ export function Guided({
   const [chapter, setChapter] = useState(() => {
       if (atlasChapter) return atlasChapter;
       const saved = resume?.chapter;
-      return saved && chapters.some(([id]) => id === saved) ? saved : "thirds";
+      // A first visit starts at Chapter 0.
+      return saved && chapters.some(([id]) => id === saved) ? saved : "welcome";
     }),
     [savedUnit, setUnit] = useState(saved?.unit ?? 0),
     // A saved place may point to a lesson that has moved to another chapter.
@@ -395,9 +391,9 @@ export function Guided({
     [edits, setEdits] = useState<Record<string, ChordEdit[]>>({}),
     [played, setPlayed] = useState(false),
     [query, setQuery] = useState(""),
-    [done, setDone] = useState<string[]>(readDone);
+    [log, setLog] = useState<string[]>(() => readProgress());
   // Lessons by layers choose the notes, the progression and the zone. The rest keeps its own region.
-  const [ground, setGround] = usePreference<string>("layers.ground", "blues", (g) =>
+  const [ground, setGround] = usePreference<string>("layers.base", "ivi", (g) =>
       grounds.some((x) => x.id === g),
     ),
     [zone, setZone] = usePreference<number>("layers.zone", 2, (n) => Number.isInteger(n) && n >= 0 && n < 5),
@@ -828,8 +824,9 @@ export function Guided({
     setMuted([]);
     setSeed(0);
   }
-  function openStep(i: number) {
+  function openStep(i: number, c = chapter) {
     setColor("none");
+    setChapter(c);
     setIntro(i);
     setUnit(0);
     setExampleIndex(0);
@@ -840,35 +837,34 @@ export function Guided({
     setVariation("original");
     setTexture("original");
     setMuted([]);
-    setPlan(i === progressionStep ? "cadence" : "original");
-    setResource(chapter === "thirds" ? "thirds" : chapter === "triads" ? "triads" : "sevenths");
+    setPlan(i === introStepsFor(c).length - 2 ? "cadence" : "original");
+    setResource(c === "thirds" ? "thirds" : c === "triads" ? "triads" : "sevenths");
   }
   const units = unitTitlesFor(chapter);
   const introCount = structured ? introSteps.length : 0;
   const onIntroStep = structured && intro < introSteps.length;
-  const routeIndex = onIntroStep ? intro : introCount + unit;
-  const routeLength = introCount + units.length;
   const hasPhases = !introActive && !(structured && intro === progressionStep);
-  function routeLabel(i: number) {
-    return i < introCount ? introSteps[i] : units[i - introCount];
-  }
-  function goRoute(i: number) {
-    if (i < introCount) openStep(i);
-    else if (i < routeLength) move(chapter, i - introCount, true);
-    else {
-      const following = chapters[chapters.findIndex(([id]) => id === chapter) + 1];
-      if (following) move(following[0]);
-      else goHome();
-    }
+  // The lesson by its id: the course orders lessons, the content module only holds their material.
+  const lessonId = (onIntroStep ? lessonAt(chapter, 0, intro) : lessonAt(chapter, unit))?.id;
+  const courseChapter = lessonId ? chapterOfLesson(lessonId) : undefined;
+  const routeIds = courseChapter?.lessons ?? [];
+  const routeIndex = lessonId ? routeIds.indexOf(lessonId) : -1;
+  /** Opens a lesson of the course by its id, wherever its material is written. */
+  function goLesson(id: string | undefined) {
+    const l = id && lessons[id];
+    if (!l) return goHome();
+    setImprov(false);
+    setFinale(false);
+    if ("step" in l.at) openStep(l.at.step, l.at.chapter);
+    else move(l.at.chapter, l.at.unit, true);
+    setView("lesson");
     window.scrollTo({ top: 0 });
   }
-  function complete(key: string) {
-    setDone((old) => {
-      // Another device may have added its own steps since this lesson was opened.
-      const n = [...new Set([...readDone(), ...old, key])];
-      localStorage.setItem("fretlab.guided.done", JSON.stringify(n));
-      return n;
-    });
+  function mark(state: ProgressState) {
+    if (!lessonId) return;
+    const id = lessonId;
+    // Another device may have added its own states since this lesson was opened.
+    setLog((old) => record(old, id, state));
   }
   function selectPhase(i: number) {
     setPhase(i);
@@ -884,9 +880,6 @@ export function Guided({
     setVariation("original");
   }
   const closing = hasPhases ? finalePieces(chapter, unit) : [];
-  const chapterIndex = chapters.findIndex(([id]) => id === chapter);
-  const followingChapter = chapters[chapterIndex + 1],
-    precedingChapter = chapters[chapterIndex - 1];
   function next() {
     setImprov(false);
     if (hasPhases && phase < 3) {
@@ -897,22 +890,14 @@ export function Guided({
     if (closing.length) return setFinale(true);
     nextLesson();
   }
+  const following = lessonId ? neighbour(lessonId, 1) : undefined,
+    preceding = lessonId ? neighbour(lessonId, -1) : undefined;
   function nextLesson() {
-    setImprov(false);
-    setFinale(false);
-    complete(onIntroStep ? stepKey(chapter, intro) : unitKey(chapter, unit));
-    goRoute(routeIndex + 1);
+    mark("completed");
+    goLesson(following);
   }
   function previousLesson() {
-    setImprov(false);
-    setFinale(false);
-    if (routeIndex > 0) return goRoute(routeIndex - 1);
-    if (!precedingChapter) return;
-    // Continue from the last study of the chapter before.
-    const before = precedingChapter[0];
-    const last = unitTitlesFor(before).length - 1;
-    move(before, last, true);
-    window.scrollTo({ top: 0 });
+    if (preceding) goLesson(preceding);
   }
   function previous() {
     if (hasPhases && phase > 0) {
@@ -920,18 +905,13 @@ export function Guided({
       window.scrollTo({ top: 0 });
     } else previousLesson();
   }
-  const nextLessonLabel =
-    routeIndex + 1 < routeLength
-      ? routeLabel(routeIndex + 1)
-      : followingChapter
-        ? "Capítulo: " + followingChapter[1]
-        : null;
-  const prevLessonLabel =
-    routeIndex > 0
-      ? routeLabel(routeIndex - 1)
-      : precedingChapter
-        ? "Capítulo: " + precedingChapter[1]
-        : null;
+  const labelOf = (id: string | undefined) => {
+    if (!id) return null;
+    const c = chapterOfLesson(id);
+    return c && c !== courseChapter ? "Capítulo " + chapterNumber(c.id) + ": " + titleOf(id) : titleOf(id);
+  };
+  const nextLessonLabel = labelOf(following);
+  const prevLessonLabel = labelOf(preceding);
   const nextLabel =
     hasPhases && phase < 3
       ? "Siguiente: " + phases[phase + 1]
@@ -941,8 +921,9 @@ export function Guided({
           ? "Siguiente: " + nextLessonLabel
           : "Terminar recorrido";
   const prevLabel = hasPhases && phase > 0 ? phases[phase - 1] : prevLessonLabel;
-  const title =
-    structured && intro < introSteps.length
+  const title = lessonId
+    ? titleOf(lessonId)
+    : structured && intro < introSteps.length
       ? introSteps[intro]
       : shortTitle(advancedUnit?.title ?? guide?.title ?? level.title);
   const theory =
@@ -955,25 +936,33 @@ export function Guided({
         Object.entries(rawStepGuide).map(([k, v]) => [k, localizeStep(v, tonic)]),
       ) as typeof rawStepGuide)
     : undefined;
-  const { level: courseLevel } = levelOf(chapter);
-  const levelName = courseLevel ? splitLevelTitle(courseLevel.title) : null;
-  const progress = chapterProgress(chapter, done);
+  const block = courseChapter ? blockOf(courseChapter.block) : undefined;
+  const blockLabel = block ? (block.n === 0 ? "Capítulo 0" : "Bloque " + block.n) : null;
+  const completedHere = routeIds.filter(
+    (id) => stateOf(log, id) === "completed" || stateOf(log, id) === "assessed",
+  ).length;
+  const progress = { completed: completedHere, total: routeIds.length };
   const position =
-    (onIntroStep
-      ? "Paso " + (intro + 1) + " de " + introSteps.length
-      : (chapter === "repertoire" ? "Pieza " : "Estudio ") + (unit + 1) + " de " + units.length) +
-    (hasPhases ? " · " + phases[phase] : "");
+    "Lección " + (routeIndex + 1) + " de " + routeIds.length + (hasPhases ? " · " + phases[phase] : "");
   const opening = (onIntroStep ? stepOpenings[chapter]?.[intro] : undefined) ?? openings[chapter]?.[unit];
   const idea = stepGuide?.explain ?? advancedUnit?.theory ?? guide?.concept ?? originalIdea(chapter, unit);
   const play = advancedUnit?.challenge ?? playFor(chapter, unit);
   const lede =
     stepGuide?.objective ??
     (study
-      ? (guide?.concept ?? (advancedUnit ? chapterSummaries[chapter] : inherited(level.objective)))
+      ? (guide?.concept ?? (advancedUnit ? courseChapter?.question : inherited(level.objective)))
       : ofExample(practiceSource.intention ?? phaseGuides[phase].objective));
   useEffect(() => {
-    if (view === "lesson") setResume({ chapter, title: chapterLabels[chapter] + " · " + title, intro, unit });
-  }, [view, chapter, title, intro, unit, setResume]);
+    if (view !== "lesson") return;
+    setResume({ lesson: lessonId, chapter, title, intro, unit });
+    // Opening a lesson explores it. Knowing it takes practice: see the effects below.
+    if (lessonId) setLog((old) => record(old, lessonId, "explored"));
+  }, [view, chapter, title, intro, unit, lessonId, setResume]);
+  // Practised: working in Experimentar or Aplicar, or playing a lesson that has no stages.
+  useEffect(() => {
+    if (view === "lesson" && lessonId && (hasPhases ? phase >= 2 : played))
+      setLog((old) => record(old, lessonId, "practised"));
+  }, [view, lessonId, hasPhases, phase, played]);
   // ---- Tutor: watch the lesson state, explain each change and log explorations ----
   const [listenOpen, setListenOpen] = useState(false);
   const [change, setChange] = useState<string | null>(null);
@@ -1145,15 +1134,38 @@ export function Guided({
   if (view === "home")
     return (
       <CourseHome
-        done={done}
+        log={log}
         resume={resume}
-        onOpen={openChapter}
+        onOpen={goLesson}
         onResume={() => {
           setView("lesson");
           window.scrollTo({ top: 0 });
         }}
         onPlayground={() => onLab()}
       />
+    );
+  const lesson = lessonId ? lessons[lessonId] : undefined;
+  const lessonCard = lessonId && (
+    <LessonCard
+      id={lessonId}
+      reuses={opening?.have}
+      adds={opening?.add}
+      apply={opening?.first}
+      write={instruction}
+      log={log}
+      onOpen={goLesson}
+      delta={offsetTo(tonic, home)}
+    />
+  );
+  const welcome = chapter === "welcome" && (
+    <WelcomePanel lesson={unit} tonic={tonic} log={log} onOpen={goLesson} />
+  );
+  // Where the chords go: the degrees by fifths, for the lessons about harmonic movement.
+  const showDegrees =
+    !!lesson &&
+    !setup &&
+    lesson.principles.some(
+      (p) => p === "quintas" || p === "semitonos" || p === "transformo" || p === "modulaciones",
     );
   const mine =
     chapter === "repertoire"
@@ -1185,7 +1197,7 @@ export function Guided({
         <span aria-hidden="true">←</span> Anterior
       </button>
       <span>
-        {routeIndex + 1} / {routeLength}
+        {routeIndex + 1} / {routeIds.length}
       </span>
       <button
         disabled={!nextLessonLabel}
@@ -1810,14 +1822,14 @@ export function Guided({
               Aprender
             </button>
           </li>
-          {levelName && <li>{levelName.number}</li>}
-          <li aria-current="page">{chapterLabels[chapter]}</li>
+          {block && <li>{blockLabel}</li>}
+          <li aria-current="page">{courseChapter?.title ?? chapterLabels[chapter]}</li>
         </ol>
       </nav>
       <header className="lesson-head">
         <div>
           <p className="eyebrow">
-            {levelName ? levelName.name + " · " : ""}
+            {block && block.n > 0 ? block.title + " · " : ""}
             {position}
           </p>
           <h1>{title}</h1>
@@ -1865,8 +1877,9 @@ export function Guided({
         left={
           <>
             <nav className="route" aria-label="Recorrido del capítulo">
-              <p className="eyebrow">Capítulo {chapterNumber(chapter)}</p>
-              <h2>{chapterLabels[chapter]}</h2>
+              <p className="eyebrow">Capítulo {courseChapter ? chapterNumber(courseChapter.id) : ""}</p>
+              <h2>{courseChapter?.title ?? chapterLabels[chapter]}</h2>
+              {courseChapter && <p className="muted route-question">{courseChapter.question}</p>}
               <div className="route-progress">
                 <span
                   className="progress"
@@ -1881,41 +1894,48 @@ export function Guided({
                   />
                 </span>
                 <small>
-                  {progress.completed} de {progress.total} practicados
+                  {progress.completed} de {progress.total} completadas
                 </small>
               </div>
-              {structured && (
-                <>
-                  <h3>Introducción</h3>
-                  <ol className="route-list">
-                    {introSteps.map((label, i) =>
-                      routeItem(label, i, intro === i, done.includes(stepKey(chapter, i)), () => goRoute(i)),
-                    )}
-                  </ol>
-                </>
-              )}
-              <h3>
-                {structured ? "Estudios de aplicación" : chapter === "repertoire" ? "Piezas" : "Estudios"}
-              </h3>
-              {units.length > 8 && (
+              {routeIds.length > 8 && (
                 <input
                   className="course-search route-filter"
                   type="search"
-                  aria-label="Filtrar estudios"
-                  placeholder="Filtrar estudios…"
+                  aria-label="Filtrar lecciones"
+                  placeholder="Filtrar lecciones…"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
               )}
               <ol className="route-list">
-                {units.map(
-                  (name, i) =>
-                    name.toLowerCase().includes(query.toLowerCase()) &&
-                    routeItem(name, i, !onIntroStep && unit === i, practised(chapter, i, done), () =>
-                      goRoute(introCount + i),
+                {routeIds.map(
+                  (id, i) =>
+                    titleOf(id).toLowerCase().includes(query.toLowerCase()) &&
+                    routeItem(
+                      titleOf(id),
+                      i,
+                      id === lessonId,
+                      stateOf(log, id) === "completed" || stateOf(log, id) === "assessed",
+                      () => goLesson(id),
                     ),
                 )}
               </ol>
+              {courseChapter?.revisits && (
+                <>
+                  <h3>Volver con lo nuevo</h3>
+                  <ol className="route-list">
+                    {courseChapter.revisits.map((r, j) =>
+                      routeItem(
+                        titleOf(r.lesson) + " · " + r.purpose,
+                        routeIds.length + j,
+                        false,
+                        false,
+                        () => goLesson(r.lesson),
+                      ),
+                    )}
+                  </ol>
+                </>
+              )}
               {chapter === "repertoire" && (
                 // Your own pieces join the songs of the course: what you imported in your library.
                 <section className="route-library" aria-label="De tu biblioteca">
@@ -1945,6 +1965,7 @@ export function Guided({
           <>
             {introActive ? (
               <section className="lesson-card" aria-label="Contenido del paso">
+                {lessonCard}
                 {opening && <LessonOpening opening={opening} write={instruction} />}
                 <p className="lesson-text">
                   {stepGuide?.explain ?? "Escucha y busca cada sonido dentro de la escala."}
@@ -2115,6 +2136,8 @@ export function Guided({
                         "."}
                   </p>
                 )}
+                {lessonCard}
+                {welcome}
                 {practising && opening && (
                   <details
                     className="lesson-idea"
@@ -2209,6 +2232,34 @@ export function Guided({
                         tonic={tonic}
                         harmony={practiceSource.chords.map((h) => ({ ...h, root: pc(h.root + delta) }))}
                       />
+                    )}
+                    {!setup && practiceSource.chords.length > 0 && (
+                      <ResourcePanel
+                        harmony={practiceSource.chords.map((h) => ({ ...h, root: pc(h.root + delta) }))}
+                        tonic={tonic}
+                        minor={courseChapter?.block === 4}
+                      />
+                    )}
+                    {lesson?.routes.includes("oido") && !setup && (
+                      <EarTraining
+                        key={lessonId}
+                        lesson={
+                          lesson.principles.includes("intervalos")
+                            ? "thirds"
+                            : lesson.principles.includes("terceras") && (courseChapter?.block ?? 9) <= 2
+                              ? "triads"
+                              : "function"
+                        }
+                        root={tonic}
+                        allowed={[3, 6] as Interval[]}
+                        onPassed={() => mark("assessed")}
+                      />
+                    )}
+                    {showDegrees && (
+                      <details className="region-settings degree-toggle">
+                        <summary>Grados por quintas y por terceras</summary>
+                        <DegreeMap tonic={tonic} onTonic={setTonic} />
+                      </details>
                     )}
                     {!setup && (
                       <div className="change-example">
@@ -2345,7 +2396,12 @@ export function Guided({
                 {chapter === "interchange" && (
                   <details className="more-about" key={"borrow:" + focus} open={!practising}>
                     <summary>Mapa de acordes prestados y sus escalas</summary>
-                    <BorrowMap key={unit} root={tonic} unit={unit} onStudy={(u) => goRoute(introCount + u)} />
+                    <BorrowMap
+                      key={unit}
+                      root={tonic}
+                      unit={unit}
+                      onStudy={(u) => goLesson(lessonAt("interchange", u)?.id)}
+                    />
                   </details>
                 )}
                 {moreAbout}

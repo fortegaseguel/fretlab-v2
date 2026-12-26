@@ -285,5 +285,5 @@ export const layerUnits: Unit[] = layerLessons.map((l) => ({
   discover: l.tasks[0],
   practice: l.tasks[1],
   application: l.tasks[3],
-  examples: l.exercises.map((x) => layerExample(x, { ground: "blues", zone: 2, size: x.size, delta: 0 })),
+  examples: l.exercises.map((x) => layerExample(x, { ground: "ivi", zone: 2, size: x.size, delta: 0 })),
 }));

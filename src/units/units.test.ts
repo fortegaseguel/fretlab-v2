@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { advancedCatalog } from "../advanced-catalog";
-import { chapterOrder, curriculum } from "../curriculum";
-import { levelsFor, practised, studyFor, unitAt, unitKey, unitTitlesFor } from "../course";
+import { chapterOrder } from "../curriculum";
+import { levelsFor, studyFor, unitAt, unitTitlesFor } from "../course";
 import { originalLevels, realize } from "../guided-material";
 import { localStudy } from "../workshops";
 import type { Unit } from "../advanced-catalog";
@@ -9,7 +9,8 @@ import { moreUnits } from ".";
 import { rewritten } from "./rewritten";
 describe("studies from level 2 on", () => {
   it("offers at least ten per chapter, with different titles", () => {
-    for (const chapter of curriculum.slice(1).flatMap((l) => l.chapters)) {
+    const firstSteps = ["thirds", "triads", "sevenths", "layers", "welcome"];
+    for (const chapter of chapterOrder.filter((c) => !firstSteps.includes(c))) {
       const titles = unitTitlesFor(chapter);
       // The language studies only keep what no other chapter teaches.
       expect(titles.length, chapter).toBeGreaterThanOrEqual(chapter === "original" ? 5 : 10);
@@ -18,22 +19,12 @@ describe("studies from level 2 on", () => {
     for (const chapter of Object.keys(moreUnits)) expect(chapterOrder).toContain(chapter);
   });
   it("teaches every lesson in one place only", () => {
-    const titles = curriculum.flatMap((l) => l.chapters).flatMap((c) => unitTitlesFor(c).map((t) => t));
+    const titles = chapterOrder.flatMap((c) => unitTitlesFor(c).map((t) => t));
     const original = originalLevels.flatMap((l) =>
       chapterOrder.filter((c) => levelsFor(c).includes(l) && ["pent", "voice", "original"].includes(c)),
     );
     expect(original).toHaveLength(originalLevels.length);
     expect(titles.filter((t) => /^\d+ · /.test(t))).toEqual([]);
-  });
-  it("keeps what was practised in the repeated chapter", () => {
-    // The fifth study of the old chapter taught the lesson that Voice leading keeps.
-    const economy = levelsFor("voice").findIndex((l) => l.id === "economy");
-    const old = "original:" + originalLevels.findIndex((l) => l.id === "economy");
-    expect(practised("voice", economy, [old])).toBe(true);
-    expect(practised("voice", economy, [])).toBe(false);
-    expect(unitKey("original", 0)).toBe(
-      "original:" + originalLevels.findIndex((l) => l.id === levelsFor("original")[0].id),
-    );
   });
   it("leaves the original studies in their place", () => {
     expect(unitAt("pent", 0)).toBeUndefined();

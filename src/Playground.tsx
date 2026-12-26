@@ -11,6 +11,7 @@ import { Workbench } from "./components/Workbench";
 import { FretCount } from "./components/FretCount";
 import { PositionTool } from "./components/PositionTool";
 import { takeRequestedTool } from "./reference";
+import { DegreeMap } from "./components/DegreeMap";
 import { Caged } from "./components/Caged";
 import { ChordLibrary } from "./components/ChordLibrary";
 import { openReference } from "./reference";
@@ -247,6 +248,7 @@ export function Playground({
           ["scales", "Comparar escalas"],
           ["chords", "Construir acordes"],
           ["progressions", "Crear progresiones"],
+          ["degrees", "Grados por quintas"],
           ["combine", "Combinar recursos"],
           ["library", "Biblioteca de acordes"],
           ["caged", "Tríadas e inversiones · CAGED"],
@@ -370,6 +372,8 @@ export function Playground({
           {message && <p role="status">{message}</p>}
           <Instrument key={imported.id} material={imported} demonstrate panelKey="playground" />
         </section>
+      ) : tool === "degrees" ? (
+        <DegreeMap tonic={root} onTonic={setRoot} />
       ) : tool === "foundations" ? (
         <ScaleFoundations scope="playground" tonic={root} onTonic={setRoot} onSave={onSave} onJam={onJam} />
       ) : tool === "library" ? (

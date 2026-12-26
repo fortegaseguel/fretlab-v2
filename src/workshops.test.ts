@@ -1,12 +1,12 @@
 import { it, expect } from "vitest";
 import { workshops, localStudy } from "./workshops";
 import { realize } from "./guided-material";
-import { curriculum } from "./curriculum";
+import { chapterOrder } from "./curriculum";
 for (const [chapter, units] of Object.entries(workshops)) {
   it(
     chapter + " has four distinct playable stages per study in every key",
     () => {
-      expect(curriculum.slice(1).some((l) => l.chapters.includes(chapter))).toBe(true);
+      expect(chapterOrder).toContain(chapter);
       const adapted = new Set<string>();
       for (const unit of units) {
         expect(unit.examples).toHaveLength(4);

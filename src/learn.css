@@ -4347,3 +4347,389 @@ body:has(.floating-transport) .app-shell > main {
   color: var(--muted);
   font-size: 13px;
 }
+
+/* ---- Course architecture: map, lessons by state, lesson card, grammar, degrees, resources ---- */
+.block-question {
+  margin: 4px 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+.chapter-row-wrap {
+  display: grid;
+}
+.chapter-lessons-toggle {
+  justify-self: start;
+  margin: -6px 0 8px 64px;
+  font-size: 14px;
+}
+.lesson-list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+:root .app-shell .lesson-row {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  text-align: left;
+}
+:root .app-shell .lesson-row:hover {
+  background: var(--active-surface);
+}
+.lesson-row-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.lesson-row-text span,
+.lesson-row-state {
+  font-size: 13px;
+  color: var(--aux);
+}
+.lesson-state {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--faint);
+}
+.lesson-state.state-explored {
+  border-color: var(--accent);
+}
+.lesson-state.state-practised {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.lesson-state.state-completed {
+  border-color: var(--success);
+  background: var(--success);
+}
+.lesson-state.state-assessed {
+  border-color: var(--target);
+  background: var(--target);
+}
+.progress-legend ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+/* The map: blocks in columns, routes in rows. */
+.course-map {
+  display: grid;
+  gap: 2px;
+  overflow-x: auto;
+}
+.course-map-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.4fr) repeat(8, minmax(64px, 1fr));
+  gap: 2px;
+  align-items: stretch;
+}
+.course-map-corner {
+  align-self: end;
+  font-size: 12px;
+  color: var(--aux);
+  padding: 4px;
+}
+:root .app-shell .course-map-block {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 6px;
+  min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  text-align: left;
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--aux);
+}
+.course-map-block strong {
+  font-size: 15px;
+  color: var(--ink);
+}
+.course-map-block .progress {
+  height: 3px;
+  margin-top: 4px;
+}
+:root .app-shell .course-map-route {
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-size: 13px;
+  color: var(--ink);
+}
+.course-map-cell {
+  display: grid;
+  place-items: center;
+  min-height: 26px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--line) 35%, transparent);
+}
+.course-map-cell.here,
+:root .app-shell .course-map-block.here {
+  outline: 1.5px solid var(--accent);
+}
+.course-map-dot {
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.85;
+}
+.course-map-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+/* Lesson card: why this lesson, folded to one line. */
+.lesson-advice {
+  margin: 0 0 6px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--target);
+  font-size: 14px;
+  color: var(--aux);
+}
+.lesson-why {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+.lesson-why > summary {
+  cursor: pointer;
+  color: var(--aux);
+}
+.lesson-why > summary .eyebrow {
+  display: inline;
+  margin-right: 6px;
+}
+.lesson-context {
+  margin: 8px 0;
+  color: var(--ink);
+}
+.lesson-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 6px 0;
+  font-size: 14px;
+}
+.lesson-facts > div {
+  display: contents;
+}
+.lesson-facts dt {
+  color: var(--aux);
+}
+.lesson-facts dd {
+  margin: 0;
+}
+.lesson-route {
+  display: block;
+}
+.lesson-states {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+/* One principle of the grammar, in context. */
+.principle-note {
+  margin: 0 0 6px;
+}
+:root .app-shell .principle-chip {
+  padding: 2px 10px;
+  border: 1px solid color-mix(in srgb, var(--tension) 55%, var(--line));
+  border-radius: 999px;
+  background: none;
+  font-size: 13px;
+  color: var(--ink);
+}
+.principle-body {
+  margin-top: 6px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--tension);
+  font-size: 14px;
+}
+.principle-body p {
+  margin: 4px 0;
+}
+.principle-limits {
+  color: var(--ink);
+}
+/* Degrees by fifths and thirds. */
+.degree-map {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+}
+.degree-map-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.degree-chain {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.degree-link-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.degree-link {
+  font-size: 11px;
+  color: var(--faint);
+}
+:root .app-shell .degree-chip {
+  display: grid;
+  justify-items: center;
+  min-width: 58px;
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  font-size: 12px;
+  color: var(--aux);
+}
+.degree-chip strong {
+  font-size: 15px;
+  color: var(--ink);
+}
+:root .app-shell .degree-chip.selected {
+  border-color: var(--accent);
+  background: var(--active-surface);
+}
+.degree-chip.family-tonic,
+.pill.family-tonic {
+  border-bottom: 3px solid var(--success);
+}
+.degree-chip.family-subdominant,
+.pill.family-subdominant {
+  border-bottom: 3px solid var(--target);
+}
+.degree-chip.family-dominant,
+.pill.family-dominant {
+  border-bottom: 3px solid var(--tension);
+}
+.degree-legend {
+  margin: 0;
+  font-size: 14px;
+}
+.degree-detail {
+  display: grid;
+  gap: 10px;
+}
+.degree-detail h3 {
+  margin: 0;
+}
+/* Resources over each chord, ranked. */
+.resource-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.resource {
+  padding: 6px 10px;
+  border-left: 3px solid var(--success);
+  font-size: 14px;
+}
+.resource p {
+  margin: 2px 0;
+}
+.resource.fit-préstamo {
+  border-left-color: var(--target);
+}
+.resource.fit-tensión-deliberada {
+  border-left-color: var(--tension);
+}
+.resource-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+/* Chapter 0. */
+.welcome-panel {
+  margin: 6px 0 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  font-size: 15px;
+}
+.welcome-panel h3 {
+  margin: 8px 0 4px;
+  font-size: 16px;
+}
+.welcome-compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.welcome-compare ul,
+.welcome-list {
+  margin: 4px 0;
+  padding-left: 18px;
+}
+.welcome-list li + li {
+  margin-top: 6px;
+}
+.relation-chain,
+.growth-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+.relation-chain li + li::before {
+  content: "→";
+  margin-right: 4px;
+  color: var(--faint);
+}
+.phase-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.phase-cards .phase-num {
+  margin-right: 6px;
+}
+.route-question {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+/* The old card rule (style.css: .lesson-card strong/span) belongs to the course cards, not to these panels. */
+.lesson-card
+  :is(.welcome-panel, .lesson-why, .principle-note, .degree-map, .resource-panel, .lesson-advice)
+  strong {
+  font: inherit;
+  font-weight: 650;
+}
+.lesson-card
+  :is(.welcome-panel, .lesson-why, .principle-note, .degree-map, .resource-panel, .lesson-advice)
+  span {
+  font-size: inherit;
+  line-height: inherit;
+}
+.lesson-card .degree-map .degree-chip strong,
+.lesson-card .degree-map .degree-detail h3 {
+  font-size: 15px;
+}
+.lesson-card .degree-map .degree-chip span,
+.lesson-card .degree-map .degree-link {
+  font-size: 11px;
+}

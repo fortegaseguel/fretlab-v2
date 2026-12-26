@@ -4,9 +4,10 @@ import { chapterOrder, finalePieces, unitTitlesFor } from "../course";
 import { realize } from "../guided-material";
 import { pieces } from "./index";
 
-const lessons = chapterOrder.flatMap((chapter) =>
-  unitTitlesFor(chapter).map((title, unit) => ({ chapter, unit, title })),
-);
+// Chapter 0 orients and plays short demos; it has no final piece.
+const lessons = chapterOrder
+  .filter((c) => c !== "welcome")
+  .flatMap((chapter) => unitTitlesFor(chapter).map((title, unit) => ({ chapter, unit, title })));
 const written = Object.entries(pieces).flatMap(([chapter, list]) =>
   Object.entries(list ?? {}).map(([unit, example]) => ({ chapter, unit: +unit, example })),
 );

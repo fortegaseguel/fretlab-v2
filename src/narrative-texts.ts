@@ -246,6 +246,32 @@ Un solo con buen desarrollo. | Un comienzo que invite a escuchar. | Quien escuch
 Un solo que no sabe cómo acabar. | Una señal clara de final. | Nadie duda de que has terminado. | Improvisa la última frase y quédate en silencio cuatro pulsos.
 Solos con un final claro. | Una pieza que retrata un solo color. | Cada acorde se convierte en un personaje. | Toca {B}m7♭5 y escucha hacia dónde quiere ir.`,
 
+  welcome: `
+Ganas de tocar y quizá alguna forma aprendida. | Una manera de estudiar: entender relaciones en vez de memorizar formas. | Lo que entiendes vale en las doce tonalidades. | Escucha la primera frase y fíjate en qué nota se queda quieta.
+Notas sueltas con nombre. | Lo que las une: intervalos, grados, acordes, escalas y frases. | Cada cosa nueva está hecha de algo que ya conoces. | Toca cada elemento del mapa y escúchalo antes de leer su explicación.
+Acordes que suenan uno detrás de otro. | Tres fuerzas: reposo, movimiento y resolución. | Distingues una música que vuelve a casa de otra que se queda girando. | Escucha el I–V–I y el vamp, y di cuál de los dos termina.
+Una frase de pocas notas. | Un peldaño cada vez: intervalo, acorde, arpegio, escala, tensión. | La misma idea crece sin dejar de sonar a ella misma. | Escucha el primer peldaño y luego el último. Busca lo que no cambió.
+Lecciones que se leen y se tocan. | Cuatro fases: descubrir, comprender, experimentar y aplicar. | Sabes qué hacer en cada momento de una lección. | Recorre las cuatro fases de este ejemplo sin saltarte ninguna.
+Una idea de lo que viene. | El mapa: siete bloques y ocho rutas que los cruzan. | Puedes elegir camino sin perder el conjunto. | Busca en el mapa el bloque que más te llama y mira qué pregunta responde.
+Una casa, un acorde que se aleja y la vuelta. | La fundamental de cada acorde, tocada por ti. | Ya estás haciendo música con sentido, con una sola nota. | Toca {C} en el primer compás y {G} cuando llegue el V. Escucha cómo vuelves.`,
+
+  spiral: `
+Una tónica que suena a casa. | El V, que se aleja y pide volver. | Oyes la salida y la llegada antes de saber nombrarlas. | Escucha el I–V–I y canta la nota a la que vuelve todo.
+Un I–V–I que ya reconoces. | La pregunta clave: ¿este acorde reposa o pide volver? | Empiezas a escuchar funciones, no solo acordes. | Para el audio en cada acorde y di «reposa» o «pide volver».
+La escala mayor de {C}. | La misma escala con otro apoyo: {G} mixolidio sobre el V. | Una escala cambia de carácter según la nota en la que descansa. | Toca la escala apoyándote en {C} y luego en {G}. Compara cómo termina cada una.
+El I y el V. | El IV, que prepara la tensión o vuelve directo a casa. | La vuelta del IV al I suena a amén, más suave que la del V. | Escucha IV–I y V–I seguidos y di cuál cierra más fuerte.
+I, IV y V con su función. | Familias: los acordes que pueden ocupar el sitio de otros. | Una misma función suena con colores distintos. | Escucha I–IV–V–I y luego I–ii–V–I. Busca el acorde que cambió.
+Acordes que van a casa. | La cadena de quintas: IV–I–V–II–VI–III–VII. | Cada grado sabe a qué distancia está de casa. | Canta solo el bajo del ciclo y párate donde baja la quinta disminuida.
+Un ii–V–I con sus guías. | Tensiones disponibles y notas a evitar sobre cada acorde. | Sabes qué nota colorea y cuál choca si la sostienes. | Sostén {F} sobre {C} y luego {D}. Escucha cuál de las dos pide moverse.
+El V7 y su resolución. | Un dominante para cada grado: el V del ii, el V del vi. | Una sola nota de fuera hace que otro acorde suene a casa por un momento. | Busca la nota nueva de {A}7 y síguela hasta el acorde siguiente.
+Dominantes secundarios. | Un acorde pivote que pertenece a dos tonalidades. | Cambias de casa sin que se note el salto. | Escucha la frase entera y levanta la mano cuando la casa ya sea otra.
+Una modulación con pivote. | El cambio directo: un centro nuevo sin acorde puente. | Oyes la diferencia entre deslizarse y saltar. | Escucha el salto y canta la nueva tónica en cuanto llegue.
+Acordes con función. | El paralelismo: mover el acorde entero sin cambiar su forma. | El color manda y la función queda en segundo plano. | Toca una forma y desplázala sin cambiar nada. Escucha qué se pierde.
+El I–V–I y sus funciones. | El vamp, el pedal y el bucle, que se organizan de otra manera. | Una música puede quedarse girando sin pedir volver. | Escucha el vamp dos veces seguidas y busca si alguna vez quiere terminar.
+Una progresión que ya tocas. | Otra melodía sobre la misma armonía. | Los mismos acordes dicen otra cosa. | Toca la primera melodía y luego la segunda sin cambiar la base.
+Una melodía que ya sabes. | Otra armonía debajo de la misma melodía. | La misma nota cambia de papel según el acorde. | Sostén la primera nota y escucha cómo la cambia cada acorde nuevo.
+Todo lo del recorrido. | Una pieza tuya de ocho compases: casa, viaje y vuelta. | Pasas de tocar ejemplos a decidir qué tocar. | Elige el último acorde antes que el primero y escribe hacia él.`,
+
   repertoire: `
 Una melodía menor. | Dos notas que no son de la escala natural. | Una canción antigua resulta tener tres colores. | Tararéala y levanta la mano cuando algo suene distinto.
 Cinco notas. | Un silencio en el primer pulso de cada frase. | La entrada tiene más alegría porque la esperas. | Canta la melodía dando una palmada en el uno vacío.

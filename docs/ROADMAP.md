@@ -93,7 +93,7 @@ Pendiente: editor de notas y acordes por pasaje, articulaciones interpretativas 
 Especificación base: catálogo de siete niveles, estándar de ejemplos progresivos y arquitectura pedagógica (aprendizaje guiado ↔ laboratorio).
 
 Entregado:
-- Catálogo en siete niveles (`src/curriculum.ts`). Cada capítulo existente vive en un solo nivel; cada tema de la especificación se declara disponible, parcial o pendiente, con enlace al capítulo o a la herramienta donde existe. El estado describe contenido, no aprendizaje verificado. El nivel 2 aún no tiene capítulo propio.
+- *(Sustituido en 0.35 por la arquitectura de bloques, rutas e ids estables; ver la sección 0.35.)* Catálogo en siete niveles (`src/curriculum.ts`). Cada capítulo existente vive en un solo nivel; cada tema de la especificación se declara disponible, parcial o pendiente, con enlace al capítulo o a la herramienta donde existe. El estado describe contenido, no aprendizaje verificado. El nivel 2 aún no tiene capítulo propio.
 - Funciones de las notas (`src/note-roles.ts`, `NoteRoleStrip`): fundamental, nota guía, nota del acorde, tensión, nota de paso, cromatismo y objetivo, con reglas explícitas (tiempo fuerte o duración ≥ 1 pulso para tensiones; 11 sobre tercera mayor como nota a evitar; sensible diatónica en menor). Se muestran en la franja del compás (visible con el mástil oculto) y en el mástil durante la reproducción. Nombres por grado del acorde.
 - Progresiones modificables (`src/progression-edit.ts`, `ProgressionEditor`): grado y calidad por compás. Frases diseñadas: rearmonización con la melodía intacta. Recursos generados: se regeneran sobre la nueva progresión. Armonía marcada como `modified` y separada de la pedagógica; la original se conserva.
 - Transferencia con configuración (`src/lesson-transfer.ts`): el ejemplo llega al Playground con tonalidad, variante, semilla, progresión editada, región, cuerdas y salto. En el Playground se cambian sin reconstruir el ejemplo; "Restaurar original" vuelve al estado de la lección.
@@ -524,3 +524,18 @@ El piloto «Por capas» gustó y su manera de enseñar pasa a todos los capítul
 
 - La app responde en `https://fretlab.online` a través del túnel. El envío real de códigos por Gmail funciona.
 - **Gestionar usuarios**, en el menú de la cuenta de quien administra: ver y borrar cuentas.
+
+## 0.35 · Arquitectura pedagógica: un curso por relaciones
+
+Sustituye al catálogo de siete niveles. Informe completo: [FRETLAB_PEDAGOGICAL_REFACTOR.md](FRETLAB_PEDAGOGICAL_REFACTOR.md).
+
+- **Seis capas separadas** en `src/pedagogy`: contenido (los módulos de `src/units`, sin cambios de identidad), catálogo de lecciones con id estable (`lessons.ts`), secuencia en Capítulo 0 + 7 bloques y 42 capítulos (`sequence.ts`), rutas transversales (`routes.ts`), gramática de 10 principios (`grammar.ts`) y estado del estudiante (`progress.ts`). `src/curriculum.ts` y `src/course.ts` quedan como repositorio de contenidos.
+- **Normas.** Una lección se nombra por su id, nunca por su posición. Los módulos de contenido solo crecen al final. Los prerrequisitos aconsejan y nunca bloquean. Visitar no es dominar: explorada, practicada, completada y comprobada se registran por separado en `fretlab.learn.progress`.
+- **Capítulo 0** (`src/units/welcome.ts`, `components/Welcome.tsx`), eje armónico (`src/units/spiral.ts`, 15 lecciones con pieza final), base I–V–I por defecto en «Por capas».
+- **Grados por quintas** (`pedagogy/degrees.ts`, `components/DegreeMap.tsx`) en lecciones, Atlas y Playground; **recursos por acorde** ordenados por compatibilidad (`pedagogy/scale-context.ts`, `components/ResourcePanel.tsx`).
+
+### Pendientes
+
+- Revisión musical humana de las 22 lecciones nuevas y de las piezas del eje armónico.
+- El editor de progresiones no muestra todavía los grados por quintas propios.
+- Comprobaciones con respuesta solo en las lecciones de la ruta de oído (entrenamiento auditivo).

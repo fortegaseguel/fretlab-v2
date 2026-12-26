@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { introStepsFor, unitTitlesFor } from "../course";
+import { prepareLesson } from "../lesson-finder";
 import { news, weekLabel, type NewsItem, type NewsLink } from "../news";
 import { usePreference } from "../preferences";
 import { openReference, requestTool } from "../reference";
@@ -64,17 +64,7 @@ export function NewsBell({
     if (link.lesson) {
       const [chapter, title] = link.lesson;
       // Open on that very lesson: the course resumes where this says.
-      localStorage.removeItem("fretlab.atlas.chapter");
-      localStorage.setItem(
-        "fretlab.pref.guided.resume",
-        JSON.stringify({
-          chapter,
-          title,
-          intro: introStepsFor(chapter).length,
-          unit: Math.max(0, unitTitlesFor(chapter).indexOf(title)),
-        }),
-      );
-      localStorage.setItem("fretlab.pref.guided.view", JSON.stringify("lesson"));
+      prepareLesson(chapter, title);
       onLesson();
       // On a phone the chapter's route comes first: go straight to the lesson itself.
       if (window.matchMedia("(max-width: 760px)").matches)

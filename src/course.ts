@@ -1,10 +1,10 @@
-// Course structure shared by the course home (temario) and the lesson view.
-// It only describes what exists; progress is practice declared by the learner, not an evaluation.
+// The content repository: what each module holds and how to read it. The course that orders these
+// lessons is in src/pedagogy; progress is in src/pedagogy/progress.ts.
 import { shortTitle } from "./short-titles";
 import { advancedCatalog } from "./advanced-catalog";
 import { moreUnits } from "./units";
 import { rewritten } from "./units/rewritten";
-import { curriculum, chapterLabels, chapterOrder } from "./curriculum";
+import { chapterLabels, chapterOrder } from "./curriculum";
 import { originalLevels, type Example } from "./guided-material";
 import { pieces } from "./pieces";
 import { thirds, triads } from "./pilot-guides";
@@ -115,45 +115,6 @@ function writtenTitles(chapter: string): string[] {
 /** Titles as they are read on screen. */
 export const unitTitlesFor = (chapter: string) => writtenTitles(chapter).map(shortTitle);
 
-/** Keys stored in the practice log: intro steps and application units. */
-export const stepKey = (chapter: string, i: number) => chapter + ":step:" + i;
-const originalPosition = (chapter: string, i: number) =>
-  originalLevels.findIndex((l) => l.id === levelsFor(chapter)[i]?.id);
-// The language studies keep the numbers they had when the chapter repeated lessons of other chapters,
-// so what was already practised stays practised.
-export const unitKey = (chapter: string, i: number) =>
-  chapter + ":" + (chapter === "original" ? originalPosition(chapter, i) : i);
-/** A lesson practised in the old repeated chapter also counts in the chapter that keeps it. */
-export function practised(chapter: string, i: number, done: string[]) {
-  if (done.includes(unitKey(chapter, i))) return true;
-  if ((chapter !== "pent" && chapter !== "voice") || i >= levelsFor(chapter).length) return false;
-  return done.includes("original:" + originalPosition(chapter, i));
-}
-
-export function chapterProgress(chapter: string, done: string[]) {
-  const steps = introStepsFor(chapter).length;
-  const units = unitTitlesFor(chapter).length;
-  let completed = 0;
-  for (let i = 0; i < steps; i++) if (done.includes(stepKey(chapter, i))) completed++;
-  for (let i = 0; i < units; i++) if (practised(chapter, i, done)) completed++;
-  return { completed, total: steps + units };
-}
-
-export function levelOf(chapter: string) {
-  const index = curriculum.findIndex((l) => l.chapters.includes(chapter));
-  return { index, level: curriculum[index] };
-}
-
-/** "Nivel 1 · Fundamentos…" → { number: "Nivel 1", name: "Fundamentos…" } */
-export function splitLevelTitle(title: string) {
-  const [number, ...rest] = title.split(" · ");
-  return { number, name: rest.join(" · ") };
-}
-
-export function chapterNumber(chapter: string) {
-  return String(chapterOrder.indexOf(chapter) + 1).padStart(2, "0");
-}
-
 export const chapterSummaries: Record<string, string> = {
   navigation: "El mismo acorde en todo el mástil, y los caminos para ir de un sitio a otro.",
   chromatic: "Las notas de fuera que hacen que las de dentro suenen mejor.",
@@ -175,34 +136,8 @@ export const chapterSummaries: Record<string, string> = {
   interchange: "Acordes prestados del modo vecino: de dónde salen y qué tocar encima.",
   styles: "Blues, rock, funk, bossa, soul y más: cómo se mueve la mano en cada uno.",
   repertoire: "Canciones que ya sabes cantar, para poner en ellas todo lo aprendido.",
+  welcome: "Qué vas a aprender, cómo y por qué en este orden, y tu primera vez tocando.",
+  spiral: "Las puertas del eje armónico: del I–V–I a la modulación, y la música que no resuelve.",
 };
 
-export const levelSummaries: Record<string, string> = {
-  n1: "Qué nota tocar sobre un acorde, y cómo se suman las demás hasta la tétrada.",
-  n2: "Encuentra cualquier acorde cerca de donde ya tienes la mano.",
-  n3: "Convierte notas sueltas en frases que alguien pueda recordar.",
-  n4: "Elige el color de cada acorde por cómo suena, no por la tabla.",
-  n5: "Escucha adónde quieren ir los acordes y llega con ellos.",
-  n6: "Acordes que sorprenden, y la manera de no perderse en ellos.",
-  n7: "Todo junto, en canciones y estilos. Aquí ya hablas tú.",
-};
-
-/** Goal-oriented entry points: no placement test, enter wherever you want. */
-export const goals: { label: string; chapter: string }[] = [
-  { label: "Empiezo desde cero", chapter: "layers" },
-  { label: "Conozco las notas y no sé qué tocar", chapter: "layers" },
-  { label: "Quiero entender los acordes", chapter: "triads" },
-  { label: "Quiero tocar séptimas", chapter: "sevenths" },
-  { label: "Ya improviso con pentatónicas", chapter: "pent" },
-  { label: "Quiero frasear mejor", chapter: "phrasing" },
-  { label: "Quiero usar cromatismos", chapter: "chromatic" },
-  { label: "Quiero explorar modos", chapter: "modes" },
-  { label: "Quiero resolver dominantes", chapter: "cadences" },
-  { label: "Quiero enlazar posiciones", chapter: "navigation" },
-  { label: "Quiero entender los acordes prestados", chapter: "interchange" },
-  { label: "Quiero rearmonizar", chapter: "harmony" },
-  { label: "Quiero construir un solo", chapter: "solos" },
-  { label: "Quiero tocar blues, funk o bossa", chapter: "styles" },
-];
-
-export { chapterLabels, chapterOrder, curriculum };
+export { chapterLabels, chapterOrder };

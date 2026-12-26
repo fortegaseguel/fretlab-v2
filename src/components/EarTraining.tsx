@@ -49,6 +49,35 @@ function question(lesson: string, root: number, allowed: Interval[]): Question {
       explanation: "Sigue una voz individual y escucha cuánto cambia su registro entre acordes.",
     };
   }
+  if (lesson === "function") {
+    // Home, a chord, and the question: how does it leave you? Triads over the tonic, the V with its 7th.
+    const options: [number, number[], string, string][] = [
+      [0, [0, 4, 7], "Reposa", "El I es casa: el oído no pide nada más."],
+      [
+        9,
+        [0, 3, 7],
+        "Reposa",
+        "El vi comparte dos notas con el I y puede ocupar su sitio: reposa, más sombrío.",
+      ],
+      [5, [0, 4, 7], "Sale", "El IV se aleja sin prisa: no pide volver, pero tampoco es casa."],
+      [2, [0, 3, 7], "Sale", "El ii prepara: comparte función con el IV."],
+      [
+        7,
+        [0, 4, 7, 10],
+        "Pide volver",
+        "El V7 trae la sensible y la séptima: el tritono pide resolver en el I.",
+      ],
+      [11, [0, 3, 6], "Pide volver", "El vii° contiene el mismo tritono que el V7: también pide volver."],
+    ];
+    const [degree, shape, answer, explanation] = pick(options);
+    const voice = (r: number, f: number[]) => f.map((n) => 48 + ((r + root) % 12) + n);
+    return {
+      notes: [voice(0, [0, 4, 7]), voice(5, [0, 4, 7]), voice(degree, shape)],
+      answer,
+      choices: ["Reposa", "Sale", "Pide volver"],
+      explanation,
+    };
+  }
   const stable = pick([true, false]);
   return {
     notes: [57, 60, 62, 64, stable ? 57 : 62].map((n) => [n + root]),
@@ -61,15 +90,19 @@ export function EarTraining({
   lesson,
   root,
   allowed,
+  onPassed,
 }: {
   lesson: string;
   root: number;
   allowed: Interval[];
+  /** Called once after four right answers in a row: the check of the lesson is passed. */
+  onPassed?: () => void;
 }) {
   const [q, setQ] = useState<Question | null>(null),
     [response, setResponse] = useState(""),
     [total, setTotal] = useState(0),
-    [correct, setCorrect] = useState(0);
+    [correct, setCorrect] = useState(0),
+    [streak, setStreak] = useState(0);
   const context = useRef<AudioContext | null>(null);
   useEffect(
     () => () => {
@@ -103,7 +136,12 @@ export function EarTraining({
       <summary>
         Entrenamiento auditivo · {correct}/{total}
       </summary>
-      <p>Escucha sin mirar la digitación e identifica el recurso musical.</p>
+      <p>
+        {lesson === "function"
+          ? "Suena casa, un acorde de paso y un tercero. ¿Cómo te deja el último?"
+          : "Escucha sin mirar la digitación e identifica el recurso musical."}
+        {onPassed && " Cuatro aciertos seguidos marcan la lección como comprobada."}
+      </p>
       <button
         onClick={() => {
           const next = question(lesson, root, allowed);
@@ -125,7 +163,11 @@ export function EarTraining({
                 onClick={() => {
                   setResponse(c);
                   setTotal((n) => n + 1);
-                  if (c === q.answer) setCorrect((n) => n + 1);
+                  if (c === q.answer) {
+                    setCorrect((n) => n + 1);
+                    if (streak + 1 === 4) onPassed?.();
+                    setStreak(streak + 1);
+                  } else setStreak(0);
                 }}
               >
                 {c}

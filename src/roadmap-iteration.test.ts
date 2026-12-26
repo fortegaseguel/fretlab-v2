@@ -5,7 +5,7 @@ import { analyzeRoles, noteRole, keyScale } from "./note-roles";
 import { editChords } from "./progression-edit";
 import { progressionExample, plans } from "./progression-study";
 import { realizeLesson, lessonExample, type LessonContext } from "./lesson-transfer";
-import { curriculum, chapterOrder, chapterLabels } from "./curriculum";
+import { chapterOrder, chapterLabels } from "./curriculum";
 import { formulas } from "./harmonic-map";
 import { pc } from "./theory";
 const at = (m: ReturnType<typeof realize>, beat: number) =>
@@ -117,16 +117,9 @@ describe("transferencia al Playground con configuración", () => {
       (expect(e.fret!).toBeGreaterThanOrEqual(region.min), expect(e.fret!).toBeLessThanOrEqual(region.max));
   });
 });
-describe("catálogo en siete niveles", () => {
-  it("ubica cada capítulo existente en un solo nivel y enlaza solo capítulos reales", () => {
-    expect(curriculum).toHaveLength(7);
-    expect(curriculum.map((l) => l.topics.length)).toEqual([9, 7, 10, 7, 8, 9, 6]);
+describe("repositorio de contenidos", () => {
+  it("nombra cada módulo una sola vez", () => {
     expect(new Set(chapterOrder).size).toBe(chapterOrder.length);
     expect([...chapterOrder].sort()).toEqual(Object.keys(chapterLabels).sort());
-    for (const l of curriculum)
-      for (const t of l.topics) {
-        if (t.chapter) expect(chapterLabels[t.chapter]).toBeDefined();
-        if (t.status === "pending") expect(t.chapter).toBeUndefined();
-      }
   });
 });

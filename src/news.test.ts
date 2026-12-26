@@ -11,6 +11,7 @@ const tools = [
   "scales",
   "chords",
   "progressions",
+  "degrees",
   "combine",
   "library",
   "caged",

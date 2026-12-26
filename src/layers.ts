@@ -29,6 +29,20 @@ const major = [0, 2, 4, 5, 7, 9, 11],
   mixolydian = [0, 2, 4, 5, 7, 9, 10];
 const over = (scale: number[], by: number) => scale.map((n) => pc(n + by));
 export const grounds: Ground[] = [
+  // The first ground of the course: home, tension and back (I–V–I). The blues stays as another
+  // way to organise music, not as the starting point.
+  {
+    id: "ivi",
+    label: "I–V–I: casa, tensión y vuelta",
+    root: 0,
+    style: "pop",
+    chords: [
+      [0, "major", major],
+      [0, "major", major],
+      [7, "7", major],
+      [0, "major", major],
+    ],
+  },
   {
     id: "blues",
     label: "Blues de cuatro compases",

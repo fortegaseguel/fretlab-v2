@@ -24,6 +24,31 @@ export const news: NewsWeek[] = [
     week: "2026-12-21",
     items: [
       {
+        title: "Aprender, reorganizado por relaciones",
+        text: "Un Capítulo 0 y siete bloques que crecen desde el I–V–I. Cada lección dice qué reutiliza y qué abre. El avance anterior empieza de cero.",
+        link: { space: "study" },
+      },
+      {
+        title: "Capítulo 0: cómo aprenderás música",
+        text: "Siete lecciones cortas: reposo y tensión, una idea que crece, tu mapa del curso y tu primera vez tocando sobre un I–V–I.",
+        link: { lesson: ["welcome", "Qué es FretLab: entender en vez de memorizar"] },
+      },
+      {
+        title: "Grados por quintas",
+        text: "IV–I–V–II–VI–III–VII en cualquier tonalidad: el camino a casa, los sustitutos y el dominante de cada grado, con sus notas en el mástil.",
+        link: { tool: "degrees" },
+      },
+      {
+        title: "Qué escala sobre cada acorde, por orden",
+        text: "En Analizar, cada acorde trae sus escalas ordenadas: primero lo que suena dentro, después lo prestado y al final la tensión.",
+        link: { lesson: ["spiral", "Tensiones disponibles y notas a evitar en el ii–V–I"] },
+      },
+      {
+        title: "Rutas y mapa del curso en el Atlas",
+        text: "Ocho rutas cruzan los bloques: mástil, acordes, fraseo, escalas, oído, técnica, estilos y música que no resuelve.",
+        link: { space: "atlas", prefs: { "atlas.section": "course" } },
+      },
+      {
         title: "Un Guitar Pro, una pieza",
         text: "Si el archivo trae guitarra, bajo y más pistas, entra como una sola pieza: eliges qué pista ver y practicar en Mi biblioteca, en FretJam y en el Playground.",
         link: { space: "library" },

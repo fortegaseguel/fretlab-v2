@@ -7,13 +7,13 @@ import { ChordDiagram } from "./components/ChordDiagram";
 import type { ResumePoint } from "./components/CourseHome";
 import { HomeDemo } from "./components/HomeDemo";
 import { NewsBar } from "./components/NewsBar";
-import { chapterOrder, curriculum, goals, levelSummaries, splitLevelTitle, unitTitlesFor } from "./course";
+import { openLessonById } from "./lesson-finder";
+import { blocks, chaptersOf, courseChapters, courseOrder, entries as goals } from "./pedagogy/sequence";
 import { openReference } from "./reference";
 import { scaleById } from "./scale-lore";
 import { layerLessons } from "./units/layers";
 import "./home.css";
 
-const lessons = chapterOrder.reduce((n, c) => n + unitTitlesFor(c).length, 0);
 const first = layerLessons[0];
 const steps = [
   ["Ya tienes", first.have],
@@ -32,6 +32,7 @@ const entries = [
   "Ya improviso con pentatónicas",
   "Quiero tocar blues, funk o bossa",
 ].map((label) => goals.find((g) => g.label === label)!);
+const studied = blocks.slice(1);
 
 function Shot({ name, theme, alt }: { name: string; theme: string; alt: string }) {
   return (
@@ -82,9 +83,10 @@ export function Home({
               </>
             ) : (
               <>
-                <button className="primary cta" onClick={() => onChapter("layers")}>
-                  Empezar con una nota
+                <button className="primary cta" onClick={() => openLessonById("que-es-fretlab")}>
+                  Empezar por el Capítulo 0
                 </button>
+                <button onClick={() => openLessonById("primera-experiencia")}>Tocar ya</button>
                 <button onClick={() => onSpace("study")}>Ver todas las lecciones</button>
               </>
             )}
@@ -206,22 +208,22 @@ export function Home({
       <section>
         <h2>De una nota a tu propio solo</h2>
         <p className="home-text">
-          {curriculum.length} niveles, {chapterOrder.length} capítulos y {lessons} lecciones. Es un camino, no
-          una obligación: entra por donde quieras.
+          Un capítulo de bienvenida, {studied.length} bloques, {courseChapters.length - 1} capítulos y{" "}
+          {courseOrder.length} lecciones. Es un camino, no una obligación: entra por donde quieras.
         </p>
         <ol className="home-levels">
-          {curriculum.map((l) => (
-            <li key={l.id}>
-              <button onClick={() => (l.chapters[0] ? onChapter(l.chapters[0]) : onSpace("playground"))}>
-                <strong>{splitLevelTitle(l.title).name}</strong>
-                <span>{levelSummaries[l.id]}</span>
+          {blocks.map((b) => (
+            <li key={b.n}>
+              <button onClick={() => openLessonById(chaptersOf(b.n)[0].lessons[0])}>
+                <strong>{b.n === 0 ? "Capítulo 0 · " + b.title : b.n + ". " + b.title}</strong>
+                <span>{b.question}</span>
               </button>
             </li>
           ))}
         </ol>
         <div className="home-entries" role="group" aria-label="Entrar según lo que buscas">
           {entries.map((g) => (
-            <button key={g.label} onClick={() => onChapter(g.chapter)}>
+            <button key={g.label} onClick={() => openLessonById(g.lesson)}>
               {g.label}
             </button>
           ))}
