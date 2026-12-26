@@ -24,6 +24,11 @@ export const news: NewsWeek[] = [
     week: "2026-12-21",
     items: [
       {
+        title: "Cuatro voces nuevas para el narrador",
+        text: "Elige entre dos voces de mujer y dos de hombre, de Argentina, México y España. Suenan igual en cualquier equipo y conviven con las de tu navegador.",
+        link: { space: "study" },
+      },
+      {
         title: "Un narrador que te lee la lección",
         text: "Actívalo arriba de cada lección: una voz lee la idea y la tarea de cada subunidad. Puedes pausarlo, cambiar la velocidad o apagarlo.",
         link: { space: "study" },

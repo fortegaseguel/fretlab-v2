@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { markNotes, speakable, spanishVoices } from "./narration";
 import { localStudy } from "./workshops";
+import { chunks } from "./voice-client";
 
 describe("narrador", () => {
   it("lee las notas marcadas en solfeo, transpuestas", () => {
@@ -25,5 +26,22 @@ describe("narrador", () => {
       "es-CL",
       "es-ES",
     ]);
+  });
+});
+
+describe("frases para la voz del servidor", () => {
+  it("empieza con una frase corta y agrupa el resto sin pasar del límite", () => {
+    const text =
+      "Reposo, movimiento y resolución. Subunidad uno: Escucha. " + "Toca la voz de arriba. ".repeat(20);
+    const c = chunks(text, 120);
+    expect(c[0]).toBe("Reposo, movimiento y resolución.");
+    expect(c.every((x) => x.length <= 120)).toBe(true);
+    expect(c.join(" ").replace(/\s+/g, " ")).toBe(text.trim().replace(/\s+/g, " "));
+  });
+  it("corta una frase demasiado larga por comas o espacios", () => {
+    const long = Array.from({ length: 40 }, (_, i) => "nota " + i).join(", ") + ".";
+    const c = chunks(long, 80);
+    expect(c.length).toBeGreaterThan(1);
+    expect(c.every((x) => x.length <= 80)).toBe(true);
   });
 });

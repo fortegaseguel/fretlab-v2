@@ -77,6 +77,25 @@ services:
       start_period: 10s
       start_interval: 1s
     logging: *logging
+  # The narrator's voices (Piper). Only the web service reaches it, and it has no way out.
+  voice:
+    build: deploy/voice
+    image: fretlab-v2-voice:local
+    container_name: fretlab-v2-voice
+    restart: unless-stopped
+    networks:
+      - back
+    mem_limit: 768m
+    cpus: 2
+    pids_limit: 64
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+    logging: *logging
 # The bridges have a fixed name because deploy/fretlab.nft closes their way out by name.
 networks:
   front:
