@@ -4846,3 +4846,20 @@ body:has(.floating-transport) .app-shell > main {
 .narrator select {
   max-width: 160px;
 }
+/* The right column explains; it reads top to bottom. */
+.lesson-explain {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  font-size: 15px;
+}
+.lesson-explain h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+.lesson-explain .welcome-panel {
+  margin: 0;
+}
+.lesson-explain-block p {
+  margin: 4px 0;
+}

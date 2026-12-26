@@ -1173,6 +1173,8 @@ export function Guided({
       delta={offsetTo(tonic, home)}
     />
   );
+  // Chapter 0: the panels with choices to hear stay by the neck; the ones that explain go to the right.
+  const welcomeHasChoices = unit === 2 || unit === 3;
   const welcome = chapter === "welcome" && (
     <WelcomePanel
       lesson={unit}
@@ -1189,6 +1191,8 @@ export function Guided({
       }}
     />
   );
+  const welcomeChoices = welcomeHasChoices && welcome;
+  const welcomeExplain = !welcomeHasChoices && welcome;
   // Where the chords go: the degrees by fifths, for the lessons about harmonic movement.
   const showDegrees =
     !!lesson &&
@@ -1961,7 +1965,7 @@ export function Guided({
       <Workbench
         className="lesson-workbench"
         leftLabel="recorrido"
-        rightLabel="tutor"
+        rightLabel="explicación"
         storageKey="fretlab.lesson.columns"
         defaultSizes={[250, 340]}
         maxRatio={0.27}
@@ -2077,8 +2081,6 @@ export function Guided({
           <>
             {introActive ? (
               <section className="lesson-card" aria-label="Contenido del paso">
-                {lessonCard}
-                {opening && <LessonOpening opening={opening} write={instruction} />}
                 <p className="lesson-text">
                   {stepGuide?.explain ?? "Escucha y busca cada sonido dentro de la escala."}
                 </p>
@@ -2220,34 +2222,9 @@ export function Guided({
                         "."}
                   </p>
                 )}
-                {lessonCard}
-                {welcome}
-                {practising && opening && (
-                  <details
-                    className="lesson-idea"
-                    open={ideaOpen}
-                    onToggle={(e) => setIdeaOpen(e.currentTarget.open)}
-                  >
-                    <summary>De qué va esta lección</summary>
-                    <LessonOpening opening={opening} write={instruction} />
-                    {idea && <p>{instruction(idea)}</p>}
-                  </details>
-                )}
+                {welcomeChoices}
                 {practising && (
                   <div className="practice-brief">
-                    {tutorTask &&
-                      (narrow ? (
-                        <details className="practice-task">
-                          <summary>Ahora tú · ver la tarea</summary>
-                          {tutorTask}
-                        </details>
-                      ) : (
-                        <div className="practice-task">
-                          <h3>Ahora tú</h3>
-                          {tutorTask}
-                        </div>
-                      ))}
-                    {studyGuide}
                     {!(narrow && passage) && tutorExamples}
                     {changes.length > 0 && (
                       <p className="practice-changes" role="status">
@@ -2316,28 +2293,6 @@ export function Guided({
                         key={practiceSource.title + ":" + JSON.stringify(progEdits)}
                         tonic={tonic}
                         harmony={practiceSource.chords.map((h) => ({ ...h, root: pc(h.root + delta) }))}
-                      />
-                    )}
-                    {!setup && practiceSource.chords.length > 0 && (
-                      <ResourcePanel
-                        harmony={practiceSource.chords.map((h) => ({ ...h, root: pc(h.root + delta) }))}
-                        tonic={tonic}
-                        minor={courseChapter?.block === 4}
-                      />
-                    )}
-                    {lesson?.routes.includes("oido") && !setup && (
-                      <EarTraining
-                        key={lessonId}
-                        lesson={
-                          lesson.principles.includes("intervalos")
-                            ? "thirds"
-                            : lesson.principles.includes("terceras") && (courseChapter?.block ?? 9) <= 2
-                              ? "triads"
-                              : "function"
-                        }
-                        root={tonic}
-                        allowed={[3, 6] as Interval[]}
-                        onPassed={() => mark("assessed")}
                       />
                     )}
                     {showDegrees && (
@@ -2489,7 +2444,6 @@ export function Guided({
                     />
                   </details>
                 )}
-                {moreAbout}
                 {result.material && (
                   <div className="controls secondary-actions">
                     <button onClick={() => onSave(result.material!)}>Guardar interpretación</button>
@@ -2505,53 +2459,103 @@ export function Guided({
           </>
         }
         right={
-          practising ? undefined : (
-            <Tutor
-              key={routeSignature}
-              eyebrow={
-                "Tutor" +
-                (hasPhases ? " · " + subunitNames[phase] : onIntroStep ? " · Paso " + (intro + 1) : "")
-              }
-              title={
-                introActive
-                  ? "Escucha y observa"
-                  : !hasPhases
+          practising ? (
+            // The explanation lives here; the centre is for the neck, the score and the buttons that vary them.
+            <div className="lesson-explain">
+              {lessonCard}
+              {welcomeExplain}
+              {opening && (
+                <section className="lesson-explain-block">
+                  <h3>De qué va esta lección</h3>
+                  <LessonOpening opening={opening} write={instruction} />
+                  {idea && <p>{instruction(idea)}</p>}
+                </section>
+              )}
+              {tutorTask && (
+                <section className="practice-task">
+                  <h3>Ahora tú{hasPhases ? " · " + subunitNames[phase] : ""}</h3>
+                  {tutorTask}
+                </section>
+              )}
+              {studyGuide}
+              {moreAbout}
+              <button className="link" onClick={() => setFocus("analysis")}>
+                Ver el tutor y el análisis →
+              </button>
+            </div>
+          ) : (
+            <div className="lesson-explain">
+              {lessonCard}
+              <Tutor
+                key={routeSignature}
+                eyebrow={
+                  "Tutor" +
+                  (hasPhases ? " · " + subunitNames[phase] : onIntroStep ? " · Paso " + (intro + 1) : "")
+                }
+                title={
+                  introActive
                     ? "Escucha y observa"
-                    : phase === 3 && chapter === "cadences"
-                      ? "Aplica el recurso en el laboratorio"
-                      : phaseGuides[phase].title
-              }
-              seeing={tutorSeeing}
-              change={change}
-              onDismissChange={() => setChange(null)}
-              doNow={tutorDoNow}
-              question={tutorQuestion}
-              explanation={tutorExplanation}
-              revealFirst={!introActive && hasPhases && phase === 0}
-              suggestions={tutorSuggestions}
-              onSuggest={applySuggestion}
-              tried={[
-                ...new Set(
-                  tried
-                    .map((id) =>
-                      id.startsWith("version:")
-                        ? "Versión " + inherited(ex.variants[id.slice(8)]?.title ?? "")
-                        : id === "example:" + STUDY
-                          ? "Pieza final"
-                          : id.startsWith("example:") && advancedUnit
-                            ? "Ejemplo " + instruction(advancedUnit.examples[+id.slice(8)]?.title ?? "")
-                            : triedLabel(id, 0),
-                    )
-                    .filter((x): x is string => !!x),
-                ),
-              ]}
-              examples={tutorExamples}
-              footer={
-                <p className="pilot-note">
-                  El registro indica práctica declarada, no evaluación de tu ejecución.
-                </p>
-              }
-            />
+                    : !hasPhases
+                      ? "Escucha y observa"
+                      : phase === 3 && chapter === "cadences"
+                        ? "Aplica el recurso en el laboratorio"
+                        : phaseGuides[phase].title
+                }
+                seeing={tutorSeeing}
+                change={change}
+                onDismissChange={() => setChange(null)}
+                doNow={tutorDoNow}
+                question={tutorQuestion}
+                explanation={tutorExplanation}
+                revealFirst={!introActive && hasPhases && phase === 0}
+                suggestions={tutorSuggestions}
+                onSuggest={applySuggestion}
+                tried={[
+                  ...new Set(
+                    tried
+                      .map((id) =>
+                        id.startsWith("version:")
+                          ? "Versión " + inherited(ex.variants[id.slice(8)]?.title ?? "")
+                          : id === "example:" + STUDY
+                            ? "Pieza final"
+                            : id.startsWith("example:") && advancedUnit
+                              ? "Ejemplo " + instruction(advancedUnit.examples[+id.slice(8)]?.title ?? "")
+                              : triedLabel(id, 0),
+                      )
+                      .filter((x): x is string => !!x),
+                  ),
+                ]}
+                examples={tutorExamples}
+                footer={
+                  <p className="pilot-note">
+                    El registro indica práctica declarada, no evaluación de tu ejecución.
+                  </p>
+                }
+              />
+              {!setup && practiceSource.chords.length > 0 && (
+                <ResourcePanel
+                  harmony={practiceSource.chords.map((h) => ({ ...h, root: pc(h.root + delta) }))}
+                  tonic={tonic}
+                  minor={courseChapter?.block === 4}
+                />
+              )}
+              {lesson?.routes.includes("oido") && !setup && (
+                <EarTraining
+                  key={lessonId}
+                  lesson={
+                    lesson.principles.includes("intervalos")
+                      ? "thirds"
+                      : lesson.principles.includes("terceras") && (courseChapter?.block ?? 9) <= 2
+                        ? "triads"
+                        : "function"
+                  }
+                  root={tonic}
+                  allowed={[3, 6] as Interval[]}
+                  onPassed={() => mark("assessed")}
+                />
+              )}
+              {moreAbout}
+            </div>
           )
         }
       />
